@@ -594,7 +594,7 @@ function CashCows() {
 
         {/* Row 1: search, which players, and (phones) Filters or (sm up) the filters inline. */}
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <label className="relative min-w-0 flex-1 sm:max-w-56 sm:flex-none">
+          <label className="relative min-w-40 flex-1 basis-40 sm:min-w-0 sm:max-w-56 sm:flex-none sm:basis-auto">
             <span className="sr-only">Search players</span>
             <Search
               aria-hidden="true"

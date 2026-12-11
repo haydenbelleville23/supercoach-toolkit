@@ -298,7 +298,9 @@ export default function PlayerSelect({
   const accessibleName = value ? `${label} (selected: ${value.name}${value.team ? `, ${value.team}` : ""})` : label;
 
   return (
-    <div ref={containerRef} className="relative min-w-0 flex-1">
+    // One compound control: the input with its in-field price and clear
+    // buttons (scripts/check-layout.browser.js treats them as one).
+    <div ref={containerRef} data-layout-group="player-select" className="relative min-w-0 flex-1">
       <Search
         aria-hidden="true"
         className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
