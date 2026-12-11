@@ -41,7 +41,11 @@ const { registerHooks } = nodeModule as unknown as {
 };
 
 registerHooks({
-  resolve(specifier, context, nextResolve) {
+  resolve(rawSpecifier, context, nextResolve) {
+    // "@/..." is the project root (lib/ imports data with it).
+    const specifier = rawSpecifier.startsWith("@/")
+      ? pathToFileURL(path.join(fileURLToPath(new URL("..", import.meta.url)), rawSpecifier.slice(2))).href
+      : rawSpecifier;
     const isLocal = specifier.startsWith(".") || specifier.startsWith("file:");
 
     if (isLocal && !path.extname(specifier) && context.parentURL) {
