@@ -5,14 +5,20 @@
  *
  * - DEBUG_AS_OF_ROUND set: the invented sample (availability is a live
  *   snapshot and can't be time-travelled), or no data if it's missing.
- * - Otherwise: data/{season}/availability.json, or no data if there's no
- *   file yet. A missing file means no data, never "everyone available".
+ * - Otherwise: data/{season}/availability.json for the season shown, or no
+ *   data if there's no file yet. A missing file means no data, never
+ *   "everyone available".
  */
-export const AVAILABILITY_SEASON = 2026;
+import { SEASON_YEAR } from "../season/seasonYear";
+
+/** The season whose availability list the site reads: the season shown. */
+export const AVAILABILITY_SEASON = SEASON_YEAR;
 export const AVAILABILITY_SPECIFIER = "availability-snapshot";
 
-export const AVAILABILITY_FILE = `data/${AVAILABILITY_SEASON}/availability.json`;
-export const AVAILABILITY_FIXTURE_FILE = `data/${AVAILABILITY_SEASON}/availability.fixture.json`;
+export const availabilityFile = (season: number) => `data/${season}/availability.json`;
+export const AVAILABILITY_FILE = availabilityFile(AVAILABILITY_SEASON);
+/** The invented sample for the DEBUG_AS_OF_ROUND lock, which only works on 2026 data. */
+export const AVAILABILITY_FIXTURE_FILE = "data/2026/availability.fixture.json";
 export const NO_AVAILABILITY_FILE = "lib/availability/no-data.json";
 
 export function availabilitySource({
