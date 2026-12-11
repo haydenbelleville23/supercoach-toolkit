@@ -89,6 +89,22 @@ export function saveMyTeam(team: MyTeam | null): void {
   listeners.forEach((listener) => listener());
 }
 
+/**
+ * The team saved in this browser for a given season (null when there is
+ * none, it's unreadable, it belongs to another season, or storage is
+ * blocked). Used for last season's team after the switch.
+ */
+export function readTeamForSeason(season: number): MyTeam | null {
+  try {
+    const raw = window.localStorage.getItem(myTeamKey(season));
+    if (raw === null) return null;
+    const team = parseTeamFile(JSON.parse(raw));
+    return typeof team === "string" || team.season !== season ? null : team;
+  } catch {
+    return null;
+  }
+}
+
 /** The saved team (null when none is saved, and during server rendering). */
 export function useMyTeam(): MyTeam | null {
   return useSyncExternalStore(subscribe, getSnapshot, () => null);

@@ -39,6 +39,10 @@ export default function PrivacyPage() {
             </Link>
             &apos;s export to keep a copy.
           </p>
+          <p>
+            Each season is saved separately: a new season starts with an empty team and watchlist,
+            and last season&apos;s team stays in this browser, where My Team offers it as a download.
+          </p>
         </section>
 
         <section className="space-y-3">

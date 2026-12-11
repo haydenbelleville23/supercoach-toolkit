@@ -34,12 +34,22 @@ export function PreseasonNotice({ tool, season = SEASON_YEAR }: { tool: string; 
 }
 
 /** A whole tool page in preseason: the site header, the page title and the notice. */
-export default function PreseasonPage({ title, description }: { title: string; description: string }) {
+export default function PreseasonPage({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  /** Shown above the notice (e.g. last season's team on My Team). */
+  children?: React.ReactNode;
+}) {
   return (
     <main className="min-h-screen bg-slate-950 text-white">
       <Header />
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <PageHeader title={title} description={description} showFreshness={false} />
+        {children}
         <PreseasonNotice tool={title} />
       </section>
     </main>
