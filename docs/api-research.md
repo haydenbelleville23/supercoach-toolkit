@@ -10,6 +10,7 @@ guide to accessing any subscriber-only data.
 | Player identity, team, positions, availability | Public per-player SuperCoach endpoint (`/players/{id}`) | `scripts/downloadPlayerDetails.mjs` |
 | Round-by-round prices, price changes, scores, games | The same per-player endpoint | `scripts/buildPlayersDataset.mjs` |
 | Fixtures and results | Public SuperCoach fixture endpoint (`/real_fixture`) | `scripts/downloadFixtures.mjs` |
+| A season's player list (ids, names, team, feed_id, previous totals) | Public SuperCoach list endpoint (`/players`, no query) | `scripts/downloadHistory.mjs`, `npm run new-season -- players` |
 | Live scores | DFS Australia live feed | `app/api/live-scores/route.ts` |
 
 Derived by this project, not taken from SuperCoach:
@@ -23,9 +24,16 @@ Not available yet:
 
 - **Ownership.** No source is wired in; the field is null and hidden in the
   UI.
-- **New players.** There is no public list of players. The player list is
-  the set of ids already saved in `data/2026/player-details/`; ids are
+- **New players during 2026.** The 2026 scripts still take their player
+  list from the ids already saved in `data/2026/player-details/`; ids are
   never guessed or enumerated.
+
+The plain `/{SEASON}/api/afl/classic/v1/players` list (no query) is public:
+the 26 Nov 2026 probe returned 200 for 2025 with ids, names, team,
+feed_id, previous-season totals and status flags, and no subscriber
+fields. The history downloader and the new-season pipeline
+(`npm run new-season`, docs/new-season.md) use it; for a new season,
+`probe` checks it first.
 
 ## History
 

@@ -64,3 +64,11 @@ data/players-cf.json
 # Past-season history downloads (raw, large); the compact
 # data/history/matchups-*.json files are committed.
 /data/history/*/
+
+# New seasons (2027 on): raw per-player responses stay local; the compact
+# players-list.json, snapshots/, additions/ and base-mn.json are committed.
+# (2026's player-details/ predates this and stays tracked.)
+/data/202[7-9]/player-details/
+/data/20[3-9][0-9]/player-details/
+/data/202[7-9]/players-complete.json
+/data/20[3-9][0-9]/players-complete.json
