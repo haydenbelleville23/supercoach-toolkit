@@ -23,6 +23,14 @@ describe("the season pin for tests", () => {
     if (process.env.SIMULATE_ACTIVE_SEASON) expect(ACTIVE_SEASON).toBe(Number(process.env.SIMULATE_ACTIVE_SEASON));
   });
 
+  it("follows a DEBUG_SEASON stubbed later in the file (modules re-imported with vi.resetModules)", async () => {
+    vi.resetModules();
+    vi.stubEnv("DEBUG_SEASON", "2027");
+    const pinned = await import("@/lib/season/seasonYear");
+    expect(pinned.SEASON_YEAR).toBe(2027);
+    expect(pinned.DEBUG_SEASON).toBe(2027);
+  });
+
   it("leaves the real rule in the app: SEASON_YEAR = DEBUG_SEASON ?? ACTIVE_SEASON", async () => {
     const plain = await realSeasonYear(undefined);
     expect(plain.SEASON_YEAR).toBe(plain.ACTIVE_SEASON);

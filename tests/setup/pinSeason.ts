@@ -8,8 +8,9 @@
  * instead of following ACTIVE_SEASON:
  *
  * - SEASON_YEAR = DEBUG_SEASON (when a test stubs it, e.g. the 2027 preseason
- *   tests) ?? TEST_DATA_SEASON. Re-read on every (re)import, so
- *   vi.stubEnv("DEBUG_SEASON", ...) with vi.resetModules works as before.
+ *   tests) ?? TEST_DATA_SEASON. A DEBUG_SEASON stubbed at the top of a file
+ *   holds for the whole file; one stubbed in a test (with vi.resetModules)
+ *   is picked up when modules are re-imported, as before the pin.
  * - ACTIVE_SEASON is the committed value, or SIMULATE_ACTIVE_SEASON when set
  *   (npm run test:season2027 sets 2027, as the switch commit will).
  *
@@ -25,6 +26,20 @@ vi.mock("@/lib/season/seasonYear", async (importOriginal) => {
   const real = await importOriginal<typeof import("@/lib/season/seasonYear")>();
   const simulated = process.env.SIMULATE_ACTIVE_SEASON;
   const ACTIVE_SEASON = simulated ? Number(simulated) : real.ACTIVE_SEASON;
-  const DEBUG_SEASON = real.parseDebugSeason(process.env.DEBUG_SEASON);
-  return { ...real, ACTIVE_SEASON, DEBUG_SEASON, SEASON_YEAR: DEBUG_SEASON ?? TEST_DATA_SEASON };
+  // Getters: vitest keeps a mocked module across vi.resetModules(), so a
+  // DEBUG_SEASON stubbed later in a file is read when a module reads these.
+  // With none stubbed right now, the value the file started with is kept
+  // (vitest's unstubEnvs clears a top-of-file stub after the first test).
+  const startingDebugSeason = real.parseDebugSeason(process.env.DEBUG_SEASON);
+  const debugSeason = () => real.parseDebugSeason(process.env.DEBUG_SEASON) ?? startingDebugSeason;
+  return {
+    ...real,
+    ACTIVE_SEASON,
+    get DEBUG_SEASON() {
+      return debugSeason();
+    },
+    get SEASON_YEAR() {
+      return debugSeason() ?? TEST_DATA_SEASON;
+    },
+  };
 });
