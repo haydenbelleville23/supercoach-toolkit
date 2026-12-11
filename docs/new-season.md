@@ -202,6 +202,23 @@ Once `data/2027/players-normalised.json` exists, the tools open with
   the loaded prices' total is used, and the note says so.
 - **Round 1 completed:** no note; everything as in 2026.
 
+## Tests across the switch
+
+The tests load the 2026 data, so the season they see is pinned to 2026
+(`tests/setup/pinSeason.ts`), whatever `ACTIVE_SEASON` says. Before the
+switch, check that it changes nothing:
+
+```
+npm run test:season2027
+```
+
+It runs the whole suite with `ACTIVE_SEASON` simulated as 2027, and must
+pass. The one test that records the committed setting ("the committed
+ACTIVE_SEASON ... is 2026 until the switch", in
+`tests/season/seasonSwitch.test.ts`) is skipped there; the switch commit
+changes it to 2027. Tests about the 2027 state set `DEBUG_SEASON` or mock
+the season themselves, and the pin respects that.
+
 ## Testing the site as at launch (before AFL SuperCoach opens 2027)
 
 ```
