@@ -4,62 +4,37 @@ import { useEffect, useRef, useState } from "react";
 
 import RuckCard from "@/components/quiz/RuckCard";
 import { ruckQuiz } from "@/lib/quiz/ruckQuiz";
-import { findOutcome, scoreQuiz } from "@/lib/quiz/scoreQuiz";
+import { scoreQuiz } from "@/lib/quiz/scoreQuiz";
+import {
+  buildShareMessage,
+  hasResultParams,
+  WHICH_RUCK_PATH,
+} from "@/lib/quiz/share";
 import type { QuizAnswers, QuizOutcome } from "@/lib/quiz/types";
-import { absoluteUrl, SITE_NAME } from "@/lib/site";
-
-const PAGE_PATH = "/which-ruck";
+import { SITE_NAME } from "@/lib/site";
 
 type Screen =
   | { kind: "start" }
   | { kind: "question"; index: number }
   | { kind: "result"; winner: QuizOutcome; runnerUp: QuizOutcome | null };
 
-type RuckQuizProps = {
-  initialResultId: string | null;
-  initialRunnerUpId: string | null;
-};
-
 const buttonBase =
   "rounded-lg px-5 py-3 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 motion-safe:transition";
 const primaryButton = `${buttonBase} bg-violet-500 text-slate-950 hover:bg-violet-400`;
 const secondaryButton = `${buttonBase} border border-slate-700 bg-slate-900 text-white hover:border-violet-500 hover:bg-violet-500/10`;
 
-function resultPath(winner: QuizOutcome, runnerUp: QuizOutcome | null): string {
-  const params = new URLSearchParams({ r: winner.id });
-
-  if (runnerUp) {
-    params.set("ru", runnerUp.id);
-  }
-
-  return `${PAGE_PATH}?${params.toString()}`;
-}
-
-/** Keeps the address bar in step with the screen, without a navigation. */
-function setAddress(path: string) {
-  window.history.replaceState(null, "", path);
-}
-
-export default function RuckQuiz({
-  initialResultId,
-  initialRunnerUpId,
-}: RuckQuizProps) {
+/**
+ * The quiz always opens on its start screen and never puts a result in the
+ * address bar: a shared ?r= link is only for its link preview. Refreshing on
+ * a result therefore returns to the start screen.
+ */
+export default function RuckQuiz() {
   const questions = ruckQuiz.questions;
 
-  const [screen, setScreen] = useState<Screen>(() => {
-    const winner = findOutcome(ruckQuiz, initialResultId);
-
-    return winner
-      ? {
-          kind: "result",
-          winner,
-          runnerUp: findOutcome(ruckQuiz, initialRunnerUpId),
-        }
-      : { kind: "start" };
-  });
+  const [screen, setScreen] = useState<Screen>({ kind: "start" });
   const [answers, setAnswers] = useState<QuizAnswers>({});
   const [shareStatus, setShareStatus] = useState<string | null>(null);
-  const [fallbackLink, setFallbackLink] = useState<string | null>(null);
+  const [fallbackText, setFallbackText] = useState<string | null>(null);
 
   // Move focus to each new screen's heading so keyboard and screen reader
   // users land on the new question (skipped on first render).
@@ -77,29 +52,62 @@ export default function RuckQuiz({
     headingRef.current?.focus();
   }, [screenKey]);
 
-  // The address changes without a navigation, so keep the tab title in step.
+  // Keep the tab title in step with the screen.
   const resultTitle =
     screen.kind === "result"
       ? `I'm ${screen.winner.name}: ${screen.winner.archetype}`
       : "Which ruck are you?";
 
+  // A shared ?r= link's server title names the sender's result (for link
+  // previews) and can be applied after this effect, so re-assert the
+  // screen's own title whenever the head's title changes.
   useEffect(() => {
-    document.title = `${resultTitle} | ${SITE_NAME}`;
+    const wanted = `${resultTitle} | ${SITE_NAME}`;
+    const apply = () => {
+      if (document.title !== wanted) {
+        document.title = wanted;
+      }
+    };
+
+    apply();
+
+    const observer = new MutationObserver(apply);
+    observer.observe(document.head, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+
+    return () => observer.disconnect();
   }, [resultTitle]);
 
-  // An invalid ?r= falls back to the start screen; tidy the address too.
+  // A shared link (?r=, or an old ?r=&ru=) opens the start screen. Tidy the
+  // address to /which-ruck without a navigation or a new history entry.
   useEffect(() => {
-    if (initialResultId === null && window.location.search.includes("r=")) {
-      setAddress(PAGE_PATH);
+    if (hasResultParams(window.location.search)) {
+      window.history.replaceState(
+        null,
+        "",
+        `${WHICH_RUCK_PATH}${window.location.hash}`,
+      );
     }
-  }, [initialResultId]);
+  }, []);
+
+  function clearShare() {
+    setShareStatus(null);
+    setFallbackText(null);
+  }
 
   function start() {
     setAnswers({});
-    setShareStatus(null);
-    setFallbackLink(null);
-    setAddress(PAGE_PATH);
+    clearShare();
     setScreen({ kind: "question", index: 0 });
+  }
+
+  function playAgain() {
+    setAnswers({});
+    clearShare();
+    setScreen({ kind: "start" });
   }
 
   function choose(questionIndex: number, optionId: string) {
@@ -115,7 +123,6 @@ export default function RuckQuiz({
 
     const { winner, runnerUp } = scoreQuiz(ruckQuiz, next);
 
-    setAddress(resultPath(winner, runnerUp));
     setScreen({ kind: "result", winner, runnerUp });
   }
 
@@ -127,16 +134,14 @@ export default function RuckQuiz({
     );
   }
 
-  async function share(winner: QuizOutcome, runnerUp: QuizOutcome | null) {
-    const url = absoluteUrl(resultPath(winner, runnerUp));
-    const text = `I'm ${winner.name}, ${winner.archetype}. Which ruck are you?`;
+  async function share(winner: QuizOutcome) {
+    const { text, url, clipboardText } = buildShareMessage(winner);
 
-    setFallbackLink(null);
+    clearShare();
 
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({ title: "Which ruck are you?", text, url });
-        setShareStatus(null);
         return;
       } catch (error) {
         // Closing the share sheet is not an error worth reporting.
@@ -147,11 +152,15 @@ export default function RuckQuiz({
     }
 
     try {
-      await navigator.clipboard.writeText(url);
-      setShareStatus("Link copied to your clipboard.");
+      if (!navigator.clipboard?.writeText) {
+        throw new Error("Clipboard not available");
+      }
+
+      await navigator.clipboard.writeText(clipboardText);
+      setShareStatus("Copied");
     } catch {
-      setShareStatus("Copy this link to share your result:");
-      setFallbackLink(url);
+      setShareStatus("Copy this to share your result:");
+      setFallbackText(clipboardText);
     }
   }
 
@@ -306,12 +315,12 @@ export default function RuckQuiz({
       )}
 
       <div className="mt-8 flex flex-wrap gap-3">
-        <button type="button" onClick={start} className={primaryButton}>
+        <button type="button" onClick={playAgain} className={primaryButton}>
           Play again
         </button>
         <button
           type="button"
-          onClick={() => share(winner, runnerUp)}
+          onClick={() => share(winner)}
           className={secondaryButton}
         >
           Share result
@@ -320,13 +329,14 @@ export default function RuckQuiz({
 
       <div aria-live="polite" className="mt-4 text-sm text-slate-300">
         {shareStatus && <p>{shareStatus}</p>}
-        {fallbackLink && (
-          <input
+        {fallbackText && (
+          <textarea
             readOnly
-            value={fallbackLink}
-            aria-label="Link to your result"
+            rows={3}
+            value={fallbackText}
+            aria-label="Message and link to share your result"
             onFocus={(event) => event.currentTarget.select()}
-            className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100"
+            className="mt-2 w-full resize-none rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100"
           />
         )}
       </div>
