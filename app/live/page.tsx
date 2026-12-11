@@ -26,6 +26,7 @@ import {
   SEASON_YEAR,
 } from "@/data/season";
 import { gameIdFor } from "@/lib/games/buildGames";
+import { isPageHidden, onPageVisible } from "@/lib/liveMatch/pageVisibility";
 import { getFixtures } from "@/lib/fixtures";
 import {
   GAME_PARAM,
@@ -551,15 +552,17 @@ function LiveScores() {
 
     loadLiveScores();
 
+    // No requests from a background tab; refresh as soon as it's visible.
     const interval =
-      window.setInterval(
-        loadLiveScores,
-        REFRESH_INTERVAL_MS,
-      );
+      window.setInterval(() => {
+        if (!isPageHidden()) loadLiveScores();
+      }, REFRESH_INTERVAL_MS);
+    const stopVisibility = onPageVisible(loadLiveScores);
 
     return () => {
       cancelled = true;
       window.clearInterval(interval);
+      stopVisibility();
     };
   }, []);
 

@@ -2,7 +2,7 @@
 
 The site shows who is likely to play from a list you import by hand each
 week. There's no scraping and no network request: you save or paste the
-list, and a script turns it into `data/2026/availability.json`.
+list, and a script turns it into `data/{season}/availability.json` (the season the site shows; `--season` picks another, default `ACTIVE_SEASON`).
 
 The SuperCoach public data has its own injury fields
 (`injury_suspension_status`, `_text`). They were empty in every copy taken
@@ -33,7 +33,7 @@ their values are logged so we can learn what they mean.
 4. **Optional, Thursday or Friday:** when teams are announced, add a
    `selected` column (yes/no) and import again. This turns on the Cash
    Cows "Selected" filter.
-5. Review `git diff data/2026/availability.json` and commit. Never edit
+5. Review `git diff data/{season}/availability.json` and commit. Never edit
    that file by hand.
 
 It isn't part of `npm run update:weekly`.

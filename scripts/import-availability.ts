@@ -2,7 +2,9 @@
  * Weekly availability import (manual; not part of update:weekly).
  *
  *   npm run import:availability -- --file path/to/list.csv [--asOf 2026-05-19]
- *     [--source "AFL injury list"] [--dry-run] [--allow-unmatched]
+ *     [--season 2027] [--source "AFL injury list"] [--dry-run] [--allow-unmatched]
+ *
+ * --season defaults to ACTIVE_SEASON (the season the live site shows).
  *
  * Reads a CSV, or text pasted from a table (tab- or pipe-separated), with
  * columns: player, team, injury, estimated return, and optionally selected
@@ -11,9 +13,9 @@
  * and nothing is written, unless --allow-unmatched.
  *
  * Players with no row fall back to SuperCoach's own public fields
- * (data/2026/player-details); every distinct value seen is printed.
+ * (data/{season}/player-details); every distinct value seen is printed.
  *
- * Writes data/2026/availability.json (never edit it by hand). Local files
+ * Writes data/{season}/availability.json (never edit it by hand). Local files
  * only: no network requests. See docs/availability.md.
  */
 
@@ -55,7 +57,8 @@ registerHooks({
   },
 });
 
-const { AVAILABILITY_FILE, AVAILABILITY_SEASON } = await import("../lib/availability/alias");
+const { availabilityFile } = await import("../lib/availability/alias");
+const { ACTIVE_SEASON } = await import("../lib/season/seasonYear");
 const { diffSnapshots, importAvailabilityList, listRoundFor, summariseByStatus } = await import(
   "../lib/availability/importList"
 );
@@ -74,6 +77,13 @@ function arg(name: string): string | undefined {
 const flag = (name: string) => process.argv.includes(`--${name}`);
 
 const file = arg("file");
+const seasonArg = arg("season");
+const AVAILABILITY_SEASON = seasonArg === undefined ? ACTIVE_SEASON : Number(seasonArg);
+if (!Number.isInteger(AVAILABILITY_SEASON) || AVAILABILITY_SEASON < 2020 || AVAILABILITY_SEASON > 2100) {
+  console.error(`--season must be a season year such as 2027 (got "${seasonArg}").`);
+  process.exit(1);
+}
+const AVAILABILITY_FILE = availabilityFile(AVAILABILITY_SEASON);
 const dryRun = flag("dry-run");
 const allowUnmatched = flag("allow-unmatched");
 const source = arg("source") ?? "Weekly injury list (manual import)";
@@ -82,7 +92,7 @@ const asOf =
   new Intl.DateTimeFormat("en-CA", { timeZone: "Australia/Melbourne" }).format(new Date());
 
 if (!file) {
-  console.error("Usage: npm run import:availability -- --file list.csv [--asOf YYYY-MM-DD] [--source \"...\"] [--dry-run] [--allow-unmatched]");
+  console.error("Usage: npm run import:availability -- --file list.csv [--season YYYY] [--asOf YYYY-MM-DD] [--source \"...\"] [--dry-run] [--allow-unmatched]");
   process.exit(1);
 }
 if (!/^\d{4}-\d{2}-\d{2}$/.test(asOf)) {

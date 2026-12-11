@@ -11,6 +11,7 @@ import { getFixtures } from "@/lib/fixtures";
 import { getScaledRoundContexts } from "@/lib/projector/getScaledRoundContexts";
 import { playerRepository } from "@/lib/repository/PlayerRepository";
 
+import { isPageHidden, onPageVisible } from "@/lib/liveMatch/pageVisibility";
 import { buildLiveRoundContext } from "./buildLiveRoundContext";
 import type { DfsLiveFeed } from "./dfsAustralia";
 import {
@@ -49,7 +50,9 @@ export interface LiveRoundContextState {
  *
  * Only fetches during the round: once when a page opens mid-round, then
  * every 30 seconds inside game windows (15 minutes before each kickoff to
- * 3.5 hours after), sleeping until the next window otherwise. If the feed
+ * 3.5 hours after), sleeping until the next window otherwise. Nothing is
+ * fetched while the tab is hidden; it refreshes as soon as it's visible
+ * again (during the round). If the feed
  * fails, is DORMANT or is not this round's games, the season-average
  * estimate is used and isLive is false.
  */
@@ -100,7 +103,7 @@ export function useLiveRoundContext(): LiveRoundContextState {
     async function tick() {
       const plan = getLivePollingPlan(windows, Date.now());
 
-      if (plan.inWindow && !document.hidden) {
+      if (plan.inWindow && !isPageHidden()) {
         await fetchFeed();
       }
 
@@ -120,9 +123,17 @@ export function useLiveRoundContext(): LiveRoundContextState {
 
     start();
 
+    // Back from a background tab: refresh at once if a game window is open
+    // or the round is under way (the timer keeps the window schedule).
+    const stopVisibility = onPageVisible(() => {
+      const plan = getLivePollingPlan(windows, Date.now());
+      if (plan.inWindow || plan.inRound) fetchFeed();
+    });
+
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
+      stopVisibility();
     };
   }, []);
 
