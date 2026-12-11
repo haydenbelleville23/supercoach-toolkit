@@ -1,12 +1,14 @@
-import { CURRENT_COMPLETED_ROUND, FINAL_ROUND } from "@/data/season";
+import { CURRENT_COMPLETED_ROUND, FINAL_ROUND, SEASON_YEAR } from "@/data/season";
 import { getTeamFixture } from "@/lib/fixtures";
+import { anchorForFirstRound, parseSnapshotAnchor, type SnapshotAnchor } from "@/lib/newSeason/anchor";
+import { priorSeasonPoolAverage, priorSeasonProjection } from "@/lib/planner/projectScore";
 import { getBaseMagicNumberOrLatest } from "@/lib/priceEngine/baseMagicNumber";
-import { PLAYERS_DATA_SEASON } from "@/lib/season/dataSource";
 import {
   estimateScaledRoundContexts,
   type ScaledRoundContext,
 } from "@/lib/priceEngine/estimateScaledRoundContexts";
 import { playerRepository } from "@/lib/repository/PlayerRepository";
+import { PLAYERS_DATA_SEASON } from "@/lib/season/dataSource";
 
 let cachedContexts: Map<number, ScaledRoundContext> | null = null;
 
@@ -17,10 +19,32 @@ let cachedContexts: Map<number, ScaledRoundContext> | null = null;
 const BASE_MAGIC_NUMBER =
   getBaseMagicNumberOrLatest(PLAYERS_DATA_SEASON)?.baseMagicNumber ?? null;
 
+/** The latest snapshot for the season shown (inlined by next.config.ts), or null. */
+export const SEASON_SNAPSHOT: SnapshotAnchor | null = parseSnapshotAnchor(
+  process.env.SEASON_SNAPSHOT_ANCHOR,
+  SEASON_YEAR,
+);
+
+/**
+ * Where the first projected round's anchor total comes from:
+ * "snapshot" (the latest snapshot's pool total) or "players" (the total
+ * of the loaded players' prices, the usual case once rounds are played).
+ */
+export function anchorSource(): { source: "snapshot" | "players"; snapshot: string | null } {
+  const fromSnapshot = anchorForFirstRound(SEASON_SNAPSHOT, CURRENT_COMPLETED_ROUND + 1);
+  return fromSnapshot === null
+    ? { source: "players", snapshot: null }
+    : { source: "snapshot", snapshot: SEASON_SNAPSHOT?.snapshot ?? null };
+}
+
 /**
  * League-wide scaled-model estimates for every round after the last
  * completed one. Computed once and cached; real scores in the player data
  * are used automatically as they come in.
+ *
+ * Launch day: the first round's anchor is the latest snapshot's pool total
+ * when its prices are current (else the players' own total), and returning
+ * players who haven't played are assumed to score last season's projection.
  */
 export function getScaledRoundContexts(): Map<number, ScaledRoundContext> {
   if (cachedContexts === null) {
@@ -29,12 +53,18 @@ export function getScaledRoundContexts(): Map<number, ScaledRoundContext> {
       return cachedContexts;
     }
 
+    const players = playerRepository.getAll();
+    const pool = priorSeasonPoolAverage(players);
+    const firstRound = CURRENT_COMPLETED_ROUND + 1;
+
     cachedContexts = estimateScaledRoundContexts({
-      players: playerRepository.getAll(),
-      firstRound: CURRENT_COMPLETED_ROUND + 1,
+      players,
+      firstRound,
       lastRound: FINAL_ROUND,
       baseMagicNumber: BASE_MAGIC_NUMBER,
       teamHasGame: (team, round) => getTeamFixture(team, round) !== null,
+      anchorTotal: anchorForFirstRound(SEASON_SNAPSHOT, firstRound),
+      fallbackScore: (player) => priorSeasonProjection(player, pool),
     });
   }
 

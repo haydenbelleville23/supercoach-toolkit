@@ -47,8 +47,9 @@ function applyScoreOverrides(
       score: overriddenScore,
       played: true,
       isActual: false,
-      // A typed score wins, so no adjustment is in it.
+      // A typed score wins, so no adjustment (or last-season basis) is in it.
       matchupAdjustment: null,
+      lastSeason: false,
     };
   });
 }
@@ -125,8 +126,11 @@ export function calculateCashCowRow(
   /** Add the matchup adjustment in Projected mode (the shared switch; default off). */
   { matchup = false }: { matchup?: boolean } = {},
 ): CashCowRow | null {
+  // Normally a player needs two recent scores. Before he has played this
+  // season (launch day), his projection from last season (or the rookie
+  // 50) is used instead, so the table isn't empty before Round 1.
   if (
-    player.recentScores.length < 2 ||
+    (player.recentScores.length < 2 && player.games > 0) ||
     !Number.isFinite(player.price)
   ) {
     return null;
@@ -172,6 +176,8 @@ export function calculateCashCowRow(
       getProjectedAverage(
         projectedRounds,
       ),
+
+    ...(calculatedRows.some((row) => row.lastSeason) ? { lastSeason: true } : {}),
 
     toppedOutPrice: toppedOutRound.price,
 

@@ -53,6 +53,16 @@ function realScore(player: Player, round: number): number | null {
  *   average from real scores before firstRound (no future data).
  * - A round counts as complete when every team with a game has a real
  *   score; its published prices then carry into the next round.
+ *
+ * Launch day (nothing played yet):
+ * - With no price for firstRound - 1 (e.g. firstRound 0), a player's
+ *   earliest published price (his starting price) is his old price.
+ * - Before his team has played, a player with a `fallbackScore` (last
+ *   season's projection) is assumed to play and score it; without one
+ *   (a debutant), he isn't assumed to play.
+ * - `anchorTotal` overrides the first round's anchor (the latest snapshot's
+ *   pool total, which can include players missing from the data); later
+ *   rounds keep the same difference from the modelled total.
  */
 export function estimateScaledRoundContexts({
   players,
@@ -60,17 +70,29 @@ export function estimateScaledRoundContexts({
   lastRound,
   baseMagicNumber,
   teamHasGame,
+  anchorTotal: anchorOverride,
+  fallbackScore,
 }: {
   players: Player[];
   firstRound: number;
   lastRound: number;
   baseMagicNumber: number;
   teamHasGame: (team: string, round: number) => boolean;
+  /** The first round's anchor total, e.g. from the latest snapshot. */
+  anchorTotal?: number | null;
+  /** Projection for a player with no real scores yet (last season's). */
+  fallbackScore?: (player: Player) => number | null;
 }): Map<number, ScaledRoundContext> {
   const states: LeaguePlayerState[] = [];
 
   for (const player of players) {
-    const previous = player.history.find((h) => h.round === firstRound - 1);
+    const firstPriced = player.history
+      .filter((h) => h.price != null)
+      .reduce<Player["history"][number] | undefined>((a, h) => (!a || h.round < a.round ? h : a), undefined);
+    const previous =
+      player.history.find((h) => h.round === firstRound - 1) ??
+      // Launch day: no earlier round, so his starting price.
+      (firstPriced && firstRound <= firstPriced.round ? firstPriced : undefined);
 
     if (previous?.price == null) {
       continue;
@@ -91,20 +113,30 @@ export function estimateScaledRoundContexts({
       }
     }
 
+    const fallback = scores.length === 0 ? (fallbackScore?.(player) ?? null) : null;
+
     states.push({
       player,
       price: previous.price,
       scores,
       projectedScore:
         scores.length === 0
-          ? null
+          ? fallback
           : scores.reduce((t, s) => t + s, 0) / scores.length,
       inLineup:
-        lastTeamGame !== null && realScore(player, lastTeamGame) !== null,
+        lastTeamGame !== null
+          ? realScore(player, lastTeamGame) !== null
+          : fallback !== null,
     });
   }
 
   const contexts = new Map<number, ScaledRoundContext>();
+
+  // Players the data doesn't have (e.g. in the snapshot only) keep their
+  // share of the anchor in every round.
+  const modelledStart = states.reduce((t, s) => t + s.price, 0);
+  const anchorOffset =
+    anchorOverride != null && Number.isFinite(anchorOverride) ? anchorOverride - modelledStart : 0;
 
   for (let round = firstRound; round <= lastRound; round++) {
     const teamsWithRealScores = new Set(
@@ -113,7 +145,7 @@ export function estimateScaledRoundContexts({
         .map((s) => s.player.team),
     );
 
-    const anchorTotal = states.reduce((t, s) => t + s.price, 0);
+    const anchorTotal = states.reduce((t, s) => t + s.price, 0) + anchorOffset;
     const inputs: ScaledRoundPlayerInput[] = [];
     const thisRoundScores: (number | null)[] = [];
     let realScoresUsed = 0;

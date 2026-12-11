@@ -6,7 +6,8 @@ import PlayerCell from "@/components/ui/PlayerCell";
 import { formatSigned } from "@/lib/fixtureDifficulty/colour";
 import { currentMatchup } from "@/lib/fixtureDifficulty/current";
 import { formatMoney } from "@/lib/format";
-import { isPreDebutRookie } from "@/lib/planner/projectScore";
+import { isPreDebutRookie, projectionBasis, usesLastSeason } from "@/lib/planner/projectScore";
+import LastSeasonTag from "@/components/ui/LastSeasonTag";
 import type { PriceProjector } from "@/lib/planner/pricePaths";
 
 import type { Player } from "@/types/player";
@@ -103,6 +104,11 @@ export default function PriceGrid({
                       : "border-slate-700 bg-slate-950 text-slate-300"
                   }`}
                 />
+              )}
+
+              {/* Projected from last season (not for overrides, byes or placeholders). */}
+              {!cell.onBye && !overridden && usesLastSeason(projectionBasis(player, completedRound)) && (
+                <LastSeasonTag className="mt-0.5" />
               )}
 
               {/* The opponent and the adjustment in this score (not for overrides or debutants). */}

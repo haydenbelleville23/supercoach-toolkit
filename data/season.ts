@@ -54,6 +54,25 @@ export const SEASON_PHASE: SeasonPhase = deriveSeasonPhase({
 
 export const IS_PRESEASON = SEASON_PHASE === "preseason";
 
+/**
+ * What the season's players data allows (the preseason notices and the home
+ * banner follow it):
+ * - "none": no players file for this season yet (last season's data is
+ *   loaded, for Fixture Difficulty only), so the tools show the notice;
+ * - "beforeRound1": this season's players and prices are in, before
+ *   Round 1 is completed: the tools work, with a note that projections use
+ *   last season's averages;
+ * - "live": this season's players, with Round 1 completed.
+ */
+export type PlayersState = "none" | "beforeRound1" | "live";
+
+export const PLAYERS_STATE: PlayersState =
+  PLAYERS_DATA_SEASON !== SEASON_YEAR ? "none" : CURRENT_COMPLETED_ROUND < 1 ? "beforeRound1" : "live";
+
+/** The season's fixtures are loaded (not last season's, not none). */
+export { FIXTURES_SEASON };
+export { PLAYERS_ARE_SAMPLE } from "@/lib/season/dataSource";
+
 export function getSeasonRounds(): number[] {
   return Array.from(
     { length: FINAL_ROUND - FIRST_ROUND + 1 },

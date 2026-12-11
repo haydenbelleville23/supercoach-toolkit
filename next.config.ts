@@ -20,9 +20,10 @@ import {
   fixturesFile,
   fixturesSource,
   playersFile,
-  playersSeason,
+  playersSource,
 } from "./lib/season/dataSource";
 import { DEBUG_SEASON, SEASON_YEAR } from "./lib/season/seasonYear";
+import { latestSnapshotAnchor } from "./lib/newSeason/anchorFile";
 
 /**
  * DEBUG_AS_OF_ROUND=N shows the site as it was straight after Round N.
@@ -47,8 +48,10 @@ if (asOfRound !== null && DEBUG_SEASON !== null) {
  * For another season (ACTIVE_SEASON changed, or DEBUG_SEASON locally) the
  * two data imports point at that season's files.
  */
-const playersDataSeason =
-  playersSeason({ season: SEASON_YEAR, exists: existsSync }) ?? BASE_DATA_SEASON;
+const players =
+  playersSource({ season: SEASON_YEAR, debugSeason: DEBUG_SEASON, exists: existsSync }) ??
+  { file: playersFile(BASE_DATA_SEASON), season: BASE_DATA_SEASON, sample: false };
+const playersDataSeason = players.season;
 
 if (SEASON_YEAR !== BASE_DATA_SEASON) {
   resolveAlias[`@/${fixturesFile(BASE_DATA_SEASON)}`] = `./${fixturesSource({
@@ -58,8 +61,8 @@ if (SEASON_YEAR !== BASE_DATA_SEASON) {
   })}`;
 }
 
-if (playersDataSeason !== BASE_DATA_SEASON) {
-  resolveAlias[`@/${playersFile(BASE_DATA_SEASON)}`] = `./${playersFile(playersDataSeason)}`;
+if (players.file !== playersFile(BASE_DATA_SEASON)) {
+  resolveAlias[`@/${playersFile(BASE_DATA_SEASON)}`] = `./${players.file}`;
 }
 
 if (asOfRound !== null) {
@@ -91,6 +94,11 @@ resolveAlias[LIVE_SAMPLE_SPECIFIER] = `./${liveSampleSource({
   fixtureExists: existsSync(LIVE_SAMPLE_FIXTURE_FILE),
 })}`;
 
+// The latest snapshot's pool total for the season shown (the first
+// projected round's anchor; see lib/newSeason/anchor.ts), or "" when none.
+const snapshotAnchor = latestSnapshotAnchor(`data/${SEASON_YEAR}/snapshots`);
+const seasonSnapshotAnchor = snapshotAnchor ? JSON.stringify(snapshotAnchor) : "";
+
 const nextConfig: NextConfig = {
   // The results archive reads one round file per request with fs, which
   // the tracer can't see, so ship every season's games/ files with the
@@ -103,6 +111,9 @@ const nextConfig: NextConfig = {
     DEBUG_AS_OF_ROUND: asOfRound === null ? "" : String(asOfRound),
     DEBUG_SEASON: DEBUG_SEASON === null ? "" : String(DEBUG_SEASON),
     PLAYERS_DATA_SEASON: String(playersDataSeason),
+    // The invented sample (DEBUG_SEASON only; see lib/season/dataSource.ts).
+    PLAYERS_ARE_SAMPLE: players.sample ? "true" : "",
+    SEASON_SNAPSHOT_ANCHOR: seasonSnapshotAnchor,
   },
   turbopack: {
     resolveAlias,

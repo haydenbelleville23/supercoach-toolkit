@@ -3,7 +3,9 @@
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import LastSeasonTag from "@/components/ui/LastSeasonTag";
 import PriceRangeControl from "@/components/cashcows/PriceRangeControl";
+import BeforeRound1Note from "@/components/season/BeforeRound1Note";
 import PreseasonPage from "@/components/season/PreseasonNotice";
 import Header from "@/components/layout/Header";
 import LiveIndicator from "@/components/layout/LiveIndicator";
@@ -19,7 +21,7 @@ import PlayerListFilterControl, {
   type PlayerListFilter,
 } from "@/components/ui/PlayerListFilter";
 import WatchlistStar from "@/components/ui/WatchlistStar";
-import { CURRENT_COMPLETED_ROUND, FINAL_ROUND, IS_PRESEASON } from "@/data/season";
+import { CURRENT_COMPLETED_ROUND, FINAL_ROUND, PLAYERS_STATE } from "@/data/season";
 import { availabilityFor, availabilitySnapshot, selectionDataLoaded } from "@/lib/availability";
 import { matchesAvailabilityFilter, type AvailabilityFilter } from "@/lib/availability/filter";
 import { calculateCashCowRows } from "@/lib/cashcows";
@@ -152,7 +154,7 @@ const control =
 
 export default function CashCowsPage() {
   // No players or prices before the season's AFL SuperCoach launch.
-  if (IS_PRESEASON) {
+  if (PLAYERS_STATE === "none") {
     return (
       <PreseasonPage
         title="Cash Cows"
@@ -388,7 +390,12 @@ function CashCows() {
       width: 72,
       align: "right",
       sortValue: SORT_VALUES.projectedAverage,
-      cell: (row) => row.projectedAverage,
+      cell: (row) => (
+        <>
+          {row.projectedAverage}
+          {row.lastSeason && <LastSeasonTag />}
+        </>
+      ),
       cellClassName: () => "text-slate-300",
     },
     {
@@ -565,6 +572,8 @@ function CashCows() {
           title="Cash Cows"
           description="Compare projected cash generation, breakevens and price rises across every AFL SuperCoach player."
         />
+
+        <BeforeRound1Note className="mb-3" />
 
         {/* Row 1: search, which players, and (phones) Filters or (sm up) the filters inline. */}
         <div className="mt-4 flex flex-wrap items-center gap-2">

@@ -25,7 +25,11 @@
     "import:fixtures": "node scripts/import-fixtures.ts",
     "generate:sample-fixtures": "node scripts/generate-sample-fixtures.ts",
     "live:snapshot": "node scripts/save-live-snapshot.ts",
-    "new-season": "node --no-warnings scripts/new-season.ts"
+    "new-season": "node --no-warnings scripts/new-season.ts",
+    "generate:sample-players": "node --no-warnings scripts/generate-sample-players.ts",
+    "build:players:complete": "node scripts/buildPlayersDataset.mjs",
+    "build:players:normalised": "node --no-warnings scripts/build-players-normalised.ts",
+    "backtest:prior-season": "node --no-warnings scripts/backtest-prior-season.ts"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

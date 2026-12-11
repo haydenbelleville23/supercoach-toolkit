@@ -1,14 +1,16 @@
 import Header from "@/components/layout/Header";
 import PageHeader from "@/components/layout/PageHeader";
 import MyTeamTabs from "@/components/planner/MyTeamTabs";
+import BeforeRound1Note from "@/components/season/BeforeRound1Note";
 import PreseasonPage from "@/components/season/PreseasonNotice";
-import { IS_PRESEASON } from "@/data/season";
+import { PLAYERS_STATE } from "@/data/season";
 
 
 export const metadata = { title: "My Team" };
 
 export default function MyTeamPage() {
-  if (IS_PRESEASON) {
+  // No players for this season yet (before AFL SuperCoach launches).
+  if (PLAYERS_STATE === "none") {
     return (
       <PreseasonPage
         title="My Team"
@@ -26,6 +28,8 @@ export default function MyTeamPage() {
           title="My Team"
           description="Build your 31-player squad, set your cash, trades and boosts, and keep a watchlist. Saved in this browser only; export it to keep a copy."
         />
+
+        <BeforeRound1Note className="mb-4" />
 
         <MyTeamTabs />
       </section>

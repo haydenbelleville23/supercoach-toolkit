@@ -1,3 +1,9 @@
+/**
+ * 2026 player-detail downloader: re-downloads the players already saved in
+ * data/2026/player-details/. New seasons use `npm run new-season -- details`
+ * (ids from the public list). Public endpoint only; stops the whole run on
+ * HTTP 401, 403 or 429.
+ */
 import { mkdir, readFile, writeFile, access } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
@@ -15,6 +21,11 @@ const FAILURE_FILE = path.resolve(
 
 const REQUEST_DELAY_MS = 250;
 const MAX_RETRIES = 4;
+
+/** These mean "not allowed" or "slow down": the whole run stops, never retried or worked around. */
+const STOP_STATUSES = new Set([401, 403, 429]);
+
+class StopError extends Error {}
 
 // --refresh re-downloads players that already have a saved file. Without
 // it, existing files are skipped (the original behaviour), which keeps old
@@ -65,6 +76,12 @@ async function downloadPlayer(player, attempt = 1) {
       },
     });
 
+    if (STOP_STATUSES.has(response.status)) {
+      throw new StopError(
+        `HTTP ${response.status} ${response.statusText} for player ${player.id}`,
+      );
+    }
+
     if (!response.ok) {
       throw new Error(
         `HTTP ${response.status} ${response.statusText}`,
@@ -79,7 +96,7 @@ async function downloadPlayer(player, attempt = 1) {
 
     return data;
   } catch (error) {
-    if (attempt >= MAX_RETRIES) {
+    if (error instanceof StopError || attempt >= MAX_RETRIES) {
       throw error;
     }
 
@@ -192,6 +209,16 @@ async function main() {
 
       downloaded += 1;
     } catch (error) {
+      if (error instanceof StopError) {
+        console.error("");
+        console.error(
+          `Stopped: ${error.message}. Downloaded ${downloaded} this run; ` +
+            "files already saved are kept. Don't retry or work around this.",
+        );
+        process.exitCode = 1;
+        return;
+      }
+
       console.error(
         `  Failed player ${player.id}: ${error.message}`,
       );

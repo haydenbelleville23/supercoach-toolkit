@@ -1,9 +1,14 @@
 /**
- * Builds data/2026/players-complete.json from the public per-player detail
- * files in data/2026/player-details/ (one file per player id, downloaded by
- * scripts/downloadPlayerDetails.mjs).
+ * Builds data/{season}/players-complete.json from the public per-player
+ * detail files in data/{season}/player-details/ (one file per player id).
  *
- * The player list is the set of ids already in that folder. Each player's
+ *   node scripts/buildPlayersDataset.mjs                 # ACTIVE_SEASON
+ *   node scripts/buildPlayersDataset.mjs --season 2027
+ *
+ * The player list: data/{season}/players-list.json when it exists (the
+ * public list saved by `npm run new-season -- players`; every listed player
+ * must have a detail file, or nothing is written), else the ids already in
+ * the detail folder (2026). Each player's
  * round-by-round records (the detail file's player_stats) are stored as
  * player_stat_history, which the normaliser reads. Subscriber-only
  * SuperCoach fields are stripped defensively, although the public
@@ -19,7 +24,22 @@ import {
 import path from "node:path";
 import process from "node:process";
 
-const SEASON = 2026;
+import { ACTIVE_SEASON } from "../lib/season/seasonYear.ts";
+
+function argValue(name) {
+  const index = process.argv.indexOf(`--${name}`);
+  return index === -1 ? undefined : process.argv[index + 1];
+}
+
+const seasonArg = argValue("season");
+const SEASON = seasonArg === undefined ? ACTIVE_SEASON : Number(seasonArg);
+
+if (!Number.isInteger(SEASON) || SEASON < 2020 || SEASON > 2100) {
+  console.error(`--season must be a season year such as 2027 (got "${seasonArg}").`);
+  process.exit(1);
+}
+
+const PLAYERS_LIST_FILE = path.resolve(`data/${SEASON}/players-list.json`);
 
 const PLAYER_DETAILS_DIRECTORY = path.resolve(
   `data/${SEASON}/player-details`,
@@ -66,6 +86,25 @@ function stripSubscriberFields(record) {
   return clean;
 }
 
+/** Ids from data/{season}/players-list.json, or null when there is no list. */
+async function readListedPlayerIds() {
+  let file;
+
+  try {
+    file = JSON.parse(await readFile(PLAYERS_LIST_FILE, "utf8"));
+  } catch {
+    return null;
+  }
+
+  if (!Array.isArray(file?.players)) {
+    throw new Error(`${PLAYERS_LIST_FILE} has no players array.`);
+  }
+
+  return [...new Set(file.players.map((player) => player.id))]
+    .filter((id) => Number.isInteger(id) && id > 0)
+    .sort((a, b) => a - b);
+}
+
 /** Ids of the players already downloaded (e.g. 123.json -> 123). */
 export async function readKnownPlayerIds(directory = PLAYER_DETAILS_DIRECTORY) {
   let fileNames;
@@ -101,7 +140,26 @@ async function main() {
   console.log("Building complete SuperCoach player dataset");
   console.log("-------------------------------------------");
 
-  const ids = await readKnownPlayerIds();
+  const listedIds = await readListedPlayerIds();
+  const ids = listedIds ?? (await readKnownPlayerIds());
+
+  console.log(`Season ${SEASON}; players from ${listedIds ? path.relative(process.cwd(), PLAYERS_LIST_FILE) : path.relative(process.cwd(), PLAYER_DETAILS_DIRECTORY)}`);
+
+  if (listedIds) {
+    const saved = new Set(await readKnownPlayerIds());
+    const missing = listedIds.filter((id) => !saved.has(id));
+
+    if (missing.length > 0) {
+      console.error("");
+      console.error(
+        `Dataset NOT written: ${missing.length} listed player(s) have no detail file: ` +
+          `${missing.slice(0, 20).join(", ")}${missing.length > 20 ? ", ..." : ""}.`,
+      );
+      console.error(`Run \`npm run new-season -- details --season ${SEASON}\` and try again.`);
+      process.exitCode = 1;
+      return;
+    }
+  }
 
   if (ids.length === 0) {
     throw new Error(
@@ -153,7 +211,9 @@ async function main() {
     }
 
     console.error(
-      "Run `npm run download:players -- --refresh` and try again.",
+      SEASON === 2026
+        ? "Run `npm run download:players -- --refresh` and try again."
+        : `Run \`npm run new-season -- details --refresh --season ${SEASON}\` and try again.`,
     );
 
     process.exitCode = 1;
