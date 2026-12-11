@@ -10,7 +10,9 @@ vi.hoisted(() => {
 import { CURRENT_COMPLETED_ROUND, FINAL_ROUND } from "@/data/season";
 import { getFixtures } from "@/lib/fixtures";
 import { createPriceProjector } from "@/lib/planner/pricePaths";
-import { PRE_DEBUT_ROOKIE_SCORE, projectScore } from "@/lib/planner/projectScore";
+import { PRE_DEBUT_ROOKIE_SCORE, priorSeasonProjection, projectScore } from "@/lib/planner/projectScore";
+
+const POOL = 72;
 import { getScaledRoundContexts } from "@/lib/projector/getScaledRoundContexts";
 import { playerRepository } from "@/lib/repository/PlayerRepository";
 
@@ -42,16 +44,18 @@ describe("Trade Planner under DEBUG_AS_OF_ROUND=10", () => {
         real.history.find((h) => h.round === 10)!.price,
       );
 
-      // Projected scores use Rounds 0-10 only.
-      // (No games yet: last season's average, or 50 for a debutant.)
+      // Projected scores use Rounds 0-10 only. (Fewer than 3 games: blended
+      // with last season's shrunk average; no history at all: 50.)
+      const n = realToRound10.length;
+      const average = n === 0 ? 0 : realToRound10.reduce((t, h) => t + (h.score as number), 0) / n;
+      const prior = priorSeasonProjection(player, POOL);
       const expected =
-        realToRound10.length === 0
-          ? player.previousGames === 0
-            ? PRE_DEBUT_ROOKIE_SCORE
-            : player.previousAverage
-          : realToRound10.reduce((t, h) => t + (h.score as number), 0) /
-            realToRound10.length;
-      expect(projectScore(player, 15, CURRENT_COMPLETED_ROUND)).toBe(expected);
+        n === 0
+          ? (prior ?? PRE_DEBUT_ROOKIE_SCORE)
+          : n >= 3 || prior === null
+            ? average
+            : (n / 3) * average + (1 - n / 3) * prior;
+      expect(projectScore(player, 15, CURRENT_COMPLETED_ROUND, { poolAverage: POOL })).toBeCloseTo(expected, 9);
     }
   });
 

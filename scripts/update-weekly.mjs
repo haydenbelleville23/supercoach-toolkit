@@ -1,18 +1,23 @@
 /**
  * Weekly data update. Run manually after a round's prices are published:
  *
- *   npm run update:weekly             # download, rebuild, print changes
- *   npm run update:weekly -- --dry-run  # show the steps and current data only
+ *   npm run update:weekly                          # ACTIVE_SEASON
+ *   npm run update:weekly -- --season 2027
+ *   npm run update:weekly -- --dry-run             # show the steps and current data only
  *
  * Steps, stopping at the first failure:
- *   1. Re-download every player's detail file (downloadPlayerDetails --refresh)
+ *   1. The player list and details:
+ *      - a season with data/{season}/players-list.json (2027 on): refresh
+ *        the public list (new-season players, which refuses on anomalies),
+ *        then re-download every listed player (new-season details --refresh);
+ *      - 2026: re-download the players already saved
+ *        (downloadPlayerDetails --refresh).
  *   2. Rebuild players-complete.json and players-normalised.json
  *   3. Re-download fixtures
+ *   4. Build the results archive
  *
- * Public data only. The player list is the set of players already saved
- * in data/2026/player-details/: there is no public source for discovering
- * NEW players yet (for example mid-season draftees), so ids are never
- * guessed or enumerated, and the update stops if that folder is empty.
+ * Public data only; every download stops on HTTP 401, 403 or 429. Ids are
+ * never guessed or enumerated.
  *
  * After rebuilding, every player's current price is checked against their
  * latest published price in the downloaded history; any mismatch fails the
@@ -28,8 +33,20 @@ import process from "node:process";
 
 import { readKnownPlayerIds } from "./buildPlayersDataset.mjs";
 
-const SEASON = 2026;
+import { ACTIVE_SEASON } from "../lib/season/seasonYear.ts";
+
+const seasonIndex = process.argv.indexOf("--season");
+const SEASON = seasonIndex === -1 ? ACTIVE_SEASON : Number(process.argv[seasonIndex + 1]);
 const DRY_RUN = process.argv.includes("--dry-run");
+
+if (!Number.isInteger(SEASON) || SEASON < 2020 || SEASON > 2100) {
+  console.error(`--season must be a season year such as 2027 (got "${process.argv[seasonIndex + 1]}").`);
+  process.exit(1);
+}
+
+const LIST_FILE = path.resolve(`data/${SEASON}/players-list.json`);
+const HAS_LIST = existsSync(LIST_FILE);
+const S = ["--season", String(SEASON)];
 
 const PLAYER_DETAILS_DIRECTORY = path.resolve(
   `data/${SEASON}/player-details`,
@@ -40,27 +57,40 @@ const NORMALISED_FILE = path.resolve(
 const FIXTURES_FILE = path.resolve(`data/${SEASON}/fixtures-raw.json`);
 
 const STEPS = [
-  {
-    label: "Download player details (--refresh)",
-    args: ["scripts/downloadPlayerDetails.mjs", "--refresh"],
-  },
+  ...(HAS_LIST
+    ? [
+        {
+          label: "Refresh the public player list",
+          args: ["--no-warnings", "scripts/new-season.ts", "players", ...S],
+        },
+        {
+          label: "Download player details (--refresh)",
+          args: ["--no-warnings", "scripts/new-season.ts", "details", "--refresh", ...S],
+        },
+      ]
+    : [
+        {
+          label: "Download player details (--refresh)",
+          args: ["scripts/downloadPlayerDetails.mjs", "--refresh"],
+        },
+      ]),
   {
     label: "Build players-complete.json",
-    args: ["scripts/buildPlayersDataset.mjs"],
+    args: ["scripts/buildPlayersDataset.mjs", ...S],
   },
   {
     label: "Build players-normalised.json",
-    args: ["scripts/build-players-normalised.ts"],
+    args: ["--no-warnings", "scripts/build-players-normalised.ts", ...S],
   },
   {
     label: "Download fixtures",
-    args: ["scripts/downloadFixtures.mjs"],
+    args: ["scripts/downloadFixtures.mjs", ...S],
   },
   {
     // Needs the player build and the fixtures, so it runs last. Adds new
     // completed rounds only; earlier rounds are never rewritten here.
     label: "Build games (results archive)",
-    args: ["scripts/build-games.ts"],
+    args: ["--no-warnings", "scripts/build-games.ts", ...S],
   },
 ];
 
@@ -169,6 +199,21 @@ function printChanges(before, after) {
  * explanation if there are none, rather than guessing ids.
  */
 async function checkKnownPlayers() {
+  if (HAS_LIST) {
+    const list = readJson(LIST_FILE);
+    const ids = list.players.map((player) => player.id);
+    console.log(`Listed players: ${ids.length} (from data/${SEASON}/players-list.json; the list is refreshed first).`);
+    return ids;
+  }
+
+  if (SEASON !== 2026) {
+    console.error(
+      `Stopped: no data/${SEASON}/players-list.json. Run \`npm run new-season -- players --season ${SEASON}\` ` +
+        "first (see docs/new-season.md).",
+    );
+    process.exit(1);
+  }
+
   const ids = await readKnownPlayerIds(PLAYER_DETAILS_DIRECTORY);
 
   if (ids.length === 0) {

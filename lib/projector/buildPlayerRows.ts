@@ -2,7 +2,7 @@ import { CURRENT_COMPLETED_ROUND } from "@/data/season";
 import { getTeamFixture } from "@/lib/fixtures";
 import { createSeasonRows } from "@/lib/priceEngine/createSeasonRows";
 import { currentMatchup } from "@/lib/fixtureDifficulty/current";
-import { isPreDebutRookie } from "@/lib/planner/projectScore";
+import { isPreDebutRookie, projectionBasis, usesLastSeason } from "@/lib/planner/projectScore";
 import { getProjectedScore } from "@/lib/projector/getProjectedScore";
 import type { ProjectionMode } from "@/lib/projector/projectionModes";
 import type { Player } from "@/types/player";
@@ -21,6 +21,11 @@ export function buildPlayerRows(
   // Shown only where it was added: Projected mode, switch on, not a debutant.
   const showMatchup =
     matchup && mode === "projected" && !isPreDebutRookie(player, CURRENT_COMPLETED_ROUND);
+  // Projected mode, or any mode before he has played (it falls back to
+  // Projected), when the projection leans on last season.
+  const fromLastSeason =
+    (mode === "projected" || player.games === 0) &&
+    usesLastSeason(projectionBasis(player, CURRENT_COMPLETED_ROUND));
 
   return rows.map((row) => {
     const teamFixture = getTeamFixture(
@@ -108,6 +113,7 @@ export function buildPlayerRows(
             ? (currentMatchup(player, row.round)?.value ?? null)
             : null,
           ...(edited ? { edited: true } : {}),
+          ...(!edited && fromLastSeason && suggestedScore !== null ? { lastSeason: true } : {}),
         };
       });
     }

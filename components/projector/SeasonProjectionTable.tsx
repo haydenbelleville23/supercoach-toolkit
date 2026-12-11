@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import LastSeasonTag from "@/components/ui/LastSeasonTag";
 import { formatSigned } from "@/lib/fixtureDifficulty/colour";
 
 import DataTable, { type DataTableColumn } from "@/components/ui/DataTable";
@@ -142,6 +143,7 @@ export default function SeasonProjectionTable({
         const showQuickScores = quickScoreRound === row.round;
 
         return (
+          <>
           <input
             type="text"
             inputMode="numeric"
@@ -181,6 +183,8 @@ export default function SeasonProjectionTable({
                 : "border-slate-700 bg-slate-950 text-white"
             }`}
           />
+          {row.lastSeason && !row.edited && <LastSeasonTag className="mt-0.5 text-right" />}
+          </>
         );
       },
     },

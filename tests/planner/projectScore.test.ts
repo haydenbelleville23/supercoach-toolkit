@@ -6,7 +6,13 @@ vi.hoisted(() => {
 });
 
 import { placeholderToPlayer } from "@/lib/planner/placeholders";
-import { PRE_DEBUT_ROOKIE_SCORE, projectScore } from "@/lib/planner/projectScore";
+import { getPlayers } from "@/lib/players";
+import {
+  PRE_DEBUT_ROOKIE_SCORE,
+  priorSeasonPoolAverage,
+  priorSeasonProjection,
+  projectScore,
+} from "@/lib/planner/projectScore";
 import { getProjectedScore } from "@/lib/projector/getProjectedScore";
 import type { Player } from "@/types/player";
 
@@ -54,10 +60,11 @@ describe("projectScore", () => {
     expect(projectScore(synthetic(0, []), 11, 10)).toBe(50);
   });
 
-  it("gives last season's average to anyone else with no games yet", () => {
-    expect(projectScore(synthetic(18, [], 110.86), 11, 10)).toBe(110.86);
+  it("gives anyone else with no games yet last season's average, shrunk toward the pool", () => {
+    // w = 18 / (18 + 8); pool 70.
+    expect(projectScore(synthetic(18, [], 110.86), 11, 10, { poolAverage: 70 })).toBeCloseTo((18 / 26) * 110.86 + (8 / 26) * 70, 9);
     // Preseason: nothing completed, so every player uses last season.
-    expect(projectScore(synthetic(22, [], 88), 0, -1)).toBe(88);
+    expect(projectScore(synthetic(22, [], 88), 0, -1, { poolAverage: 70 })).toBeCloseTo((22 / 30) * 88 + (8 / 30) * 70, 9);
     // Played last season but no average on record: the fixed 50.
     expect(projectScore(synthetic(3, [], 0), 11, 10)).toBe(PRE_DEBUT_ROOKIE_SCORE);
   });
@@ -109,10 +116,12 @@ describe("planner price path for a debutant yet to play", () => {
 });
 
 describe("Projector suggested score", () => {
-  it("uses last season's average in every mode until he has played", () => {
+  it("uses last season's shrunk average in every mode until he has played", () => {
     const injured = { ...synthetic(22, [], 110.86), games: 0 };
+    const expected = Math.round(priorSeasonProjection(injured, priorSeasonPoolAverage(getPlayers()))!);
+    expect(expected).toBeLessThan(111);
     for (const mode of ["projected", "season-average", "three-round-average", "five-round-average"] as const) {
-      expect(getProjectedScore({ player: injured, round: 11, completedRound: 10, mode })).toBe(111);
+      expect(getProjectedScore({ player: injured, round: 11, completedRound: 10, mode })).toBe(expected);
     }
   });
 });

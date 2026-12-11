@@ -22,7 +22,7 @@ import {
 import {
   CURRENT_COMPLETED_ROUND,
   DEBUG_AS_OF_ROUND,
-  IS_PRESEASON,
+  PLAYERS_STATE,
   SEASON_YEAR,
 } from "@/data/season";
 import { gameIdFor } from "@/lib/games/buildGames";
@@ -414,7 +414,7 @@ function LiveMessage({
 export default function LivePage() {
   // No players or prices before the season's AFL SuperCoach launch (the
   // results archive stays one tap away in the Live | Results toggle).
-  if (IS_PRESEASON) {
+  if (PLAYERS_STATE === "none") {
     return (
       <LiveLayout>
         <div className="mx-auto max-w-7xl px-6 pb-12">

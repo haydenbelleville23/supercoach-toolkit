@@ -1,6 +1,12 @@
+import { getPlayers } from "@/lib/players";
 import type { Player } from "@/types/player";
 
 import { isPlaceholderId } from "./placeholders";
+import {
+  CURRENT_SEASON_FULL_GAMES,
+  PRE_DEBUT_ROOKIE_SCORE,
+  PRIOR_SEASON_SHRINK_GAMES,
+} from "./projectionConfig";
 
 /**
  * Projected score for a debutant who hasn't played yet (no games last
@@ -8,13 +14,15 @@ import { isPlaceholderId } from "./placeholders";
  * (scripts/backtest-projections.ts) found a fixed 50 cut these players'
  * +3-round price error from about $34k to $15k; 55 and 60 were worse.
  */
-export const PRE_DEBUT_ROOKIE_SCORE = 50;
+export { PRE_DEBUT_ROOKIE_SCORE };
 
 /**
- * How future scores are projected:
- * - "seasonAverage": this season's average only (null with no games yet).
- * - "seasonAverageRookie50": the season average; with no games yet, last
- *   season's average, or PRE_DEBUT_ROOKIE_SCORE for a debutant.
+ * How future scores are projected. All three use the same fallback for a
+ * player with fewer than CURRENT_SEASON_FULL_GAMES games this season (see
+ * projectionBasis):
+ * - "seasonAverage": the season average.
+ * - "seasonAverageRookie50": the same (kept as a name for the plain method;
+ *   a debutant yet to play gets PRE_DEBUT_ROOKIE_SCORE in every method).
  * - "seasonAverageRookie50Matchup": the same plus the opponent's position
  *   difficulty that round (see lib/fixtureDifficulty). A debutant yet to
  *   play stays at 50 with no adjustment.
@@ -35,51 +43,131 @@ export interface ProjectionOptions {
   method?: ProjectionMethod;
   /** Points to add for the opponent that round (Matchup method only); null or missing = 0. */
   matchup?: (player: Player, round: number) => number | null;
+  /** Last season's pool average to shrink toward (default: from the loaded players). */
+  poolAverage?: number | null;
 }
 
 /**
- * The score projection used by the Trade Planner and the Projector: ONE
- * function, with the method chosen by the caller (see ProjectionMethod).
- *
- * - The player's season average from completed rounds (Round 0 to
- *   `completedRound`), plus the matchup adjustment with that method.
- * - No games yet this season (preseason, injured, or not yet picked):
- *   last season's average, or PRE_DEBUT_ROOKIE_SCORE for a debutant (no
- *   games last season). So every real player is projected to play.
- *
- * Rookie (TBC) placeholders keep their fixed price and get no projection
- * (null).
+ * Where a projection comes from:
+ * - "current": this season's average (CURRENT_SEASON_FULL_GAMES or more games);
+ * - "blend": fewer games this season, blended with last season's projection;
+ * - "lastSeason": no games this season, last season's projection;
+ * - "rookie50": no games this season or last (PRE_DEBUT_ROOKIE_SCORE);
+ * - "none": a Rookie (TBC) placeholder.
  */
+export type ProjectionBasis = "current" | "blend" | "lastSeason" | "rookie50" | "none";
+
+/** Shown with a score that leans on last season ("based on last season"). */
+export const LAST_SEASON_LABEL = "based on last season";
+
+export function usesLastSeason(basis: ProjectionBasis): boolean {
+  return basis === "lastSeason" || basis === "blend";
+}
+
+/**
+ * Games-weighted average of last season's averages over these players
+ * (total points / total games), or null when nobody played last season.
+ */
+export function priorSeasonPoolAverage(players: readonly Pick<Player, "previousGames" | "previousAverage">[]): number | null {
+  let points = 0;
+  let games = 0;
+  for (const p of players) {
+    if (p.previousGames > 0 && p.previousAverage > 0) {
+      points += p.previousAverage * p.previousGames;
+      games += p.previousGames;
+    }
+  }
+  return games === 0 ? null : points / games;
+}
+
+/**
+ * Last season's average shrunk toward the pool average by last season's
+ * games: w = g / (g + PRIOR_SEASON_SHRINK_GAMES). Null for a player who
+ * didn't play last season. Without a pool average, last season's average.
+ */
+export function priorSeasonProjection(
+  player: Pick<Player, "previousGames" | "previousAverage">,
+  poolAverage: number | null,
+): number | null {
+  const g = player.previousGames;
+  if (!(g > 0 && player.previousAverage > 0)) return null;
+  if (poolAverage === null) return player.previousAverage;
+  const w = g / (g + PRIOR_SEASON_SHRINK_GAMES);
+  return w * player.previousAverage + (1 - w) * poolAverage;
+}
+
+function currentScores(player: Player, completedRound: number): number[] {
+  return player.history
+    .filter((row) => row.round <= completedRound && row.games > 0)
+    .map((row) => row.score as number);
+}
+
 /** A debutant yet to play: no games this season (to completedRound) and none last season. */
 export function isPreDebutRookie(player: Player, completedRound: number): boolean {
   return (
     !isPlaceholderId(player.id) &&
-    !player.history.some((row) => row.round <= completedRound && row.games > 0) &&
+    currentScores(player, completedRound).length === 0 &&
     !(player.previousGames > 0 && player.previousAverage > 0)
   );
 }
 
+/** Where the player's projection comes from (see ProjectionBasis). */
+export function projectionBasis(player: Player, completedRound: number): ProjectionBasis {
+  if (isPlaceholderId(player.id)) return "none";
+  const n = currentScores(player, completedRound).length;
+  const hasLastSeason = player.previousGames > 0 && player.previousAverage > 0;
+  if (n >= CURRENT_SEASON_FULL_GAMES) return "current";
+  if (n === 0) return hasLastSeason ? "lastSeason" : "rookie50";
+  return hasLastSeason ? "blend" : "current";
+}
+
+let defaultPool: number | null | undefined;
+
+/** Last season's pool average for the loaded players, computed once. */
+function loadedPoolAverage(): number | null {
+  if (defaultPool === undefined) defaultPool = priorSeasonPoolAverage(getPlayers());
+  return defaultPool;
+}
+
+/**
+ * The score projection used by the Trade Planner, the Projector and Cash
+ * Cows: ONE function, with the method chosen by the caller.
+ *
+ * - CURRENT_SEASON_FULL_GAMES or more games this season (Round 0 to
+ *   completedRound): the season average.
+ * - None this season: last season's average shrunk toward the pool
+ *   average (priorSeasonProjection), or PRE_DEBUT_ROOKIE_SCORE for a
+ *   player with no history at all.
+ * - In between: the two blended by games played (n/3 current).
+ * - The Matchup method adds the opponent's difficulty (never to the 50).
+ *
+ * Rookie (TBC) placeholders keep their fixed price and get no projection
+ * (null). Overrides are applied by the callers and always win.
+ */
 export function projectScore(
   player: Player,
   round: number,
   completedRound: number,
-  { method = "seasonAverageRookie50", matchup }: ProjectionOptions = {},
+  { method = "seasonAverageRookie50", matchup, poolAverage }: ProjectionOptions = {},
 ): number | null {
-  const scores = player.history
-    .filter((row) => row.round <= completedRound && row.games > 0)
-    .map((row) => row.score as number);
+  if (isPlaceholderId(player.id)) return null;
 
-  if (isPlaceholderId(player.id)) {
-    return null;
-  }
+  const scores = currentScores(player, completedRound);
+  const pool = poolAverage === undefined ? loadedPoolAverage() : poolAverage;
+  const prior = priorSeasonProjection(player, pool);
+  const adjust = () => (method === "seasonAverageRookie50Matchup" ? (matchup?.(player, round) ?? 0) : 0);
 
   if (scores.length === 0) {
-    if (method === "seasonAverage") return null;
-    const hasLastSeason = player.previousGames > 0 && player.previousAverage > 0;
-    if (!hasLastSeason) return PRE_DEBUT_ROOKIE_SCORE; // debutant: never adjusted
-    return player.previousAverage + (method === "seasonAverageRookie50Matchup" ? (matchup?.(player, round) ?? 0) : 0);
+    if (prior === null) return PRE_DEBUT_ROOKIE_SCORE; // no history: never adjusted
+    return prior + adjust();
   }
 
   const average = scores.reduce((total, score) => total + score, 0) / scores.length;
-  return average + (method === "seasonAverageRookie50Matchup" ? (matchup?.(player, round) ?? 0) : 0);
+
+  if (scores.length >= CURRENT_SEASON_FULL_GAMES || prior === null) {
+    return average + adjust();
+  }
+
+  const share = scores.length / CURRENT_SEASON_FULL_GAMES;
+  return share * average + (1 - share) * prior + adjust();
 }

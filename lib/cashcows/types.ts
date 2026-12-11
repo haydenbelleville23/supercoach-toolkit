@@ -15,6 +15,8 @@ export type CashCowRow = {
   player: Player;
 
   projectedAverage: number;
+  /** Some projected scores come from last season ("based on last season"). */
+  lastSeason?: boolean;
 
   toppedOutPrice: number;
   toppedOutGain: number;

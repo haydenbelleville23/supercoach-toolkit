@@ -9,15 +9,19 @@
  *   data/{season}/fixtures.sample.json;
  * - else no fixtures (lib/season/no-fixtures.json).
  *
- * Players: data/{season}/players-normalised.json when it exists, else the
- * latest earlier season's (a new season's preseason uses last season's
- * final data, for Fixture Difficulty only).
+ * Players for the shown season:
+ * - data/{season}/players-normalised.json when it exists;
+ * - else, only with DEBUG_SEASON set to that season, the invented sample
+ *   data/{season}/players-normalised.sample.json (npm run dev:2027);
+ * - else the latest earlier season's file (a new season's preseason uses
+ *   last season's final data, for Fixture Difficulty only).
  */
 export const BASE_DATA_SEASON = 2026;
 
 export const fixturesFile = (season: number) => `data/${season}/fixtures-raw.json`;
 export const sampleFixturesFile = (season: number) => `data/${season}/fixtures.sample.json`;
 export const playersFile = (season: number) => `data/${season}/players-normalised.json`;
+export const samplePlayersFile = (season: number) => `data/${season}/players-normalised.sample.json`;
 export const NO_FIXTURES_FILE = "lib/season/no-fixtures.json";
 
 export function fixturesSource({
@@ -47,6 +51,30 @@ export function playersSeason({
   }
   return null;
 }
+
+/** The players file for the shown season (see above), with its season and whether it's the sample. */
+export function playersSource({
+  season,
+  debugSeason,
+  exists,
+}: {
+  season: number;
+  debugSeason: number | null;
+  exists: (file: string) => boolean;
+}): { file: string; season: number; sample: boolean } | null {
+  if (exists(playersFile(season))) return { file: playersFile(season), season, sample: false };
+  if (debugSeason === season && exists(samplePlayersFile(season))) {
+    return { file: samplePlayersFile(season), season, sample: true };
+  }
+  const earlier = playersSeason({ season, exists });
+  return earlier === null ? null : { file: playersFile(earlier), season: earlier, sample: false };
+}
+
+/**
+ * True when the app loaded the invented sample players (DEBUG_SEASON only).
+ * next.config.ts inlines it.
+ */
+export const PLAYERS_ARE_SAMPLE: boolean = process.env.PLAYERS_ARE_SAMPLE === "true";
 
 /**
  * The season of the players data the app loaded. next.config.ts inlines it;

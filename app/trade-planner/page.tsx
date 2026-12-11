@@ -2,14 +2,16 @@ import Header from "@/components/layout/Header";
 import PageHeader from "@/components/layout/PageHeader";
 import TradePlannerTool from "@/components/planner/TradePlannerTool";
 import InfoPopover from "@/components/ui/InfoPopover";
+import BeforeRound1Note from "@/components/season/BeforeRound1Note";
 import PreseasonPage from "@/components/season/PreseasonNotice";
-import { IS_PRESEASON } from "@/data/season";
+import { PLAYERS_STATE } from "@/data/season";
 
 
 export const metadata = { title: "Trade Planner" };
 
 export default function TradePlannerPage() {
-  if (IS_PRESEASON) {
+  // No players for this season yet (before AFL SuperCoach launches).
+  if (PLAYERS_STATE === "none") {
     return (
       <PreseasonPage
         title="Trade Planner"
@@ -35,6 +37,8 @@ export default function TradePlannerPage() {
             </InfoPopover>
           }
         />
+
+        <BeforeRound1Note className="mb-4" />
 
         <TradePlannerTool />
       </section>

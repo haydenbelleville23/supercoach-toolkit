@@ -14,4 +14,6 @@ export type SeasonProjectionRow = {
   matchupAdjustment?: number | null;
   /** A score the user typed in (it wins over the projection). */
   edited?: boolean;
+  /** The projected score comes (wholly or partly) from last season ("based on last season"). */
+  lastSeason?: boolean;
 };

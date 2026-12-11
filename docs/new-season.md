@@ -161,10 +161,60 @@ The engine reads each season's baseMN from `data/{season}/base-mn.json`
 season needs one import line and its file). Until a season's file has a
 value, projections use the latest earlier season's.
 
-**Not built yet:** `buildPlayersDataset.mjs`, `build-players-normalised.ts`
-and `update-weekly.mjs` are still 2026-only. Until they take `--season`,
-there is no `data/2027/players-normalised.json`, so the Projector, Cash
-Cows, Trade Planner and My Team keep their preseason notice after launch.
+## Building the season's players file
+
+`buildPlayersDataset.mjs`, `build-players-normalised.ts`, `update-weekly.mjs`
+and `build-games.ts` take `--season` (default `ACTIVE_SEASON`):
+
+```
+npm run build:players:complete -- --season 2027    # data/2027/players-complete.json (local, gitignored)
+npm run build:players:normalised -- --season 2027  # data/2027/players-normalised.json (committed)
+```
+
+The complete file is built from `players-list.json` (every listed player
+must have a detail file) and the details. The normalised file derives each
+player's price, games, averages and breakeven from the public history, the
+same way as 2026, fills last season's games and average from our 2026 data
+(by feed_id) where the public record has none, and is checked against the
+Player type before it's written. **Nothing is written** (exit 1) on a
+missing or extra player against the list, a count mismatch, a missing
+price, or stale rounds (a player not priced to the league's latest round).
+The latest snapshot's prices are compared and differences reported.
+
+Once `data/2027/players-normalised.json` exists, the tools open with
+2027's prices (see "What the site shows" below).
+
+## What the site shows for a new season
+
+- **No players file yet:** the Projector, Cash Cows, Trade Planner, My
+  Team and Live Scores show the preseason notice. The home banner says
+  "2027 fixtures are in" only when the 2027 fixtures are loaded, otherwise
+  "Fixtures are coming".
+- **Players file, before Round 1:** the tools work with 2027's prices, with
+  a note: "Before Round 1: projections use last season's averages". A
+  returning player with fewer than 3 games projects at last season's
+  average shrunk toward the pool average, w = prevGames / (prevGames + 8)
+  (lib/planner/projectionConfig.ts), blended with his own games until he
+  has 3; a player with no history stays at 50. Such scores are labelled
+  "based on last season"; overrides win.
+- **Anchor total:** the first projected price changes are anchored on the
+  latest snapshot's pool total (inlined at build time). Without a snapshot
+  the loaded prices' total is used, and the note says so.
+- **Round 1 completed:** no note; everything as in 2026.
+
+## Testing the site as at launch (before AFL SuperCoach opens 2027)
+
+```
+npm run generate:sample-players   # data/2027/players-normalised.sample.json (INVENTED)
+npm run dev:2027
+```
+
+The sample is made from our 2026 data: each player's Round 24 price is his
+2027 starting price and his 2026 games and average are his previous-season
+figures, plus six invented rookies with no history. It loads only with
+`DEBUG_SEASON=2027` and no real `data/2027/players-normalised.json`, is
+labelled "Sample 2027 data (invented, for testing)" in the debug banner
+and the before-Round-1 note, and never loads in production (a test checks).
 
 ## Launch day (when AFL SuperCoach opens 2027)
 
@@ -182,18 +232,26 @@ You run these by hand. Check each step's output before the next.
 5. `npm run new-season -- snapshot --label launch --season 2027`.
 6. `npm run new-season -- base-mn --season 2027`. Check the median against
    last season's (5412.15), the spread and the deviant players.
-7. Review: `npm run new-season -- status --season 2027`, then
-   `npm run dev:2027` (with the real fixtures it shows them, not the
-   sample). Run the tests.
-8. Commit `data/2027/players-list.json`, `additions/`, `snapshots/`,
-   `base-mn.json` and `fixtures-raw.json` (not `player-details/`, which is
-   gitignored).
-9. Set `ACTIVE_SEASON` to 2027 in `lib/season/seasonYear.ts`.
-10. Remove any `DEBUG_AS_OF_ROUND` (and `DEBUG_SEASON`) variable from the
+7. `npm run build:players:complete -- --season 2027`, then
+   `npm run build:players:normalised -- --season 2027`. Both must finish
+   without errors.
+8. Review: `npm run new-season -- status --season 2027`, then
+   `npm run dev:2027` (the real players and fixtures now win over the
+   samples). Run the tests.
+9. Commit `data/2027/players-list.json`, `additions/`, `snapshots/`,
+   `base-mn.json`, `fixtures-raw.json` and `players-normalised.json` (not
+   `player-details/` or `players-complete.json`, which are gitignored).
+10. Set `ACTIVE_SEASON` to 2027 in `lib/season/seasonYear.ts`.
+11. Remove any `DEBUG_AS_OF_ROUND` (and `DEBUG_SEASON`) variable from the
     production environment in Vercel. Neither should ever be there.
-11. Redeploy, then check the live site: the home page's preseason banner,
-    Fixture Difficulty on the 2027 fixtures, Results on 2026, and no debug
-    banner.
+12. Redeploy, then check the live site: the home banner ("2027 prices are
+    in"), the tools with the before-Round-1 note and "based on last season"
+    labels, Fixture Difficulty on the 2027 fixtures, Results on 2026, and
+    no debug banner.
+
+After each round: `npm run update:weekly -- --season 2027` (refreshes the
+list, re-downloads every listed player, rebuilds both files, the fixtures
+and the results archive; stops on 401, 403 or 429).
 
 ## March additions and the mid-season draft
 
@@ -203,6 +261,8 @@ You run these by hand. Check each step's output before the next.
    downloaded).
 3. `npm run new-season -- snapshot --label march --season 2027` (or
    `--label draft`): records the new players and the new pool total.
+   Then rebuild: `npm run build:players:complete -- --season 2027` and
+   `npm run build:players:normalised -- --season 2027`.
 4. Check the accuracy log for the next round
    (`node scripts/accuracy-log.ts --round N --season 2027`): new players
    enter at their own price and change the anchor total, so watch its

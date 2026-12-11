@@ -32,7 +32,7 @@ vi.mock("next/navigation", () => ({
 import Home from "@/app/page";
 import ResultsPage from "@/app/live/results/page";
 import DebugBanner from "@/components/layout/DebugBanner";
-import { CURRENT_COMPLETED_ROUND, PLAYERS_DATA_SEASON, SEASON_PHASE, SEASON_YEAR } from "@/data/season";
+import { CURRENT_COMPLETED_ROUND, PLAYERS_DATA_SEASON, PLAYERS_STATE, SEASON_PHASE, SEASON_YEAR } from "@/data/season";
 import { FIXTURES_SEASON } from "@/lib/fixtures";
 import { getFixtureDifficultyData } from "@/lib/fixtureDifficulty/pageData";
 import { seasonsWithGames } from "@/lib/games/read";
@@ -54,6 +54,7 @@ describe("ACTIVE_SEASON = 2027 in production, before the fixtures are committed"
     expect(PLAYERS_DATA_SEASON).toBe(2026);
     expect(CURRENT_COMPLETED_ROUND).toBe(-1);
     expect(SEASON_PHASE).toBe("preseason");
+    expect(PLAYERS_STATE).toBe("none");
     expect(DebugBanner()).toBeNull();
   });
 
@@ -69,8 +70,10 @@ describe("ACTIVE_SEASON = 2027 in production, before the fixtures are committed"
     expect(data.noFixtures).toBe(true);
   });
 
-  it("the home page still renders its tiles", () => {
+  it("the home page says the fixtures are coming (not that they're in), and keeps its tiles", () => {
     render(<Home />);
+    expect(screen.getByText(/Fixtures are coming\. Prices and players open when AFL SuperCoach launches\./)).toBeInTheDocument();
+    expect(screen.queryByText(/fixtures are in/)).toBeNull();
     expect(screen.getAllByRole("heading", { name: "Fixture Difficulty" }).length).toBeGreaterThan(0);
   });
 
