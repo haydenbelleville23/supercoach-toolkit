@@ -68,7 +68,9 @@ if (players.file !== playersFile(BASE_DATA_SEASON)) {
 if (asOfRound !== null) {
   execFileSync(
     process.execPath,
-    ["scripts/build-as-of-data.ts", String(asOfRound)],
+    // The script is an ES module in a package without "type": "module";
+    // Node detects that itself, so its one-line notice is only noise.
+    ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "scripts/build-as-of-data.ts", String(asOfRound)],
     { stdio: "inherit" },
   );
 
