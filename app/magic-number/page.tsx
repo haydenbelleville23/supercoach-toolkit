@@ -288,7 +288,7 @@ export default function MagicNumberPage() {
 
         <AccuracyLogTable />
 
-        <p className="mt-4 text-xs leading-5 text-slate-600">
+        <p className="mt-4 text-xs leading-5 text-slate-400">
           This page is intended for internal pricing research and
           is not linked from the public Footynomics navigation.
         </p>

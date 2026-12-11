@@ -229,7 +229,7 @@ function Stat({
   return (
     <div className="min-w-0">
       {/* Same height with or without an info button, so the values line up. */}
-      <dt className="flex min-h-6 items-center gap-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+      <dt className="flex min-h-6 items-center gap-0.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
         {label}
         {info}
       </dt>
@@ -551,7 +551,7 @@ function TradeSide({
     price === null ? null : (
       <span className="flex h-full items-center gap-1">
         {placeholder && (
-          <span className="rounded bg-violet-500/30 px-1 text-[10px] font-bold text-violet-100">TBC</span>
+          <span className="rounded bg-violet-500/30 px-1 text-xs font-bold text-violet-100">TBC</span>
         )}
         <button
           type="button"

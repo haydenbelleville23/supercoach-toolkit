@@ -398,7 +398,7 @@ function SquadRow({
         <div className="flex min-w-0 items-center gap-1.5">
           <p className="truncate font-semibold">{player.name}</p>
           {isPlaceholderId(player.id) && (
-            <span className="shrink-0 rounded bg-violet-500/30 px-1 text-[10px] font-bold text-violet-100">
+            <span className="shrink-0 rounded bg-violet-500/30 px-1 text-xs font-bold text-violet-100">
               TBC
             </span>
           )}

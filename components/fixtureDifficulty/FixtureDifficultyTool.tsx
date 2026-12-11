@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import DataTable, { type DataTableColumn } from "@/components/ui/DataTable";
 import TeamChip from "@/components/ui/TeamChip";
+import { handleTabListKeyDown } from "@/lib/ui/tabKeys";
 import { difficultyBand, formatSigned, teamNetBand, type DifficultyBand } from "@/lib/fixtureDifficulty/colour";
 import { LOW_SAMPLE_N, POSITION_GROUPS, type PositionGroup } from "@/lib/fixtureDifficulty/config";
 import type { FixtureCell, FixtureRow } from "@/lib/fixtureDifficulty/fixtureDifficulty";
@@ -43,15 +44,21 @@ function Tabs<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1">
+    <div
+      role="tablist"
+      aria-label={label}
+      onKeyDown={(event) => handleTabListKeyDown(event, options.map((o) => o.id), value, onChange)}
+      className="inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1"
+    >
       {options.map((option) => (
         <button
           key={option.id}
           type="button"
           role="tab"
           aria-selected={value === option.id}
+          tabIndex={value === option.id ? 0 : -1}
           onClick={() => onChange(option.id)}
-          className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition sm:px-4 ${
+          className={`rounded-lg px-3.5 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 sm:px-4 ${
             value === option.id ? "bg-violet-500 text-white" : "text-slate-300 hover:text-white"
           }`}
         >
@@ -221,7 +228,7 @@ function PositionsView({ data }: { data: FixtureDifficultyData }) {
           return (
             <span className="flex flex-col items-end gap-0.5">
               <DifficultyValue value={cell.value} label={`${position} against ${row.team}`} />
-              <span className={`text-[10px] tabular-nums ${low ? "font-semibold text-amber-300" : "text-slate-500"}`}>
+              <span className={`text-xs tabular-nums ${low ? "font-semibold text-amber-300" : "text-slate-500"}`}>
                 n={cell.n}
                 {low ? " · low" : ""}
               </span>

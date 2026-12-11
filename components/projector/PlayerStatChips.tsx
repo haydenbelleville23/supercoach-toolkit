@@ -8,7 +8,7 @@ import type { Player } from "@/types/player";
 function Chip({ label, value }: { label: string; value: string }) {
   return (
     <div className="shrink-0 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1">
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
         {label}
       </p>
       <p className="text-sm font-bold tabular-nums text-white">{value}</p>

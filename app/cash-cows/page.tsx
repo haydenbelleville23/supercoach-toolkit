@@ -476,7 +476,7 @@ function CashCows() {
               />
 
               {matchup && (
-                <div className="mt-0.5 hidden text-[10px] leading-3 tabular-nums text-slate-400 sm:block">{matchup}</div>
+                <div className="mt-0.5 hidden text-xs leading-4 tabular-nums text-slate-400 sm:block">{matchup}</div>
               )}
             </div>
           );

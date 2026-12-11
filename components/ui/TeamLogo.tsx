@@ -74,7 +74,7 @@ export function TeamCodeChip({
       role="img"
       aria-label={name ?? team}
       title={team}
-      className={`inline-block shrink-0 rounded bg-slate-800 px-1 text-[10px] font-bold leading-4 text-slate-300 ${className}`}
+      className={`inline-block shrink-0 rounded bg-slate-800 px-1 text-xs font-bold leading-4 text-slate-300 ${className}`}
     >
       {team}
     </span>

@@ -46,7 +46,7 @@ export default function LiveStatusTag({ info, sample = false }: { info: LiveStat
     <InfoPopover
       label={iconOnly ? tag.name : `${tag.label}: ${details.join(". ")}`}
       widthRem={14}
-      triggerClassName={`inline-flex shrink-0 items-center gap-0.5 rounded-full border bg-transparent py-0.5 text-[10px] font-bold leading-none tracking-wide focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
+      triggerClassName={`inline-flex shrink-0 items-center gap-0.5 rounded-full border bg-transparent py-0.5 text-xs font-bold leading-none tracking-wide focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
         iconOnly ? "px-1" : "px-1.5"
       } ${tag.tone}`}
       trigger={
