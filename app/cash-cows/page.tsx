@@ -1,7 +1,7 @@
 "use client";
 
 import { Search, SlidersHorizontal, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 
 import LastSeasonTag from "@/components/ui/LastSeasonTag";
 import PriceRangeControl from "@/components/cashcows/PriceRangeControl";
@@ -250,8 +250,13 @@ function CashCows() {
     [contexts, projectionMode, matchupOn, scoreOverrides],
   );
 
+  // Typing stays responsive: the table catches up with the search text a
+  // moment later instead of on every keystroke.
+  const deferredSearch = useDeferredValue(searchQuery);
+
+  // Filtering and sorting only: the projections above are reused.
   const filteredRows = useMemo(() => {
-    const normalisedSearch = searchQuery.trim().toLowerCase();
+    const normalisedSearch = deferredSearch.trim().toLowerCase();
 
     const rows = allRows.filter(
       (row) =>
@@ -274,7 +279,7 @@ function CashCows() {
     watchlist.ids,
     availabilityFilter,
     allRows,
-    searchQuery,
+    deferredSearch,
     sort,
     positionFilter,
     priceRange,
