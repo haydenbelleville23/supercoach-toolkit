@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import Header from "@/components/layout/Header";
 import GameTables from "@/components/live/GameTables";
 import TeamChip from "@/components/ui/TeamChip";
+import { pageMetadata } from "@/lib/pageMetadata";
 import { formatKickoff, resultLine, roundLabel } from "@/lib/games/format";
 import { hasTogData } from "@/lib/games/stats";
 import { findGame, readRoundGames, SEASON_YEAR, seasonsWithGames, visibleRoundsFor } from "@/lib/games/read";
@@ -30,10 +31,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const game = findGame((await params).gameId);
   if (!game) return { title: "Game not found" };
 
-  return {
+  // Its own canonical address and share text (not /live's, from the Live layout).
+  return pageMetadata({
     title: title(game),
     description: `${game.home.teamName} ${game.home.total} v ${game.away.teamName} ${game.away.total} (${resultLine(game)}): AFL SuperCoach scores and player stats.`,
-  };
+    path: `/live/games/${game.id}`,
+  });
 }
 
 function Side({ score, won, align }: { score: GameTeamScore; won: boolean; align: "left" | "right" }) {

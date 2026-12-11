@@ -6,6 +6,7 @@ import PageHeader from "@/components/layout/PageHeader";
 import GameCard from "@/components/live/GameCard";
 import LiveViewToggle from "@/components/live/LiveViewToggle";
 import RoundSelector from "@/components/live/RoundSelector";
+import { pageMetadata } from "@/lib/pageMetadata";
 import { byeTeams, roundLabel } from "@/lib/games/format";
 import { readRoundGames, SEASON_YEAR, seasonsWithGames, visibleRoundsFor } from "@/lib/games/read";
 import { TEAMS } from "@/lib/teams";
@@ -36,10 +37,12 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   const picked = resolve(await searchParams);
   const where = picked?.round != null ? `${roundLabel(picked.round)} ${picked.season}` : `${SEASON_YEAR}`;
 
-  return {
+  // Its own canonical address and share text (not /live's, from the Live layout).
+  return pageMetadata({
     title: `${where} results`,
     description: `AFL SuperCoach results for ${where}: final scores and every player's SuperCoach score and stats.`,
-  };
+    path: picked?.round != null ? `/live/results?season=${picked.season}&round=${picked.round}` : "/live/results",
+  });
 }
 
 export default async function ResultsPage({ searchParams }: { searchParams: SearchParams }) {

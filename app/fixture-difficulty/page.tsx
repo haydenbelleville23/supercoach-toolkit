@@ -1,15 +1,8 @@
-import type { Metadata } from "next";
-
 import FixtureDifficultyTool from "@/components/fixtureDifficulty/FixtureDifficultyTool";
 import Header from "@/components/layout/Header";
 import PageHeader from "@/components/layout/PageHeader";
 import { getFixtureDifficultyData } from "@/lib/fixtureDifficulty/pageData";
 
-export const metadata: Metadata = {
-  title: "Fixture Difficulty",
-  description:
-    "AFL SuperCoach fixture difficulty: how each team's opponents score by position, round by round, and points for and against.",
-};
 
 export default function FixtureDifficultyPage() {
   const data = getFixtureDifficultyData();
