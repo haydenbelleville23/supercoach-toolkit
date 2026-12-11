@@ -26,7 +26,8 @@ describe("privacy page", () => {
 
 describe(".env.example", () => {
   it("lists the debug and site settings by name only (no values)", () => {
-    const lines = readFileSync(".env.example", "utf8").split("\n").filter((l) => /^[A-Z_]+=/.test(l));
+    // Line endings normalised: a Windows checkout may have CRLF.
+    const lines = readFileSync(".env.example", "utf8").split(/\r?\n/).filter((l) => /^[A-Z_]+=/.test(l));
     expect(lines.map((l) => l.split("=")[0])).toEqual(
       expect.arrayContaining(["DEBUG_AS_OF_ROUND", "DEBUG_SEASON", "SHOW_INTERNAL_PAGES", "NEXT_PUBLIC_SITE_URL"]),
     );

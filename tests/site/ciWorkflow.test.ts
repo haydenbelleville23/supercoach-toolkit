@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 describe("CI workflow", () => {
-  const ci = readFileSync(".github/workflows/ci.yml", "utf8");
+  // Line endings normalised: a Windows checkout may have CRLF.
+  const ci = readFileSync(".github/workflows/ci.yml", "utf8").replace(/\r\n/g, "\n");
 
   it("runs on pull requests and pushes to main, with Node from .nvmrc", () => {
     expect(ci).toMatch(/on:\n  pull_request:\n  push:\n    branches: \[main\]/);
