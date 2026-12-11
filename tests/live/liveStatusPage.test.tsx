@@ -21,6 +21,8 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/data/season", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/data/season")>()),
   CURRENT_COMPLETED_ROUND: 23,
+  // Round 24 still to play, so the season isn't complete.
+  IS_SEASON_COMPLETE: false,
 }));
 
 // Even if the sample were loaded, it must never be used without the debug lock.

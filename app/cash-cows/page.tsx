@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import LastSeasonTag from "@/components/ui/LastSeasonTag";
 import PriceRangeControl from "@/components/cashcows/PriceRangeControl";
 import BeforeRound1Note from "@/components/season/BeforeRound1Note";
-import PreseasonPage from "@/components/season/PreseasonNotice";
+import PreseasonPage, { SeasonCompletePage } from "@/components/season/PreseasonNotice";
 import Header from "@/components/layout/Header";
 import LiveIndicator from "@/components/layout/LiveIndicator";
 import PageHeader from "@/components/layout/PageHeader";
@@ -21,7 +21,7 @@ import PlayerListFilterControl, {
   type PlayerListFilter,
 } from "@/components/ui/PlayerListFilter";
 import WatchlistStar from "@/components/ui/WatchlistStar";
-import { CURRENT_COMPLETED_ROUND, FINAL_ROUND, PLAYERS_STATE } from "@/data/season";
+import { CURRENT_COMPLETED_ROUND, FINAL_ROUND, IS_SEASON_COMPLETE, PLAYERS_STATE, SEASON_YEAR } from "@/data/season";
 import { availabilityFor, availabilitySnapshot, selectionDataLoaded } from "@/lib/availability";
 import { matchesAvailabilityFilter, type AvailabilityFilter } from "@/lib/availability/filter";
 import { calculateCashCowRows } from "@/lib/cashcows";
@@ -163,6 +163,16 @@ export default function CashCowsPage() {
     );
   }
 
+  // Every round played: nothing left to project.
+  if (IS_SEASON_COMPLETE) {
+    return (
+      <SeasonCompletePage
+        title="Cash Cows"
+        description="Compare projected cash generation, breakevens and price rises across every AFL SuperCoach player."
+      />
+    );
+  }
+
   return <CashCows />;
 }
 
@@ -233,12 +243,17 @@ function CashCows() {
     setSort(DEFAULT_SORT);
   }
 
+  // Every player's projection. Kept apart from the filters so typing in
+  // the search box or changing a filter doesn't project everyone again.
+  const allRows = useMemo(
+    () => calculateCashCowRows(players, projectionMode, scoreOverrides, contexts, { matchup: matchupOn }),
+    [contexts, projectionMode, matchupOn, scoreOverrides],
+  );
+
   const filteredRows = useMemo(() => {
     const normalisedSearch = searchQuery.trim().toLowerCase();
 
-    const rows = calculateCashCowRows(players, projectionMode, scoreOverrides, contexts, {
-      matchup: matchupOn,
-    }).filter(
+    const rows = allRows.filter(
       (row) =>
         (normalisedSearch === "" || row.player.name.toLowerCase().includes(normalisedSearch)) &&
         (positionFilter === "ALL" || row.player.positions.includes(positionFilter)) &&
@@ -258,12 +273,9 @@ function CashCows() {
     myTeamIds,
     watchlist.ids,
     availabilityFilter,
-    contexts,
-    projectionMode,
-    matchupOn,
+    allRows,
     searchQuery,
     sort,
-    scoreOverrides,
     positionFilter,
     priceRange,
     clubFilter,
@@ -767,6 +779,12 @@ function CashCows() {
           empty={
             listFilter === "watchlist" && watchlist.count === 0 ? (
               <EmptyWatchlistMessage />
+            ) : allRows.length === 0 ? (
+              // Nothing to list at all: not a filter problem.
+              <div role="status" className="max-w-xl">
+                <p className="font-semibold text-white">{SEASON_YEAR} players aren&apos;t loaded yet.</p>
+                <p className="mt-1 text-sm text-slate-400">There&apos;s no one to project. Check back soon.</p>
+              </div>
             ) : (
               <div role="status" className="flex max-w-xl flex-col items-start gap-3">
                 <p className="font-semibold text-white">No players match these filters.</p>
@@ -780,7 +798,7 @@ function CashCows() {
                   onClick={resetFilters}
                   className="rounded-lg border border-violet-500/40 bg-violet-500/10 px-3 py-2 text-xs font-semibold text-violet-300 transition hover:bg-violet-500/20"
                 >
-                  Reset filters
+                  Clear filters
                 </button>
               </div>
             )

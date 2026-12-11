@@ -15,7 +15,7 @@ import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import { ruckQuiz } from "@/lib/quiz/ruckQuiz";
 import { BRAND, SITE_NAME } from "@/lib/site";
-import { FIXTURES_SEASON, PLAYERS_STATE, SEASON_YEAR } from "@/data/season";
+import { FIXTURES_SEASON, IS_SEASON_COMPLETE, PLAYERS_STATE, SEASON_YEAR } from "@/data/season";
 import { homeBannerText } from "@/lib/season/homeBanner";
 
 type Tile = {
@@ -83,6 +83,13 @@ function ToolTile({ title, description, href, icon: Icon }: Tile) {
 }
 
 export default function Home() {
+  const bannerText = homeBannerText({
+    season: SEASON_YEAR,
+    playersState: PLAYERS_STATE,
+    hasFixtures: FIXTURES_SEASON === SEASON_YEAR,
+    seasonComplete: IS_SEASON_COMPLETE,
+  });
+
   return (
     <main className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-950 to-slate-900 text-white">
       <Header />
@@ -109,17 +116,23 @@ export default function Home() {
           </div>
         </div>
 
-        {PLAYERS_STATE !== "live" && (
+        {bannerText && (
           <p
             role="status"
             className="mt-8 flex max-w-3xl items-start gap-3 rounded-2xl border border-sky-500/40 bg-sky-500/10 p-4 text-sm leading-6 text-sky-50 sm:p-5 sm:text-base"
           >
             <CalendarRange aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-sky-300" />
             <span>
-              {homeBannerText({ season: SEASON_YEAR, playersState: PLAYERS_STATE, hasFixtures: FIXTURES_SEASON === SEASON_YEAR })}{" "}
-              <Link href="/fixture-difficulty" className="font-semibold text-white underline underline-offset-2">
-                See Fixture Difficulty
-              </Link>
+              {bannerText}{" "}
+              {IS_SEASON_COMPLETE ? (
+                <Link href="/live/results" className="font-semibold text-white underline underline-offset-2">
+                  See the results
+                </Link>
+              ) : (
+                <Link href="/fixture-difficulty" className="font-semibold text-white underline underline-offset-2">
+                  See Fixture Difficulty
+                </Link>
+              )}
             </span>
           </p>
         )}
