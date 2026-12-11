@@ -4,6 +4,7 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import { useDeferredValue, useMemo, useState } from "react";
 
 import LastSeasonTag from "@/components/ui/LastSeasonTag";
+import RiseValue from "@/components/cashcows/RiseValue";
 import PriceRangeControl from "@/components/cashcows/PriceRangeControl";
 import BeforeRound1Note from "@/components/season/BeforeRound1Note";
 import PreseasonPage, { SeasonCompletePage } from "@/components/season/PreseasonNotice";
@@ -25,8 +26,8 @@ import { CURRENT_COMPLETED_ROUND, FINAL_ROUND, IS_SEASON_COMPLETE, PLAYERS_STATE
 import { availabilityFor, availabilitySnapshot, selectionDataLoaded } from "@/lib/availability";
 import { matchesAvailabilityFilter, type AvailabilityFilter } from "@/lib/availability/filter";
 import { calculateCashCowRows } from "@/lib/cashcows";
-import type { CashCowScoreOverrides } from "@/lib/cashcows";
-import { matchupLabel } from "@/lib/cashcows/matchupLabel";
+import type { CashCowRise, CashCowRow, CashCowScoreOverrides } from "@/lib/cashcows";
+import { CASH_COW_COLUMNS } from "@/lib/cashcows/columnLabels";
 import {
   NO_PRICE_RANGE,
   isPriceRangeActive,
@@ -38,6 +39,7 @@ import {
 import { useMatchupSetting } from "@/lib/fixtureDifficulty/useMatchupSetting";
 import { formatChange, formatMoney } from "@/lib/format";
 import { useLiveRoundContext } from "@/lib/liveMatch/useLiveRoundContext";
+import { isPlaceholderId, placeholderToPlayer } from "@/lib/planner/placeholders";
 import { useMyTeam } from "@/lib/planner/useMyTeam";
 import type { ProjectionMode } from "@/lib/projector";
 import { parseProjectionMode } from "@/lib/projector/projectionModes";
@@ -45,6 +47,7 @@ import { playerRepository } from "@/lib/repository/PlayerRepository";
 import { sortRows, type SortState, type SortValue } from "@/lib/table/sortRows";
 import { SM_UP, useMediaQuery } from "@/lib/ui/useMediaQuery";
 import { useWatchlist } from "@/lib/watchlist/useWatchlist";
+import type { Player } from "@/types/player";
 
 type SortMode =
   | "peak-gain"
@@ -62,6 +65,7 @@ type PositionFilter = "ALL" | "DEF" | "MID" | "RUC" | "FWD";
 type RoundsShown = "none" | "3" | "6" | "all";
 
 const players = playerRepository.getAll();
+const PLAYERS_BY_ID = new Map(players.map((player) => [player.id, player]));
 const PLAYER_IDS: ReadonlySet<number> = new Set(players.map((player) => player.id));
 const PRICE_BOUNDS = priceSliderBounds(players.map((player) => player.price));
 
@@ -83,19 +87,30 @@ function getGainColour(value: number | null): string {
   return "text-emerald-400";
 }
 
-type CashCowRow = ReturnType<typeof calculateCashCowRows>[number];
+/**
+ * A table row: the player, and his projection when he has one. In My team
+ * and Watchlist the user's own players are listed even without one
+ * (fewer than two scores, or a "Rookie (TBC)" placeholder), with dashes.
+ */
+type TableRow = {
+  player: Player;
+  data: CashCowRow | null;
+  placeholder: boolean;
+};
+
+type RiseKey = "rise1" | "rise3" | "rise5";
 
 /** What each sortable column sorts by (missing values sort last). */
-const SORT_VALUES: Record<string, (row: CashCowRow) => SortValue> = {
+const SORT_VALUES: Record<string, (row: TableRow) => SortValue> = {
   player: (row) => row.player.name,
   price: (row) => row.player.price,
-  breakeven: (row) => row.player.breakeven,
-  projectedAverage: (row) => row.projectedAverage,
-  toppedOutGain: (row) => row.toppedOutGain,
-  toppedOutRound: (row) => row.toppedOutRound,
-  rise1: (row) => row.rise1,
-  rise3: (row) => row.rise3,
-  rise5: (row) => row.rise5,
+  breakeven: (row) => (row.data ? row.player.breakeven : null),
+  projectedAverage: (row) => row.data?.projectedAverage ?? null,
+  toppedOutGain: (row) => row.data?.toppedOutGain ?? null,
+  toppedOutRound: (row) => row.data?.toppedOutRound ?? null,
+  rise1: (row) => row.data?.rise1 ?? null,
+  rise3: (row) => row.data?.rise3 ?? null,
+  rise5: (row) => row.data?.rise5 ?? null,
 };
 
 /** The sort dropdown's modes, each a column and direction. */
@@ -111,10 +126,10 @@ const SORT_MODES: Record<SortMode, SortState> = {
 };
 
 const SORT_LABELS: Record<SortMode, string> = {
-  "peak-gain": "Peak gain",
-  "rise-1": "+1 Round",
-  "rise-3": "+3 Rounds",
-  "rise-5": "+5 Rounds",
+  "peak-gain": CASH_COW_COLUMNS.peakGain.sortLabel!,
+  "rise-1": CASH_COW_COLUMNS.rise1.sortLabel!,
+  "rise-3": CASH_COW_COLUMNS.rise3.sortLabel!,
+  "rise-5": CASH_COW_COLUMNS.rise5.sortLabel!,
   "price-high": "Price: High to Low",
   "price-low": "Price: Low to High",
   "breakeven-low": "Breakeven: Low to High",
@@ -133,13 +148,13 @@ function sortModeFor(sort: SortState): SortMode | null {
 
 const COLUMN_NAMES: Record<string, string> = {
   player: "Player",
-  projectedAverage: "Proj",
-  toppedOutRound: "Peak Rd",
-  toppedOutGain: "Peak gain",
-  rise1: "+1 Round",
-  rise3: "+3 Rounds",
-  rise5: "+5 Rounds",
-  price: "Price",
+  projectedAverage: CASH_COW_COLUMNS.projectedAverage.header,
+  toppedOutRound: CASH_COW_COLUMNS.peakRound.header,
+  toppedOutGain: CASH_COW_COLUMNS.peakGain.header,
+  rise1: CASH_COW_COLUMNS.rise1.sortLabel!,
+  rise3: CASH_COW_COLUMNS.rise3.sortLabel!,
+  rise5: CASH_COW_COLUMNS.rise5.sortLabel!,
+  price: CASH_COW_COLUMNS.price.header,
   breakeven: "Breakeven",
 };
 
@@ -218,7 +233,17 @@ function CashCows() {
   const myTeam = useMyTeam();
   const watchlist = useWatchlist(PLAYER_IDS);
   const [listFilter, setListFilter] = useState<PlayerListFilter>("all");
-  const myTeamIds = useMemo(() => new Set((myTeam?.players ?? []).map((p) => p.id)), [myTeam]);
+
+  // The user's squad as players: real players found in the data, plus
+  // "Rookie (TBC)" placeholders. Ids the data doesn't know are left out,
+  // so the My team count and the list always agree.
+  const myTeamPlayers = useMemo(() => {
+    const placeholders = new Map((myTeam?.placeholders ?? []).map((p) => [p.id, placeholderToPlayer(p)]));
+    return (myTeam?.players ?? [])
+      .map((entry) => (isPlaceholderId(entry.id) ? placeholders.get(entry.id) : PLAYERS_BY_ID.get(entry.id)))
+      .filter((player): player is Player => player !== undefined);
+  }, [myTeam]);
+  const myTeamIds = useMemo(() => new Set(myTeamPlayers.map((p) => p.id)), [myTeamPlayers]);
 
   // Filters inside the phone "Filters" panel.
   const panelFilterCount = [
@@ -246,9 +271,30 @@ function CashCows() {
   // Every player's projection. Kept apart from the filters so typing in
   // the search box or changing a filter doesn't project everyone again.
   const allRows = useMemo(
-    () => calculateCashCowRows(players, projectionMode, scoreOverrides, contexts, { matchup: matchupOn }),
+    () =>
+      calculateCashCowRows(players, projectionMode, scoreOverrides, contexts, { matchup: matchupOn }).map(
+        (data): TableRow => ({ player: data.player, data, placeholder: false }),
+      ),
     [contexts, projectionMode, matchupOn, scoreOverrides],
   );
+
+  // The players a scope lists. All players: everyone with a projection
+  // (players need two scores; before Round 1, everyone). My team and
+  // Watchlist: every one of the user's players, projected or not.
+  const scopeRows = useMemo(() => {
+    if (listFilter === "all") return allRows;
+
+    const projected = new Map(allRows.map((row) => [row.player.id, row]));
+    const scopePlayers =
+      listFilter === "my-team"
+        ? myTeamPlayers
+        : [...watchlist.ids].map((id) => PLAYERS_BY_ID.get(id)).filter((p): p is Player => p !== undefined);
+
+    return scopePlayers.map(
+      (player): TableRow =>
+        projected.get(player.id) ?? { player, data: null, placeholder: isPlaceholderId(player.id) },
+    );
+  }, [allRows, listFilter, myTeamPlayers, watchlist.ids]);
 
   // Typing stays responsive: the table catches up with the search text a
   // moment later instead of on every keystroke.
@@ -258,15 +304,13 @@ function CashCows() {
   const filteredRows = useMemo(() => {
     const normalisedSearch = deferredSearch.trim().toLowerCase();
 
-    const rows = allRows.filter(
+    const rows = scopeRows.filter(
       (row) =>
         (normalisedSearch === "" || row.player.name.toLowerCase().includes(normalisedSearch)) &&
         (positionFilter === "ALL" || row.player.positions.includes(positionFilter)) &&
         (clubFilter === "ALL" || row.player.team === clubFilter) &&
         // The current price (after the as-of round).
         matchesPriceRange(row.player.price, priceRange) &&
-        (listFilter !== "my-team" || myTeamIds.has(row.player.id)) &&
-        (listFilter !== "watchlist" || watchlist.ids.has(row.player.id)) &&
         matchesAvailabilityFilter(row.player, availabilityFilter, CURRENT_COMPLETED_ROUND + 1, availabilitySnapshot),
     );
 
@@ -274,11 +318,8 @@ function CashCows() {
     // shows the sort (manualSorting).
     return sortRows(rows, SORT_VALUES[sort.columnId], sort.direction);
   }, [
-    listFilter,
-    myTeamIds,
-    watchlist.ids,
+    scopeRows,
     availabilityFilter,
-    allRows,
     deferredSearch,
     sort,
     positionFilter,
@@ -343,23 +384,20 @@ function CashCows() {
     setVisibleCount((current) => Math.min(current + 50, filteredRows.length));
   }
 
-  const gainColumn = (
-    id: string,
-    header: string,
-    value: (row: CashCowRow) => number | null,
-    info: string,
-  ): DataTableColumn<CashCowRow> => ({
+  const dash = <span className="text-slate-400">-</span>;
+
+  const riseColumn = (id: RiseKey): DataTableColumn<TableRow> => ({
     id,
-    header,
-    info,
-    width: 80,
+    header: CASH_COW_COLUMNS[id].header,
+    info: CASH_COW_COLUMNS[id].info,
+    width: 84,
     align: "right",
     sortValue: SORT_VALUES[id],
-    cell: (row) => formatGain(value(row)),
-    cellClassName: (row) => `font-semibold ${getGainColour(value(row))}`,
+    cell: (row) => <RiseValue rise={row.data?.riseWindows[id] ?? (null as CashCowRise | null)} />,
+    cellClassName: (row) => `font-semibold ${getGainColour(row.data?.[id] ?? null)}`,
   });
 
-  const columns: DataTableColumn<CashCowRow>[] = [
+  const columns: DataTableColumn<TableRow>[] = [
     {
       id: "player",
       header: "Player",
@@ -367,21 +405,30 @@ function CashCows() {
       width: { base: 174, sm: 200 },
       sortValue: SORT_VALUES.player,
       firstSortDirection: "asc",
-      cell: (row) => (
-        <PlayerCell
-          name={row.player.name}
-          team={row.player.team}
-          positions={row.player.positions}
-          href={`/projector?player=${row.player.id}`}
-          leading={<WatchlistStar playerId={row.player.id} playerName={row.player.name} watchlist={watchlist} />}
-          trailing={<AvailabilityBadge info={availabilityFor(row.player, CURRENT_COMPLETED_ROUND + 1)} />}
-        />
-      ),
+      cell: (row) =>
+        row.placeholder ? (
+          <PlayerCell
+            name={row.player.name}
+            team={row.player.team}
+            positions={row.player.positions}
+            badge="TBC"
+            leading={<span aria-hidden="true" className="inline-block w-6 shrink-0" />}
+          />
+        ) : (
+          <PlayerCell
+            name={row.player.name}
+            team={row.player.team}
+            positions={row.player.positions}
+            href={`/projector?player=${row.player.id}`}
+            leading={<WatchlistStar playerId={row.player.id} playerName={row.player.name} watchlist={watchlist} />}
+            trailing={<AvailabilityBadge info={availabilityFor(row.player, CURRENT_COMPLETED_ROUND + 1)} />}
+          />
+        ),
     },
     {
       id: "price",
-      header: "Price",
-      info: "Current price.",
+      header: CASH_COW_COLUMNS.price.header,
+      info: CASH_COW_COLUMNS.price.info,
       width: 92,
       align: "right",
       // Pinned next to the player from the sm breakpoint up.
@@ -391,72 +438,76 @@ function CashCows() {
     },
     {
       id: "breakeven",
-      header: "BE",
-      info: "Breakeven: the score needed next round to hold the current price.",
+      header: CASH_COW_COLUMNS.breakeven.header,
+      info: CASH_COW_COLUMNS.breakeven.info,
       width: 64,
       align: "right",
       sortValue: SORT_VALUES.breakeven,
       firstSortDirection: "asc",
-      cell: (row) => row.player.breakeven,
+      cell: (row) => (row.data ? row.player.breakeven : dash),
       cellClassName: () => "text-slate-300",
     },
     {
       id: "projectedAverage",
-      header: "Proj",
-      info: "The projected average score used for these projections.",
+      header: CASH_COW_COLUMNS.projectedAverage.header,
+      info: CASH_COW_COLUMNS.projectedAverage.info,
       width: 72,
       align: "right",
       sortValue: SORT_VALUES.projectedAverage,
-      cell: (row) => (
-        <>
-          {row.projectedAverage}
-          {row.lastSeason && <LastSeasonTag />}
-        </>
-      ),
+      cell: (row) =>
+        row.data ? (
+          <>
+            {row.data.projectedAverage}
+            {/* Screen readers only: the PROJ tooltip says the same. */}
+            {row.data.lastSeason && <LastSeasonTag />}
+          </>
+        ) : (
+          dash
+        ),
       cellClassName: () => "text-slate-300",
     },
     {
-      ...gainColumn(
-        "toppedOutGain",
-        "Peak gain",
-        (row) => row.toppedOutGain,
-        "Total price rise from now until the price stops rising, using the projected scores.",
-      ),
-      width: 112,
+      id: "toppedOutGain",
+      header: CASH_COW_COLUMNS.peakGain.header,
+      info: CASH_COW_COLUMNS.peakGain.info,
+      width: 104,
+      align: "right",
+      sortValue: SORT_VALUES.toppedOutGain,
+      cell: (row) => (row.data ? formatGain(row.data.toppedOutGain) : dash),
+      cellClassName: (row) => `font-semibold ${getGainColour(row.data?.toppedOutGain ?? null)}`,
     },
     {
       id: "toppedOutRound",
-      header: "Peak Rd",
-      info: "The round the price stops rising.",
+      header: CASH_COW_COLUMNS.peakRound.header,
+      info: CASH_COW_COLUMNS.peakRound.info,
       width: 96,
       align: "right",
       sortValue: SORT_VALUES.toppedOutRound,
       firstSortDirection: "asc",
-      cell: (row) => (row.toppedOutRound === null ? "-" : `R${row.toppedOutRound}`),
+      cell: (row) => (row.data?.toppedOutRound == null ? "-" : `R${row.data.toppedOutRound}`),
       cellClassName: () => "text-slate-300",
     },
-    gainColumn("rise1", "+1R", (row) => row.rise1, "Price change over the next round."),
-    gainColumn("rise3", "+3R", (row) => row.rise3, "Price change over the next 3 rounds."),
-    gainColumn("rise5", "+5R", (row) => row.rise5, "Price change over the next 5 rounds."),
+    riseColumn("rise1"),
+    riseColumn("rise3"),
+    riseColumn("rise5"),
     ...shownRounds.map(
-      (round): DataTableColumn<CashCowRow> => ({
+      (round): DataTableColumn<TableRow> => ({
         id: `round-${round}`,
         header: `R${round}`,
         width: 80,
         align: "right",
         cell: (row) => {
-          const projectedRound = row.projectedRounds.find((item) => item.round === round);
+          const projectedRound = row.data?.projectedRounds.find((item) => item.round === round);
 
           if (!projectedRound) {
-            return <span className="text-slate-400">-</span>;
+            return dash;
           }
 
           const overriddenScore = scoreOverrides[row.player.id]?.[round];
-          const matchup = overriddenScore === undefined ? matchupLabel(projectedRound) : null;
 
+          // The matchup adjustment is in the score (switch on), not shown here.
           return (
-            // On phones the adjustment is in the tooltip; from sm up it's shown.
-            <div title={matchup ? `Matchup adjustment: ${matchup}` : undefined}>
+            <div>
               <div className={`text-xs font-semibold ${getGainColour(projectedRound.price - row.player.price)}`}>
                 {formatMoney(projectedRound.price)}
               </div>
@@ -464,7 +515,7 @@ function CashCows() {
               <input
                 type="text"
                 inputMode="numeric"
-                aria-label={`${row.player.name} round ${round} score${matchup ? ` (${matchup})` : ""}`}
+                aria-label={`${row.player.name} round ${round} score`}
                 value={overriddenScore ?? projectedRound.score}
                 onChange={(event) => updateProjectedScore(row.player.id, round, event.target.value)}
                 onFocus={(event) => event.currentTarget.select()}
@@ -474,10 +525,6 @@ function CashCows() {
                     : "border-slate-700 bg-slate-950 text-slate-400"
                 }`}
               />
-
-              {matchup && (
-                <div className="mt-0.5 hidden text-xs leading-4 tabular-nums text-slate-400 sm:block">{matchup}</div>
-              )}
             </div>
           );
         },
@@ -488,11 +535,7 @@ function CashCows() {
   // Removable chips for every active filter.
   const chips: { key: string; label: string; clear: () => void }[] = [
     searchQuery.trim() && { key: "search", label: `"${searchQuery.trim()}"`, clear: () => setSearchQuery("") },
-    listFilter !== "all" && {
-      key: "list",
-      label: listFilter === "my-team" ? "My team" : "Watchlist",
-      clear: () => setListFilter("all"),
-    },
+    // (All players / My team / Watchlist shows its own choice: no chip.)
     positionFilter !== "ALL" && { key: "position", label: positionFilter, clear: () => setPositionFilter("ALL") },
     isPriceRangeActive(priceRange) && {
       key: "price",
@@ -507,11 +550,11 @@ function CashCows() {
     },
   ].filter((chip): chip is { key: string; label: string; clear: () => void } => !!chip);
 
-  // Position, price, club and status: inline from sm up, in the panel on phones.
+  // Position, price, club and status: behind "Filters" on every width.
   const panelFilters = (
     <>
-      <label className="block sm:w-auto">
-        <span className="mb-1 block text-xs font-semibold text-slate-400 sm:hidden">Position</span>
+      <label className="block">
+        <span className="mb-1 block text-xs font-semibold text-slate-400">Position</span>
         <select
           aria-label="Position"
           value={positionFilter}
@@ -527,12 +570,12 @@ function CashCows() {
       </label>
 
       <div>
-        <span className="mb-1 block text-xs font-semibold text-slate-400 sm:hidden">Price</span>
+        <span className="mb-1 block text-xs font-semibold text-slate-400">Price</span>
         <PriceRangeControl value={priceRange} onChange={setPriceRange} bounds={PRICE_BOUNDS} className="sm:w-28" />
       </div>
 
       <label className="block">
-        <span className="mb-1 block text-xs font-semibold text-slate-400 sm:hidden">Club</span>
+        <span className="mb-1 block text-xs font-semibold text-slate-400">Club</span>
         <select
           aria-label="Club"
           value={clubFilter}
@@ -549,7 +592,7 @@ function CashCows() {
       </label>
 
       <div className="col-span-2 sm:col-span-1">
-        <span className="mb-1 block text-xs font-semibold text-slate-400 sm:hidden">
+        <span className="mb-1 block text-xs font-semibold text-slate-400">
           Status for Round {CURRENT_COMPLETED_ROUND + 1}
         </span>
         <div
@@ -576,25 +619,30 @@ function CashCows() {
             );
           })}
         </div>
+        {!selectionDataLoaded && <p className="mt-1 text-xs text-slate-400">No team selections loaded yet.</p>}
       </div>
     </>
   );
 
+  const unprojected = visibleRows.filter((row) => row.data === null);
+  const hasPlaceholders = unprojected.some((row) => row.placeholder);
+  const hasNoProjection = unprojected.some((row) => !row.placeholder);
+
   return (
     <main className="min-h-screen bg-slate-950 text-white">
       <Header />
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+      <section className="mx-auto max-w-7xl px-4 pb-8 pt-3 sm:px-6 sm:pb-10 sm:pt-4">
         <PageHeader
           compact
           title="Cash Cows"
           description="Compare projected cash generation, breakevens and price rises across every AFL SuperCoach player."
         />
 
-        <BeforeRound1Note className="mb-3" />
+        <BeforeRound1Note className="mb-2" />
 
-        {/* Row 1: search, which players, and (phones) Filters or (sm up) the filters inline. */}
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <label className="relative min-w-40 flex-1 basis-40 sm:min-w-0 sm:max-w-56 sm:flex-none sm:basis-auto">
+        {/* Primary row: search, which players, Filters (position, price, club, status). */}
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <label className="relative min-w-40 flex-1 basis-40 sm:min-w-0 sm:max-w-64 sm:flex-none sm:basis-auto">
             <span className="sr-only">Search players</span>
             <Search
               aria-hidden="true"
@@ -614,7 +662,9 @@ function CashCows() {
             aria-expanded={filtersOpen}
             aria-controls="cash-cow-filters"
             onClick={() => setFiltersOpen((current) => !current)}
-            className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm font-semibold text-white sm:hidden"
+            className={`inline-flex h-11 items-center gap-1.5 rounded-lg border bg-slate-950 px-3 text-sm font-semibold text-white sm:order-last ${
+              filtersOpen ? "border-violet-500" : "border-slate-700"
+            }`}
           >
             <SlidersHorizontal aria-hidden="true" className="h-4 w-4" />
             Filters
@@ -626,21 +676,37 @@ function CashCows() {
           <PlayerListFilterControl
             value={listFilter}
             onChange={setListFilter}
-            myTeamCount={myTeamIds.size}
+            myTeamCount={myTeamPlayers.length}
             watchlistCount={watchlist.count}
           />
+
+          {/* Phones with a saved team: the legend takes this spot; the count
+              stays for screen readers and in "Showing N of M" under the table. */}
+          <p
+            role="status"
+            className={`text-xs font-semibold text-slate-300 ${myTeamIds.size > 0 ? "sr-only sm:not-sr-only" : ""}`}
+          >
+            {filteredRows.length} {filteredRows.length === 1 ? "player" : "players"}
+          </p>
+
+          {myTeamIds.size > 0 && (
+            <span className="flex items-center gap-1.5 text-xs text-slate-400">
+              <span aria-hidden="true" className="inline-block h-3.5 w-[3px] rounded-sm bg-brand-green" />
+              Your players
+            </span>
+          )}
 
           <div
             id="cash-cow-filters"
             className={`${
-              filtersOpen ? "grid" : "hidden"
-            } w-full grid-cols-2 gap-3 rounded-xl border border-slate-800 bg-slate-900 p-3 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-2 sm:border-0 sm:bg-transparent sm:p-0`}
+              filtersOpen ? "grid sm:flex" : "hidden"
+            } w-full grid-cols-2 gap-3 rounded-xl border border-slate-800 bg-slate-900 p-3 sm:order-last sm:flex-wrap sm:items-end`}
           >
             {panelFilters}
           </div>
         </div>
 
-        {/* Row 2: projection, sort, matchup adjustment, rounds shown. */}
+        {/* Secondary row: projection, sort, matchup adjustment, rounds shown. */}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <label>
             <span className="sr-only">Projection</span>
@@ -683,11 +749,12 @@ function CashCows() {
             </select>
           </label>
 
-          <MatchupSwitch on={matchupOn} onChange={setMatchupOn} />
+          <MatchupSwitch on={matchupOn} onChange={setMatchupOn} shortOnPhones />
 
           <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400">
-            Rounds shown
+            Rounds
             <select
+              aria-label="Rounds shown"
               value={roundsShown}
               onChange={(event) => setRoundsChoice(event.target.value as RoundsShown)}
               className={control}
@@ -698,40 +765,6 @@ function CashCows() {
               <option value="all">All</option>
             </select>
           </label>
-        </div>
-
-        {/* Status line: count, removable filter chips, guides. */}
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
-          <p role="status" className="font-semibold text-slate-300">
-            {filteredRows.length} {filteredRows.length === 1 ? "player" : "players"}
-          </p>
-
-          {chips.length > 0 && (
-            <ul aria-label="Active filters" className="flex flex-wrap items-center gap-1.5">
-              {chips.map((chip) => (
-                <li key={chip.key}>
-                  <button
-                    type="button"
-                    onClick={chip.clear}
-                    aria-label={`Remove filter: ${chip.label}`}
-                    className="inline-flex min-h-7 items-center gap-1 rounded-full border border-violet-500/50 bg-violet-500/10 pl-2.5 pr-1.5 font-semibold text-violet-100 hover:border-violet-400"
-                  >
-                    {chip.label}
-                    <X aria-hidden="true" className="h-3.5 w-3.5" />
-                  </button>
-                </li>
-              ))}
-              <li>
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="min-h-7 rounded-md px-1.5 font-semibold text-slate-300 underline-offset-2 hover:text-white hover:underline"
-                >
-                  Clear all
-                </button>
-              </li>
-            </ul>
-          )}
 
           <InfoPopover label="Price Rise Guide" widthRem={15}>
             <span className="block font-semibold">Price Rise Guide</span>
@@ -750,24 +783,45 @@ function CashCows() {
             <span className="block">
               <span className="text-emerald-400">●</span> $30k+
             </span>
-          </InfoPopover>
-
-          {isLive && <LiveIndicator />}
-
-          {!selectionDataLoaded && <span className="text-slate-400">No team selections loaded yet</span>}
-
-          <AvailabilitySampleNotice />
-
-          {myTeamIds.size > 0 && (
-            <span className="flex items-center gap-1.5 text-slate-400">
-              <span
-                aria-hidden="true"
-                className="inline-block h-3.5 w-3.5 rounded-sm border-l-[3px] border-brand-green bg-[var(--dt-highlight-bg)]"
-              />
-              Your players
+            <span className="mt-1 block">
+              <span className="text-sky-300">●</span> Beside +1R/+3R/+5R: a bye in the window
             </span>
-          )}
+          </InfoPopover>
         </div>
+
+        {/* Removable filter chips and the live tag, when there are any. */}
+        {(chips.length > 0 || isLive) && (
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+            {chips.length > 0 && (
+              <ul aria-label="Active filters" className="flex flex-wrap items-center gap-1.5">
+                {chips.map((chip) => (
+                  <li key={chip.key}>
+                    <button
+                      type="button"
+                      onClick={chip.clear}
+                      aria-label={`Remove filter: ${chip.label}`}
+                      className="inline-flex min-h-7 items-center gap-1 rounded-full border border-violet-500/50 bg-violet-500/10 pl-2.5 pr-1.5 font-semibold text-violet-100 hover:border-violet-400"
+                    >
+                      {chip.label}
+                      <X aria-hidden="true" className="h-3.5 w-3.5" />
+                    </button>
+                  </li>
+                ))}
+                <li>
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="min-h-7 rounded-md px-1.5 font-semibold text-slate-300 underline-offset-2 hover:text-white hover:underline"
+                  >
+                    Clear all
+                  </button>
+                </li>
+              </ul>
+            )}
+
+            {isLive && <LiveIndicator />}
+          </div>
+        )}
 
         <DataTable
           className="mt-2"
@@ -784,7 +838,7 @@ function CashCows() {
           empty={
             listFilter === "watchlist" && watchlist.count === 0 ? (
               <EmptyWatchlistMessage />
-            ) : allRows.length === 0 ? (
+            ) : allRows.length === 0 && listFilter === "all" ? (
               // Nothing to list at all: not a filter problem.
               <div role="status" className="max-w-xl">
                 <p className="font-semibold text-white">{SEASON_YEAR} players aren&apos;t loaded yet.</p>
@@ -809,11 +863,29 @@ function CashCows() {
             )
           }
           footer={
-            visibleRows.length < filteredRows.length
-              ? "Scroll to load more players"
-              : filteredRows.length > 50
-                ? `All ${filteredRows.length} players loaded`
-                : null
+            filteredRows.length > 0 ? (
+              <div className="flex flex-col items-center gap-1.5">
+                {(hasPlaceholders || hasNoProjection) && (
+                  <p data-testid="unprojected-note">
+                    {hasPlaceholders && "Rookie (TBC) placeholders have no scores, so they can't be projected. "}
+                    {hasNoProjection && "Players with fewer than two scores this season have no projection yet."}
+                  </p>
+                )}
+                <p>
+                  Showing {visibleRows.length} of {filteredRows.length}
+                </p>
+                <AvailabilitySampleNotice />
+                {visibleRows.length < filteredRows.length && (
+                  <button
+                    type="button"
+                    onClick={loadMoreRows}
+                    className="min-h-9 rounded-lg border border-slate-700 px-3 font-semibold text-slate-200 hover:border-slate-500 hover:text-white"
+                  >
+                    Show more
+                  </button>
+                )}
+              </div>
+            ) : null
           }
         />
       </section>

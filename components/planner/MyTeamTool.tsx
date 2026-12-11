@@ -18,6 +18,7 @@ import {
   type SlotPosition,
 } from "@/lib/planner/positionMatching";
 import { addPlaceholder, isPlaceholderId } from "@/lib/planner/placeholders";
+import { sortSquadPlayers } from "@/lib/planner/squadOrder";
 import { createEmptyTeam } from "@/lib/planner/teamFile";
 import type { MyTeam, SquadEntry } from "@/lib/planner/types";
 import { saveMyTeam, useMyTeam } from "@/lib/planner/useMyTeam";
@@ -78,6 +79,13 @@ export default function MyTeamTool() {
     [team, playersById],
   );
 
+  // Each group lists its players by current price, highest first (ties by
+  // name): a display order, so it follows price changes without saving.
+  const displayOrder = useMemo(
+    () => new Map(sortSquadPlayers(squadPlayers.map((row) => row.player)).map((p, index) => [p.id, index])),
+    [squadPlayers],
+  );
+
   const missing = (team?.players ?? []).filter((e) => !playersById.has(e.id));
 
   const match = useMemo(
@@ -121,7 +129,11 @@ export default function MyTeamTool() {
 
   const grouped = new Map<string, { player: Player; entry: SquadEntry; slot: Slot | undefined }[]>();
 
-  for (const row of squadPlayers) {
+  const ordered = [...squadPlayers].sort(
+    (a, b) => displayOrder.get(a.player.id)! - displayOrder.get(b.player.id)!,
+  );
+
+  for (const row of ordered) {
     const slot = match.assignment.get(row.player.id);
     const key = slot ? `${slot.area}:${slot.position}` : "unplaced";
     grouped.set(key, [...(grouped.get(key) ?? []), { ...row, slot }]);

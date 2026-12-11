@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 
+import RiseValue from "@/components/cashcows/RiseValue";
 import AvailabilityBadge from "@/components/ui/AvailabilityBadge";
 import DataTable, { type DataTableColumn } from "@/components/ui/DataTable";
 import PlayerCell from "@/components/ui/PlayerCell";
@@ -9,7 +10,8 @@ import { EmptyWatchlistMessage } from "@/components/ui/PlayerListFilter";
 import WatchlistStar from "@/components/ui/WatchlistStar";
 import { CURRENT_COMPLETED_ROUND } from "@/data/season";
 import { availabilityFor } from "@/lib/availability";
-import { calculateCashCowRows } from "@/lib/cashcows";
+import { calculateCashCowRows, type CashCowRise } from "@/lib/cashcows";
+import { CASH_COW_COLUMNS } from "@/lib/cashcows/columnLabels";
 import { formatChange, formatMoney } from "@/lib/format";
 import { useMatchupSetting } from "@/lib/fixtureDifficulty/useMatchupSetting";
 import { useLiveRoundContext } from "@/lib/liveMatch/useLiveRoundContext";
@@ -24,8 +26,8 @@ const PLAYER_IDS: ReadonlySet<number> = new Set(PLAYERS_BY_ID.keys());
 
 type WatchRow = {
   player: Player;
-  rise1: number | null;
-  rise3: number | null;
+  rise1: CashCowRise | null;
+  rise3: CashCowRise | null;
   peakGain: number | null;
   peakRound: number | null;
 };
@@ -62,8 +64,8 @@ export default function WatchlistTable() {
       const row = projections.get(player.id);
       return {
         player,
-        rise1: row?.rise1 ?? null,
-        rise3: row?.rise3 ?? null,
+        rise1: row?.riseWindows.rise1 ?? null,
+        rise3: row?.riseWindows.rise3 ?? null,
         peakGain: row?.toppedOutGain ?? null,
         peakRound: row?.toppedOutRound ?? null,
       };
@@ -90,7 +92,7 @@ export default function WatchlistTable() {
     },
     {
       id: "price",
-      header: "Price",
+      header: CASH_COW_COLUMNS.price.header,
       width: 92,
       align: "right",
       pinFrom: "sm",
@@ -99,7 +101,7 @@ export default function WatchlistTable() {
     },
     {
       id: "breakeven",
-      header: "BE",
+      header: CASH_COW_COLUMNS.breakeven.header,
       width: 56,
       align: "right",
       sortValue: (row) => row.player.breakeven,
@@ -109,29 +111,29 @@ export default function WatchlistTable() {
     },
     {
       id: "rise1",
-      header: "+1R",
-      info: "Price change after the next round.",
-      width: 80,
+      header: CASH_COW_COLUMNS.rise1.header,
+      info: CASH_COW_COLUMNS.rise1.info,
+      width: 84,
       align: "right",
-      sortValue: (row) => row.rise1,
-      cell: (row) => gain(row.rise1),
-      cellClassName: (row) => `font-semibold ${gainColour(row.rise1)}`,
+      sortValue: (row) => row.rise1?.value ?? null,
+      cell: (row) => <RiseValue rise={row.rise1} />,
+      cellClassName: (row) => `font-semibold ${gainColour(row.rise1?.value ?? null)}`,
     },
     {
       id: "rise3",
-      header: "+3R",
-      info: "Price change over the next 3 rounds.",
-      width: 80,
+      header: CASH_COW_COLUMNS.rise3.header,
+      info: CASH_COW_COLUMNS.rise3.info,
+      width: 84,
       align: "right",
-      sortValue: (row) => row.rise3,
-      cell: (row) => gain(row.rise3),
-      cellClassName: (row) => `font-semibold ${gainColour(row.rise3)}`,
+      sortValue: (row) => row.rise3?.value ?? null,
+      cell: (row) => <RiseValue rise={row.rise3} />,
+      cellClassName: (row) => `font-semibold ${gainColour(row.rise3?.value ?? null)}`,
     },
     {
       id: "peakGain",
-      header: "Peak gain",
-      info: "Total price rise from now until the price stops rising, using the projected scores.",
-      width: 112,
+      header: CASH_COW_COLUMNS.peakGain.header,
+      info: CASH_COW_COLUMNS.peakGain.info,
+      width: 104,
       align: "right",
       sortValue: (row) => row.peakGain,
       cell: (row) => gain(row.peakGain),
@@ -139,8 +141,8 @@ export default function WatchlistTable() {
     },
     {
       id: "peakRound",
-      header: "Peak Rd",
-      info: "The round the price stops rising.",
+      header: CASH_COW_COLUMNS.peakRound.header,
+      info: CASH_COW_COLUMNS.peakRound.info,
       width: 96,
       align: "right",
       sortValue: (row) => row.peakRound,

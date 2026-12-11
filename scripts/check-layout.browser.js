@@ -16,6 +16,19 @@
  * buttons); and controls inside a horizontally scrollable box (wide tables
  * and strips scroll on purpose). tests/site/layoutCheck.test.ts
  * tests the overlap maths.
+ *
+ * Table scrollbar check (DataTable's fitToViewport):
+ *
+ *   await footynomicsTableCheck()
+ *
+ * Measures the first table box on the page, at the top of the page: its
+ * top and bottom, whether it was sized from its own top ("fit") or falls
+ * back to the screen below the site header ("fallback": a table low on the
+ * page), and whether its bottom edge, where the horizontal scrollbar is,
+ * is inside the viewport. For "fallback" it also scrolls the page so the
+ * box's top meets the site header and checks again. Then it scrolls the
+ * box to its end, which loads more rows on paged tables, and checks the
+ * box's height didn't change. The page is put back at the top.
  */
 (function install(root) {
   /** Overlap area of two rectangles ({left, top, right, bottom}). */
@@ -87,6 +100,65 @@
       clipped,
     };
   }
+
+  /** Is a box's bottom edge (its horizontal scrollbar) inside the viewport? */
+  function scrollbarInViewport({ top, bottom, viewportHeight }) {
+    return top >= 0 && bottom <= viewportHeight + 0.5;
+  }
+
+  const wait = (ms) => new Promise((resolve) => root.setTimeout(resolve, ms));
+
+  async function tableCheck() {
+    const doc = root.document;
+    const box = doc.querySelector("main [data-testid=data-table-box]");
+    if (!box) return { table: false };
+
+    root.scrollTo(0, 0);
+    await wait(150);
+    const rect = () => box.getBoundingClientRect();
+    const viewportHeight = root.innerHeight;
+    const first = rect();
+    const mode = box.style.getPropertyValue("--dt-top") ? "fit" : "fallback";
+
+    const result = {
+      table: true,
+      viewport: `${root.innerWidth}x${viewportHeight}`,
+      mode,
+      top: Math.round(first.top),
+      bottom: Math.round(first.bottom),
+      height: Math.round(first.height),
+      shareOfViewport: Math.round((first.height / viewportHeight) * 100),
+      overflowsX: box.scrollWidth > box.clientWidth + 1,
+      scrollbarInViewportAtLoad: scrollbarInViewport({ top: first.top, bottom: first.bottom, viewportHeight }),
+    };
+
+    if (mode === "fallback") {
+      // The site header is sticky at the top of the screen once scrolled
+      // (anything above it, like the debug banner, scrolls away).
+      const header = doc.querySelector("header");
+      const headerHeight = header ? header.getBoundingClientRect().height : 0;
+      root.scrollTo(0, root.scrollY + first.top - headerHeight);
+      await wait(150);
+      const scrolled = rect();
+      result.scrollbarInViewportAtTable = scrollbarInViewport({ top: scrolled.top, bottom: scrolled.bottom, viewportHeight });
+      root.scrollTo(0, 0);
+      await wait(150);
+    }
+
+    const rowsBefore = box.querySelectorAll("tbody tr").length;
+    const heightBefore = rect().height;
+    box.scrollTop = box.scrollHeight;
+    await wait(600);
+    result.rowsBefore = rowsBefore;
+    result.rowsAfter = box.querySelectorAll("tbody tr").length;
+    result.heightUnchangedAfterLoad = Math.abs(rect().height - heightBefore) < 0.5;
+    box.scrollTop = 0;
+
+    return result;
+  }
+
+  root.footynomicsTableCheck = tableCheck;
+  root.footynomicsTableCheck.scrollbarInViewport = scrollbarInViewport;
 
   root.footynomicsLayoutCheck = check;
   root.footynomicsLayoutCheck.findOverlaps = findOverlaps;

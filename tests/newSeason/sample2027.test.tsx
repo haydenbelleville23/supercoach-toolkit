@@ -4,7 +4,7 @@ import "@testing-library/jest-dom/vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -81,11 +81,16 @@ describe("dev:2027 with the sample players (as at launch)", () => {
     expect(note).toHaveTextContent("Sample 2027 data (invented, for testing)");
   });
 
-  it("Cash Cows lists players with launch prices, marked as based on last season", () => {
+  it("Cash Cows lists players with launch prices, marked as based on last season (for screen readers)", () => {
     render(<CashCowsPage />);
     const table = screen.getByRole("table");
     expect(within(table).getAllByRole("row").length).toBeGreaterThan(10);
-    expect(within(table).getAllByText("based on last season").length).toBeGreaterThan(5);
+    // In the cell's accessible text only; the PROJ tooltip explains it to everyone.
+    const marks = within(table).getAllByText(/based on last season/);
+    expect(marks.length).toBeGreaterThan(5);
+    expect(marks.every((mark) => mark.className.includes("sr-only"))).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "About Proj" }));
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Before Round 1 this uses last season's average");
   });
 
   it("the home page says prices are in and projections use last season", () => {

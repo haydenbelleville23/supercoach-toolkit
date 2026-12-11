@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import LastSeasonTag from "@/components/ui/LastSeasonTag";
+import InfoPopover from "@/components/ui/InfoPopover";
+import { LAST_SEASON_LABEL } from "@/lib/planner/projectScore";
 import { formatSigned } from "@/lib/fixtureDifficulty/colour";
 
 import DataTable, { type DataTableColumn } from "@/components/ui/DataTable";
@@ -129,6 +130,7 @@ export default function SeasonProjectionTable({
     {
       id: "score",
       header: "Score",
+      info: "Your score for the round, or the projection. Before Round 1 this uses last season's average.",
       width: { base: 52, sm: 64 },
       align: "right",
       cell: (row) => {
@@ -147,7 +149,9 @@ export default function SeasonProjectionTable({
           <input
             type="text"
             inputMode="numeric"
-            aria-label={`Round ${row.round} score${row.edited ? " (edited)" : ""}`}
+            aria-label={`Round ${row.round} score${
+              row.edited ? " (edited)" : row.lastSeason ? ` (${LAST_SEASON_LABEL})` : ""
+            }`}
             value={row.score ?? ""}
             placeholder="-"
             id={`round-${row.round}-score`}
@@ -183,7 +187,6 @@ export default function SeasonProjectionTable({
                 : "border-slate-700 bg-slate-950 text-white"
             }`}
           />
-          {row.lastSeason && !row.edited && <LastSeasonTag className="mt-0.5 text-right" />}
           </>
         );
       },
@@ -226,8 +229,11 @@ export default function SeasonProjectionTable({
   return (
     <section>
       <div className="mb-2 flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold text-slate-200">
+        <h2 className="flex items-center gap-1 text-sm font-semibold text-slate-200">
           Season projection
+          <InfoPopover label="About future prices" widthRem={16}>
+            Future prices are estimates from the scores above until confirmed by actual weekly price movements.
+          </InfoPopover>
         </h2>
 
         {firstVisibleRound > 0 && (

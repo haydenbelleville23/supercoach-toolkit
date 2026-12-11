@@ -19,6 +19,8 @@ import {
 
 import { Info } from "lucide-react";
 
+import { fitTopOffset } from "@/lib/ui/fitToViewport";
+
 import InfoPopover from "./InfoPopover";
 
 export type { SortDirection, SortState, SortValue };
@@ -66,7 +68,11 @@ export type DataTableProps<Row> = {
   stickyHeader?: boolean;
   /** Default true. */
   stickyFirstColumn?: boolean;
-  /** Cap the scroll box at the screen height below the site header. Default true. */
+  /**
+   * Cap the scroll box so it ends just above the bottom of the screen
+   * (its scrollbar in view at first load); see lib/ui/fitToViewport.ts.
+   * Default true.
+   */
   fitToViewport?: boolean;
 
   /** Keep every header on one line. */
@@ -271,6 +277,42 @@ export default function DataTable<Row>({
   const [scrollWidth, setScrollWidth] = useState(0);
   const [overflowsX, setOverflowsX] = useState(false);
   const [bottomOnScreen, setBottomOnScreen] = useState(true);
+  // More columns to the right: a soft fade on the right edge says so.
+  const [moreRight, setMoreRight] = useState(false);
+  // The box's own scrollbars (classic ones take space; overlay ones don't).
+  const [scrollbars, setScrollbars] = useState({ right: 0, bottom: 0 });
+
+  // fitToViewport: size the box from its top offset on the page, again
+  // whenever anything above it (the toolbar, an opened filter panel)
+  // changes size, and on window resize and orientation change.
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!fitToViewport || !box) return;
+
+    const fit = () => {
+      const top = fitTopOffset({
+        viewportHeight: window.innerHeight,
+        boxTop: box.getBoundingClientRect().top + window.scrollY,
+      });
+      if (top === null) {
+        box.style.removeProperty("--dt-top");
+      } else if (box.style.getPropertyValue("--dt-top") !== `${top}px`) {
+        box.style.setProperty("--dt-top", `${top}px`);
+      }
+    };
+
+    fit();
+    window.addEventListener("resize", fit);
+    window.addEventListener("orientationchange", fit);
+    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fit);
+    resize?.observe(document.body);
+
+    return () => {
+      window.removeEventListener("resize", fit);
+      window.removeEventListener("orientationchange", fit);
+      resize?.disconnect();
+    };
+  }, [fitToViewport]);
 
   useEffect(() => {
     const box = boxRef.current;
@@ -283,6 +325,12 @@ export default function DataTable<Row>({
     const measure = () => {
       setScrollWidth(box.scrollWidth);
       setOverflowsX(box.scrollWidth > box.clientWidth + 1);
+      setMoreRight(box.scrollLeft + box.clientWidth < box.scrollWidth - 1);
+      const border = 2; // 1px each side
+      setScrollbars({
+        right: Math.max(0, box.offsetWidth - box.clientWidth - border),
+        bottom: Math.max(0, box.offsetHeight - box.clientHeight - border),
+      });
     };
 
     const resize = new ResizeObserver(measure);
@@ -317,6 +365,9 @@ export default function DataTable<Row>({
       proxyRef.current.scrollLeft = box.scrollLeft;
     }
 
+    const right = box.scrollLeft + box.clientWidth < box.scrollWidth - 1;
+    if (right !== moreRight) setMoreRight(right);
+
     if (!onNearEnd) return;
 
     const remaining = box.scrollHeight - box.scrollTop - box.clientHeight;
@@ -348,228 +399,244 @@ export default function DataTable<Row>({
 
   return (
     <div className={className}>
-      <div
-        ref={boxRef}
-        data-testid="data-table-box"
-        onScroll={handleScroll}
-        style={boxStyle}
-        // scroll-padding keeps a focused cell clear of the pinned columns
-        // and the sticky header row when tabbing.
-        className={`${fitToViewport ? "dt-viewport overflow-auto" : "overflow-x-auto"} scroll-pt-11 scroll-pl-[var(--dt-pin)] sm:scroll-pl-[var(--dt-pin-sm)] rounded-xl border border-slate-800 bg-[var(--dt-row-bg)]`}
-      >
-        <table
-          style={tableStyle}
-          className={`w-[max(100%,var(--dt-w))] table-fixed border-separate border-spacing-0 sm:w-[max(100%,var(--dt-w-sm))] md:w-[max(100%,var(--dt-w-md))] ${compact ? "text-xs sm:text-sm" : "text-sm"}`}
+      <div className="relative">
+        <div
+          ref={boxRef}
+          data-testid="data-table-box"
+          onScroll={handleScroll}
+          style={boxStyle}
+          // Focusable, so arrow keys, Page Up/Down and Home/End scroll it.
+          tabIndex={0}
+          role="region"
+          aria-label={caption}
+          // scroll-padding keeps a focused cell clear of the pinned columns
+          // and the sticky header row when tabbing.
+          // relative: absolutely positioned content (sr-only text) stays inside the box.
+          className={`${fitToViewport ? "dt-viewport overflow-auto" : "overflow-x-auto"} relative scroll-pt-11 scroll-pl-[var(--dt-pin)] sm:scroll-pl-[var(--dt-pin-sm)] rounded-xl border border-slate-800 bg-[var(--dt-row-bg)] outline-none focus-visible:ring-2 focus-visible:ring-violet-500`}
         >
-          <caption className="sr-only">{caption}</caption>
+          <table
+            style={tableStyle}
+            className={`w-[max(100%,var(--dt-w))] table-fixed border-separate border-spacing-0 sm:w-[max(100%,var(--dt-w-sm))] md:w-[max(100%,var(--dt-w-md))] ${compact ? "text-xs sm:text-sm" : "text-sm"}`}
+          >
+            <caption className="sr-only">{caption}</caption>
 
-          <colgroup>
-            {columns.map((column) => {
-              const { base, sm } = widths(column.width);
-              return (
-                <col
-                  key={column.id}
-                  style={{ "--dt-col": `${base}px`, "--dt-col-sm": `${sm}px` } as CSSProperties}
-                  className={`w-[var(--dt-col)] sm:w-[var(--dt-col-sm)] ${column.hideBelow ? HIDE_COL[column.hideBelow] : ""}`}
-                />
-              );
-            })}
-          </colgroup>
-
-          <thead>
-            <tr>
-              {columns.map((column, index) => {
-                const layout = layouts[index];
-                const pinned = layout.pinnedBase || layout.pinnedSm;
-                const align = column.align ?? "left";
-                const active = sort?.columnId === column.id;
-                const ariaSort = column.sortValue
-                  ? active
-                    ? sort!.direction === "asc"
-                      ? "ascending"
-                      : "descending"
-                    : "none"
-                  : undefined;
-
+            <colgroup>
+              {columns.map((column) => {
+                const { base, sm } = widths(column.width);
                 return (
-                  <th
+                  <col
                     key={column.id}
-                    scope="col"
-                    aria-sort={ariaSort}
-                    style={layout.style}
-                    className={[
-                      "border-b border-slate-700 bg-[var(--dt-head-bg)] py-2.5 align-bottom text-xs font-semibold uppercase leading-tight tracking-wide text-slate-400",
-                      compact ? "px-1 sm:px-2" : "px-2",
-                      // Room for overlay scrollbars on the right edge.
-                      index === columns.length - 1 ? "pr-3" : "",
-                      ALIGN[align],
-                      singleLineHeaders ? "whitespace-nowrap" : "",
-                      stickyHeader ? "sticky top-0" : "",
-                      // Pinned header cells sit above both the header row
-                      // and the pinned body cells (the crossing corner).
-                      stickyHeader ? (pinned ? "z-30" : "z-20") : pinned ? "z-10" : "",
-                      pinClasses(layout),
-                      column.hideBelow ? HIDE_CELL[column.hideBelow] : "",
-                    ].join(" ")}
-                  >
-                    {column.info ? (
-                      <span
-                        className={`inline-flex items-end gap-0.5 ${
-                          align === "right" ? "w-full justify-end" : align === "center" ? "w-full justify-center" : ""
-                        }`}
-                      >
-                        {column.sortValue ? (
-                          <button
-                            type="button"
-                            onClick={() => changeSort(column)}
-                            className={`inline-flex items-end gap-1 rounded uppercase focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green ${
-                              active ? "text-white" : "hover:text-slate-200"
-                            }`}
-                          >
-                            <span>{column.header}</span>
-                            <span aria-hidden="true" className={`shrink-0 text-[10px] ${active ? "text-brand-green" : "text-slate-500"}`}>
-                              {active ? (sort!.direction === "asc" ? "▲" : "▼") : "↕"}
-                            </span>
-                          </button>
-                        ) : (
-                          <span>{column.header}</span>
-                        )}
-                        <InfoPopover
-                          label={`About ${column.label ?? (typeof column.header === "string" ? column.header : column.id)}`}
-                          widthRem={14}
-                          triggerClassName="relative inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-slate-500 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 after:absolute after:-inset-2 after:content-['']"
-                          trigger={<Info aria-hidden="true" className="h-3.5 w-3.5" />}
-                        >
-                          <span className="block normal-case tracking-normal">{column.info}</span>
-                        </InfoPopover>
-                      </span>
-                    ) : column.sortValue ? (
-                      <button
-                        type="button"
-                        onClick={() => changeSort(column)}
-                        className={`inline-flex w-full items-end gap-1 rounded uppercase focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green ${
-                          align === "right" ? "justify-end text-right" : align === "center" ? "justify-center" : "text-left"
-                        } ${active ? "text-white" : "hover:text-slate-200"}`}
-                      >
-                        <span>{column.header}</span>
-                        <span aria-hidden="true" className={`shrink-0 text-[10px] ${active ? "text-brand-green" : "text-slate-500"}`}>
-                          {active ? (sort!.direction === "asc" ? "▲" : "▼") : "↕"}
-                        </span>
-                      </button>
-                    ) : (
-                      column.header
-                    )}
-                  </th>
+                    style={{ "--dt-col": `${base}px`, "--dt-col-sm": `${sm}px` } as CSSProperties}
+                    className={`w-[var(--dt-col)] sm:w-[var(--dt-col-sm)] ${column.hideBelow ? HIDE_COL[column.hideBelow] : ""}`}
+                  />
                 );
               })}
-            </tr>
-          </thead>
+            </colgroup>
 
-          <tbody>
-            {displayRows.length === 0 ? (
-              <tr>
-                <td colSpan={columns.length} className="p-0 text-slate-400">
-                  {/* Sticky, so the message stays in view on a wide, scrolled table. */}
-                  <div className="sticky left-0 w-[min(100%,calc(100vw-2rem))] whitespace-normal px-4 py-8">
-                    {empty}
-                  </div>
-                </td>
-              </tr>
-            ) : (
-              displayRows.map((row) => {
-                const highlighted = highlightRow?.(row) ?? false;
-                const muted = !highlighted && (mutedRow?.(row) ?? false);
-                const expanded = renderExpanded?.(row) ?? null;
-                const background = muted
-                  ? "bg-[var(--dt-muted-bg)] text-slate-400"
-                  : highlighted
-                  ? "bg-[var(--dt-highlight-bg)] group-hover/row:bg-[var(--dt-highlight-hover-bg)]"
-                  : "bg-[var(--dt-row-bg)] group-hover/row:bg-[var(--dt-row-hover-bg)]";
-
-                return (
-                  <Fragment key={rowKey(row)}>
-                    <tr className="group/row" data-highlighted={highlighted || undefined} data-muted={muted || undefined}>
-                      {columns.map((column, index) => {
-                        const layout = layouts[index];
-                        const pinned = layout.pinnedBase || layout.pinnedSm;
-
-                        return (
-                          <td
-                            key={column.id}
-                            style={layout.style}
-                            className={[
-                              "whitespace-nowrap border-b border-slate-800 py-2.5 leading-5",
-                              compact ? "px-1 sm:px-2" : "px-2",
-                              index === columns.length - 1 ? "pr-3" : "",
-                              ALIGN[column.align ?? "left"],
-                              background,
-                              pinned ? "z-10" : "",
-                              pinClasses(layout),
-                              // Highlighted rows: a brand-green bar on the left edge.
-                              index === 0 && highlighted
-                                ? `${pinned ? "" : "relative"} before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-brand-green`
-                                : "",
-                              column.hideBelow ? HIDE_CELL[column.hideBelow] : "",
-                              column.cellClassName?.(row) ?? "",
-                            ].join(" ")}
-                          >
-                            {column.cell(row)}
-                          </td>
-                        );
-                      })}
-                    </tr>
-
-                    {expanded !== null && (
-                      <tr>
-                        <td colSpan={columns.length} className="border-b border-slate-800 bg-[var(--dt-head-bg)] p-0">
-                          {/* Stays in view while the table scrolls sideways. */}
-                          <div className="sticky left-0 w-[min(100%,calc(100vw-2rem))] px-3 py-3">
-                            {expanded}
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                  </Fragment>
-                );
-              })
-            )}
-          </tbody>
-
-          {totals && displayRows.length > 0 && (
-            <tfoot>
+            <thead>
               <tr>
                 {columns.map((column, index) => {
                   const layout = layouts[index];
                   const pinned = layout.pinnedBase || layout.pinnedSm;
+                  const align = column.align ?? "left";
+                  const active = sort?.columnId === column.id;
+                  const ariaSort = column.sortValue
+                    ? active
+                      ? sort!.direction === "asc"
+                        ? "ascending"
+                        : "descending"
+                      : "none"
+                    : undefined;
 
                   return (
-                    <td
+                    <th
                       key={column.id}
+                      scope="col"
+                      aria-sort={ariaSort}
                       style={layout.style}
                       className={[
-                        "whitespace-nowrap border-t-2 border-slate-700 bg-[var(--dt-head-bg)] py-2.5 font-semibold leading-5 text-white",
+                        "border-b border-slate-700 bg-[var(--dt-head-bg)] py-2.5 align-bottom text-xs font-semibold uppercase leading-tight tracking-wide text-slate-400",
                         compact ? "px-1 sm:px-2" : "px-2",
+                        // Room for overlay scrollbars on the right edge.
                         index === columns.length - 1 ? "pr-3" : "",
-                        ALIGN[column.align ?? "left"],
-                        pinned ? "z-10" : "",
+                        ALIGN[align],
+                        singleLineHeaders ? "whitespace-nowrap" : "",
+                        stickyHeader ? "sticky top-0" : "",
+                        // Pinned header cells sit above both the header row
+                        // and the pinned body cells (the crossing corner).
+                        stickyHeader ? (pinned ? "z-30" : "z-20") : pinned ? "z-10" : "",
                         pinClasses(layout),
                         column.hideBelow ? HIDE_CELL[column.hideBelow] : "",
                       ].join(" ")}
                     >
-                      {totals[column.id] ?? ""}
-                    </td>
+                      {column.info ? (
+                        <span
+                          className={`inline-flex items-end gap-0.5 ${
+                            align === "right" ? "w-full justify-end" : align === "center" ? "w-full justify-center" : ""
+                          }`}
+                        >
+                          {column.sortValue ? (
+                            <button
+                              type="button"
+                              onClick={() => changeSort(column)}
+                              className={`inline-flex items-end gap-1 rounded uppercase focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green ${
+                                active ? "text-white" : "hover:text-slate-200"
+                              }`}
+                            >
+                              <span>{column.header}</span>
+                              <span aria-hidden="true" className={`shrink-0 text-[10px] ${active ? "text-brand-green" : "text-slate-500"}`}>
+                                {active ? (sort!.direction === "asc" ? "▲" : "▼") : "↕"}
+                              </span>
+                            </button>
+                          ) : (
+                            <span>{column.header}</span>
+                          )}
+                          <InfoPopover
+                            label={`About ${column.label ?? (typeof column.header === "string" ? column.header : column.id)}`}
+                            widthRem={14}
+                            triggerClassName="relative inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-slate-500 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 after:absolute after:-inset-2 after:content-['']"
+                            trigger={<Info aria-hidden="true" className="h-3.5 w-3.5" />}
+                          >
+                            <span className="block normal-case tracking-normal">{column.info}</span>
+                          </InfoPopover>
+                        </span>
+                      ) : column.sortValue ? (
+                        <button
+                          type="button"
+                          onClick={() => changeSort(column)}
+                          className={`inline-flex w-full items-end gap-1 rounded uppercase focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green ${
+                            align === "right" ? "justify-end text-right" : align === "center" ? "justify-center" : "text-left"
+                          } ${active ? "text-white" : "hover:text-slate-200"}`}
+                        >
+                          <span>{column.header}</span>
+                          <span aria-hidden="true" className={`shrink-0 text-[10px] ${active ? "text-brand-green" : "text-slate-500"}`}>
+                            {active ? (sort!.direction === "asc" ? "▲" : "▼") : "↕"}
+                          </span>
+                        </button>
+                      ) : (
+                        column.header
+                      )}
+                    </th>
                   );
                 })}
               </tr>
-            </tfoot>
-          )}
-        </table>
+            </thead>
 
-        {footer && (
-          <div className="sticky left-0 w-[min(100%,calc(100vw-2rem))] border-t border-slate-800 bg-[var(--dt-head-bg)] px-4 py-3 text-center text-xs text-slate-400">
-            {footer}
-          </div>
-        )}
+            <tbody>
+              {displayRows.length === 0 ? (
+                <tr>
+                  <td colSpan={columns.length} className="p-0 text-slate-400">
+                    {/* Sticky, so the message stays in view on a wide, scrolled table. */}
+                    <div className="sticky left-0 w-[min(100%,calc(100vw-2rem))] whitespace-normal px-4 py-8">
+                      {empty}
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                displayRows.map((row) => {
+                  const highlighted = highlightRow?.(row) ?? false;
+                  const muted = !highlighted && (mutedRow?.(row) ?? false);
+                  const expanded = renderExpanded?.(row) ?? null;
+                  const background = muted
+                    ? "bg-[var(--dt-muted-bg)] text-slate-400"
+                    : "bg-[var(--dt-row-bg)] group-hover/row:bg-[var(--dt-row-hover-bg)]";
+
+                  return (
+                    <Fragment key={rowKey(row)}>
+                      <tr className="group/row" data-highlighted={highlighted || undefined} data-muted={muted || undefined}>
+                        {columns.map((column, index) => {
+                          const layout = layouts[index];
+                          const pinned = layout.pinnedBase || layout.pinnedSm;
+
+                          return (
+                            <td
+                              key={column.id}
+                              style={layout.style}
+                              className={[
+                                "whitespace-nowrap border-b border-slate-800 py-2.5 leading-5",
+                                compact ? "px-1 sm:px-2" : "px-2",
+                                index === columns.length - 1 ? "pr-3" : "",
+                                ALIGN[column.align ?? "left"],
+                                background,
+                                pinned ? "z-10" : "",
+                                pinClasses(layout),
+                                // Highlighted rows: a brand-green bar on the left edge.
+                                index === 0 && highlighted
+                                  ? `${pinned ? "" : "relative"} before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-brand-green`
+                                  : "",
+                                column.hideBelow ? HIDE_CELL[column.hideBelow] : "",
+                                column.cellClassName?.(row) ?? "",
+                              ].join(" ")}
+                            >
+                              {column.cell(row)}
+                            </td>
+                          );
+                        })}
+                      </tr>
+
+                      {expanded !== null && (
+                        <tr>
+                          <td colSpan={columns.length} className="border-b border-slate-800 bg-[var(--dt-head-bg)] p-0">
+                            {/* Stays in view while the table scrolls sideways. */}
+                            <div className="sticky left-0 w-[min(100%,calc(100vw-2rem))] px-3 py-3">
+                              {expanded}
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  );
+                })
+              )}
+            </tbody>
+
+            {totals && displayRows.length > 0 && (
+              <tfoot>
+                <tr>
+                  {columns.map((column, index) => {
+                    const layout = layouts[index];
+                    const pinned = layout.pinnedBase || layout.pinnedSm;
+
+                    return (
+                      <td
+                        key={column.id}
+                        style={layout.style}
+                        className={[
+                          "whitespace-nowrap border-t-2 border-slate-700 bg-[var(--dt-head-bg)] py-2.5 font-semibold leading-5 text-white",
+                          compact ? "px-1 sm:px-2" : "px-2",
+                          index === columns.length - 1 ? "pr-3" : "",
+                          ALIGN[column.align ?? "left"],
+                          pinned ? "z-10" : "",
+                          pinClasses(layout),
+                          column.hideBelow ? HIDE_CELL[column.hideBelow] : "",
+                        ].join(" ")}
+                      >
+                        {totals[column.id] ?? ""}
+                      </td>
+                    );
+                  })}
+                </tr>
+              </tfoot>
+            )}
+          </table>
+
+          {footer && (
+            <div className="sticky left-0 w-[min(100%,calc(100vw-2rem))] border-t border-slate-800 bg-[var(--dt-head-bg)] px-4 py-3 text-center text-xs text-slate-400">
+              {footer}
+            </div>
+          )}
+        </div>
+
+        {/* More columns to the right: a soft fade along the box's right edge
+            (inside its border, left of a vertical scrollbar). */}
+        <div
+          aria-hidden="true"
+          data-testid="data-table-more-right"
+          style={{ right: scrollbars.right + 1, bottom: scrollbars.bottom + 1 }}
+          className={`pointer-events-none absolute top-px z-30 w-6 rounded-r-xl bg-gradient-to-l from-slate-950/80 to-transparent transition-opacity ${
+            overflowsX && moreRight ? "opacity-100" : "opacity-0"
+          }`}
+        />
       </div>
 
       {/* Marks the box's bottom edge, to know whether its scrollbar is on screen. */}

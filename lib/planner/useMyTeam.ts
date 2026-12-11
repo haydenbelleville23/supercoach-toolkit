@@ -2,10 +2,13 @@
 
 import { useSyncExternalStore } from "react";
 
+import { playerRepository } from "@/lib/repository/PlayerRepository";
 import { SEASON_YEAR } from "@/lib/season/seasonYear";
 import { readWatchlist } from "@/lib/watchlist/useWatchlist";
 import { cleanEntries, type WatchlistEntry } from "@/lib/watchlist/watchlist";
 
+import { withPlaceholders } from "./placeholders";
+import { sortSquadEntries } from "./squadOrder";
 import { parseTeamFile } from "./teamFile";
 import type { MyTeam } from "./types";
 
@@ -111,14 +114,16 @@ export function useMyTeam(): MyTeam | null {
 }
 
 /**
- * The exported file: the team, plus the season's watchlist. The team
- * file stays version 1; older files without a watchlist still import.
+ * The exported file: the team, with its players in squad order (current
+ * price, highest first; squadOrder.ts), plus the season's watchlist. The
+ * team file stays version 1; older files without a watchlist still import.
  */
 export function teamExportFile(
   team: MyTeam,
   watchlist: WatchlistEntry[],
 ): MyTeam & { watchlist: WatchlistEntry[] } {
-  return { ...team, watchlist };
+  const playersById = withPlaceholders(new Map(playerRepository.getAll().map((p) => [p.id, p])), team);
+  return { ...team, players: sortSquadEntries(team.players, playersById), watchlist };
 }
 
 /** Downloads the team (and this season's watchlist) as a JSON file. */

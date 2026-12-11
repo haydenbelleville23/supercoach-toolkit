@@ -1,4 +1,5 @@
 import { isPlaceholderId } from "./placeholders";
+import { compareSquadPlayers } from "./squadOrder";
 import { buildSlots, type SlotArea, type SlotPosition } from "./positionMatching";
 import type { RoundSummary } from "./evaluatePlan";
 
@@ -39,6 +40,8 @@ const LINE_ORDER: SlotPosition[] = ["DEF", "MID", "RUC", "FWD", "FLEX"];
 export function buildFieldLayout(
   summary: RoundSummary,
   playersById: Map<number, Player>,
+  /** Price for the squad order (default: current price; see squadOrder.ts). */
+  priceOf?: (player: Player) => number,
 ): FieldLayout {
   const bySlot = new Map<string, number>();
   for (const [playerId, slot] of summary.assignment) {
@@ -62,6 +65,7 @@ export function buildFieldLayout(
       lines.push({
         area,
         position,
+        // Within a line: squad order (price, highest first), empty slots last.
         spots: lineSlots.map((slot) => {
           const playerId = bySlot.get(slot.id);
           const player = playerId === undefined ? null : playersById.get(playerId) ?? null;
@@ -74,7 +78,9 @@ export function buildFieldLayout(
             tradedIn: playerId !== undefined && tradedIn.has(playerId),
             placeholder: playerId !== undefined && isPlaceholderId(playerId),
           };
-        }),
+        }).sort((a, b) =>
+          a.player && b.player ? compareSquadPlayers(a.player, b.player, priceOf) : a.player ? -1 : b.player ? 1 : 0,
+        ),
       });
     }
   }

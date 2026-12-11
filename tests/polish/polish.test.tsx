@@ -122,7 +122,7 @@ describe("Cash Cows Projected mode uses the Projector's method", () => {
     expect(matchupLabel({ opponent: "RIC", homeAway: "H", matchupAdjustment: null })).toBeNull();
   });
 
-  it("sorts by Peak gain using the adjusted values, and shows the adjustment in the round cells", () => {
+  it("sorts by Peak $ using the adjusted values, with no opponent or adjustment text in the round cells", () => {
     render(<CashCowsPage />);
     const expected = calculateCashCowRows(playerRepository.getAll(), "projected", {}, undefined, { matchup: true })
       .sort((a, b) => b.toppedOutGain - a.toppedOutGain || 0)
@@ -130,18 +130,18 @@ describe("Cash Cows Projected mode uses the Projector's method", () => {
       .map((row) => row.toppedOutGain);
     const table = screen.getByRole("table");
     const headers = within(table).getAllByRole("columnheader").map((h) => h.textContent ?? "");
-    const peak = headers.findIndex((t) => t.startsWith("Peak gain"));
+    const peak = headers.findIndex((t) => t.startsWith("Peak $"));
     const shown = within(table)
       .getAllByRole("row")
       .slice(1, 6)
       .map((row) => Number(row.querySelectorAll("td")[peak].textContent!.replace(/[^0-9-]/g, "")));
     expect(shown).toEqual(expected);
 
-    // The opponent and adjustment, under the score from sm up and in the cell tooltip.
-    const label = table.querySelector("td div[title^='Matchup adjustment:']");
-    expect(label).not.toBeNull();
-    expect(label!.getAttribute("title")).toMatch(/Matchup adjustment: (@|v )[A-Z]{3} [+±-]\d+\.\d/);
-    expect(label!.querySelector(".hidden.sm\\:block")).not.toBeNull();
+    // The adjustment is in the numbers, but no "@GEE -5.2" text, tooltip or label shows it.
+    expect(table.querySelector("[title*='Matchup adjustment']")).toBeNull();
+    expect(table.textContent).not.toMatch(/(@|v )[A-Z]{3} [+±-]\d+\.\d/);
+    const scoreInput = within(table).getAllByRole("textbox")[0];
+    expect(scoreInput.getAttribute("aria-label")).toMatch(/^.+ round \d+ score$/);
   });
 
   it("shares the remembered Matchup adjustment switch (on by default)", () => {

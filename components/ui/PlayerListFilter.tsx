@@ -18,8 +18,15 @@ export default function PlayerListFilterControl({
   myTeamCount: number;
   watchlistCount: number;
 }) {
-  const options: { id: PlayerListFilter; label: string; disabled?: boolean; title?: string }[] = [
-    { id: "all", label: "All players" },
+  const options: {
+    id: PlayerListFilter;
+    label: string;
+    /** Shorter text on phones (the accessible name stays `label`). */
+    short?: string;
+    disabled?: boolean;
+    title?: string;
+  }[] = [
+    { id: "all", label: "All players", short: "All" },
     {
       id: "my-team",
       label: `My team (${myTeamCount})`,
@@ -38,12 +45,20 @@ export default function PlayerListFilterControl({
           aria-pressed={value === option.id}
           disabled={option.disabled && value !== option.id}
           title={option.title}
+          aria-label={option.short ? option.label : undefined}
           onClick={() => onChange(option.id)}
           className={`min-h-9 rounded-md px-2.5 py-1 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${
             value === option.id ? "bg-violet-500/25 text-violet-100" : "text-slate-300 hover:text-white"
           }`}
         >
-          {option.label}
+          {option.short ? (
+            <>
+              <span className="sm:hidden">{option.short}</span>
+              <span className="hidden sm:inline">{option.label}</span>
+            </>
+          ) : (
+            option.label
+          )}
         </button>
       ))}
     </div>

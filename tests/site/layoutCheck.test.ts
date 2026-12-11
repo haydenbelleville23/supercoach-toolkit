@@ -9,8 +9,12 @@ type Check = {
   overlapArea: (a: Rect, b: Rect) => number;
 };
 
+type TableCheck = {
+  scrollbarInViewport: (box: { top: number; bottom: number; viewportHeight: number }) => boolean;
+};
+
 // Load the browser script into a sandbox object, as the console would.
-const sandbox: { footynomicsLayoutCheck?: Check } = {};
+const sandbox: { footynomicsLayoutCheck?: Check; footynomicsTableCheck?: TableCheck } = {};
 new Function("window", readFileSync("scripts/check-layout.browser.js", "utf8"))(sandbox);
 const check = sandbox.footynomicsLayoutCheck!;
 
@@ -40,5 +44,20 @@ describe("layout check (scripts/check-layout.browser.js)", () => {
       { a: "a", b: "b", area: 44 },
     ]);
     expect(check.findOverlaps([{ label: "a", rect: rect(0, 0, 100, 44) }, { label: "b", rect: rect(99.95, 0, 100, 44) }])).toEqual([]);
+  });
+});
+
+describe("table scrollbar check (scripts/check-layout.browser.js)", () => {
+  const { scrollbarInViewport } = sandbox.footynomicsTableCheck!;
+
+  it("passes a box that ends inside the viewport (its scrollbar on screen)", () => {
+    // Cash Cows at 1280x800 after the fix: 288 to 788.
+    expect(scrollbarInViewport({ top: 288, bottom: 788, viewportHeight: 800 })).toBe(true);
+  });
+
+  it("fails a box whose bottom edge is below the fold, or whose top is scrolled away", () => {
+    // Cash Cows at 1280x800 before the fix: 324 to 1048.
+    expect(scrollbarInViewport({ top: 324, bottom: 1048, viewportHeight: 800 })).toBe(false);
+    expect(scrollbarInViewport({ top: -10, bottom: 700, viewportHeight: 800 })).toBe(false);
   });
 });

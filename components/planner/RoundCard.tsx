@@ -8,6 +8,7 @@ import PlayerSelect, { type PinnedOption } from "@/components/ui/PlayerSelect";
 import { formatMoney } from "@/lib/format";
 import { getAddTradeState, type RoundSummary } from "@/lib/planner/evaluatePlan";
 import { buildFieldLayout } from "@/lib/planner/fieldLayout";
+import { sortSquadPlayers } from "@/lib/planner/squadOrder";
 import { isPlaceholderId } from "@/lib/planner/placeholders";
 import {
   parsePriceInput,
@@ -36,6 +37,8 @@ export interface RoundCardProps {
   /** A player's price going into a round (the price he's traded at). */
   priceAt: (playerId: number, round: number) => number | null;
   placeholders: RookiePlaceholder[];
+  /** Price for the squad order (squadOrder.ts); default the current price. */
+  squadPriceOf?: (player: Player) => number;
   collapsed: boolean;
   fieldOpen: boolean;
   onChange: (next: PlanRound) => void;
@@ -279,6 +282,7 @@ function RoundBody({
   allPlayers,
   priceAt,
   placeholders,
+  squadPriceOf,
   fieldOpen,
   onChange,
   onToggleField,
@@ -304,14 +308,14 @@ function RoundBody({
     [watchlist.entries, playersById],
   );
 
-  // Squad going into the round, alphabetical (placeholders included).
+  // Squad going into the round, in squad order (placeholders included).
   const squadPlayers = useMemo(
     () =>
-      squadBefore
-        .map((id) => playersById.get(id))
-        .filter((p): p is Player => !!p)
-        .sort((a, b) => a.name.localeCompare(b.name)),
-    [squadBefore, playersById],
+      sortSquadPlayers(
+        squadBefore.map((id) => playersById.get(id)).filter((p): p is Player => !!p),
+        squadPriceOf,
+      ),
+    [squadBefore, playersById, squadPriceOf],
   );
 
   // Changing a player drops that row's price overrides (updateTrade).
@@ -465,7 +469,7 @@ function RoundBody({
         {fieldOpen && (
           <div className="mt-1 rounded-xl border border-slate-800 bg-slate-950/50 p-2 sm:p-3">
             <FieldDiagram
-              layout={buildFieldLayout(summary, playersById)}
+              layout={buildFieldLayout(summary, playersById, squadPriceOf)}
               priceFor={(playerId) => priceAt(playerId, round)}
               round={round}
             />

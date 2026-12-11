@@ -16,6 +16,7 @@ import { countPriceOverrides, resetPriceOverrides, withoutPriceOverrides } from 
 import { MAX_PLANS, type MyTeam, type PlanRound, type TradePlan } from "@/lib/planner/types";
 import { saveMyTeam, useMyTeam } from "@/lib/planner/useMyTeam";
 
+import { compareSquadPlayers } from "@/lib/planner/squadOrder";
 import type { Player } from "@/types/player";
 
 import PlanComparison from "./PlanComparison";
@@ -154,6 +155,20 @@ function Planner({ team }: { team: MyTeam }) {
       return { ...plan, scoreOverrides: { ...plan.scoreOverrides, [playerId]: forPlayer } };
     });
 
+  // Squad order (squadOrder.ts): current price, highest first. A Rookie
+  // (TBC) traded in at a typed price sorts by that price.
+  const squadPriceOf = useMemo(() => {
+    const typed = new Map<number, number>();
+    for (const round of Object.values(activePlan?.rounds ?? {})) {
+      for (const trade of round.trades) {
+        if (trade.inId !== null && isPlaceholderId(trade.inId) && trade.inPriceOverride !== undefined) {
+          typed.set(trade.inId, trade.inPriceOverride);
+        }
+      }
+    }
+    return (player: Player) => typed.get(player.id) ?? player.price;
+  }, [activePlan]);
+
   // Scores view: everyone in the squad at any shown round or in a trade.
   const scorePlayers: Player[] = useMemo(() => {
     const ids = new Set<number>(team.players.map((p) => p.id));
@@ -169,7 +184,7 @@ function Planner({ team }: { team: MyTeam }) {
       .filter((id) => !isPlaceholderId(id))
       .map((id) => playersById.get(id))
       .filter((p): p is Player => !!p)
-      .sort((a, b) => a.name.localeCompare(b.name));
+      .sort((a, b) => compareSquadPlayers(a, b));
   }, [team, rounds, playersById]);
 
   const plansFull = team.plans.length >= MAX_PLANS;
@@ -322,6 +337,7 @@ function Planner({ team }: { team: MyTeam }) {
                   allPlayers={pickerPlayers}
                   priceAt={(playerId, round) => projector.getPriceBefore(playerId, round)}
                   placeholders={team.placeholders ?? []}
+                  squadPriceOf={squadPriceOf}
                   collapsed={(activePlan.collapsedRounds ?? []).includes(summary.round)}
                   fieldOpen={(activePlan.openFields ?? []).includes(summary.round)}
                   onChange={(next) => setRound(summary.round, next)}

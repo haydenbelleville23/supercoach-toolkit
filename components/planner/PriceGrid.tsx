@@ -6,8 +6,7 @@ import PlayerCell from "@/components/ui/PlayerCell";
 import { formatSigned } from "@/lib/fixtureDifficulty/colour";
 import { currentMatchup } from "@/lib/fixtureDifficulty/current";
 import { formatMoney } from "@/lib/format";
-import { isPreDebutRookie, projectionBasis, usesLastSeason } from "@/lib/planner/projectScore";
-import LastSeasonTag from "@/components/ui/LastSeasonTag";
+import { isPreDebutRookie, LAST_SEASON_LABEL, projectionBasis, usesLastSeason } from "@/lib/planner/projectScore";
 import type { PriceProjector } from "@/lib/planner/pricePaths";
 
 import type { Player } from "@/types/player";
@@ -85,7 +84,9 @@ export default function PriceGrid({
                 <input
                   type="text"
                   inputMode="numeric"
-                  aria-label={`${player.name} round ${round} score`}
+                  aria-label={`${player.name} round ${round} score${
+                    !overridden && usesLastSeason(projectionBasis(player, completedRound)) ? ` (${LAST_SEASON_LABEL})` : ""
+                  }`}
                   value={
                     overridden
                       ? String(overrides[player.id][round])
@@ -104,11 +105,6 @@ export default function PriceGrid({
                       : "border-slate-700 bg-slate-950 text-slate-300"
                   }`}
                 />
-              )}
-
-              {/* Projected from last season (not for overrides, byes or placeholders). */}
-              {!cell.onBye && !overridden && usesLastSeason(projectionBasis(player, completedRound)) && (
-                <LastSeasonTag className="mt-0.5" />
               )}
 
               {/* The opponent and the adjustment in this score (not for overrides or debutants). */}
@@ -150,8 +146,8 @@ export default function PriceGrid({
         <p className="mt-1 text-xs text-slate-400">
           Players in the squad or in trades. Scores default to the season average
           {matchupOn ? ", adjusted for the opponent (the number under each score)" : ""}; type a
-          score to override it (highlighted). Overrides feed the price engine, so later prices
-          update. Price shown is before the round&apos;s games. Rookie placeholders have no
+          score to override it (highlighted). Before Round 1, projections use last season&apos;s
+          average. Overrides feed the price engine, so later prices update. Price shown is before the round&apos;s games. Rookie placeholders have no
           scores and are not listed.
         </p>
       </div>

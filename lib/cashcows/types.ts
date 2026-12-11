@@ -11,6 +11,15 @@ export type CashCowProjectedRound = {
   matchupAdjustment?: number | null;
 };
 
+/** A price move over a window of rounds, and how many games it covers. */
+export type CashCowRise = {
+  value: number | null;
+  /** Rounds in the window in which the player has a game. */
+  games: number;
+  /** Rounds in the window. */
+  rounds: number;
+};
+
 export type CashCowRow = {
   player: Player;
 
@@ -22,9 +31,12 @@ export type CashCowRow = {
   toppedOutGain: number;
   toppedOutRound: number | null;
 
+  /** Price moves over the next 1, 3 and 5 rounds (see getWindowRise). */
   rise1: number | null;
   rise3: number | null;
   rise5: number | null;
+  /** How many of each window's rounds the move covers (fewer with a bye). */
+  riseWindows: { rise1: CashCowRise; rise3: CashCowRise; rise5: CashCowRise };
 
   projectedRounds: CashCowProjectedRound[];
 };

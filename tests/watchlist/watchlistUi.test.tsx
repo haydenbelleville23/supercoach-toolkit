@@ -15,6 +15,7 @@ import CashCowsPage from "@/app/cash-cows/page";
 import MyTeamTabs from "@/components/planner/MyTeamTabs";
 import RoundCard, { type RoundCardProps } from "@/components/planner/RoundCard";
 import { createPlanProjector, plannerFixtures, teamPlayersById } from "@/components/planner/plannerData";
+import { CASH_COW_COLUMNS } from "@/lib/cashcows/columnLabels";
 import { evaluatePlan } from "@/lib/planner/evaluatePlan";
 import { createPlan } from "@/lib/planner/teamFile";
 import type { TradePlan } from "@/lib/planner/types";
@@ -132,19 +133,26 @@ describe("Cash Cows watchlist", () => {
 });
 
 describe("Cash Cows column names", () => {
-  it("uses PEAK GAIN, PEAK RD and PROJ, on one line, each with a tooltip", () => {
+  it("uses PEAK $, PEAK RD and PROJ (from the shared config), on one line, each with a tooltip", () => {
+    expect(CASH_COW_COLUMNS.peakGain.header).toBe("Peak $");
+    expect(CASH_COW_COLUMNS.peakRound.header).toBe("Peak Rd");
     render(<CashCowsPage />);
     const headers = screen.getAllByRole("columnheader");
     const text = headers.map((h) => h.textContent ?? "");
-    for (const name of ["Peak gain", "Peak Rd", "Proj", "Price", "BE", "+1R", "+3R", "+5R"]) {
-      expect(text.some((t) => t.startsWith(name))).toBe(true);
+    for (const column of Object.values(CASH_COW_COLUMNS)) {
+      expect(text.some((t) => t.startsWith(column.header))).toBe(true);
+      // Every one has its info popover, with the config's text.
+      fireEvent.click(screen.getByRole("button", { name: `About ${column.header}` }));
+      expect(screen.getByRole("tooltip")).toHaveTextContent(column.info);
+      fireEvent.keyDown(document, { key: "Escape" });
     }
-    expect(text.join(" ")).not.toMatch(/topped|proj avg/i);
-    expect(headers.every((h) => h.className.includes("whitespace-nowrap"))).toBe(true);
+    expect(text.join(" ")).not.toMatch(/topped|proj avg|peak gain/i);
+    // Shown in capitals, on one line.
+    expect(headers.every((h) => h.className.includes("whitespace-nowrap") && h.className.includes("uppercase"))).toBe(true);
 
     // Tap opens the explanation; so does keyboard focus.
-    fireEvent.click(screen.getByRole("button", { name: "About Peak gain" }));
-    expect(screen.getByRole("tooltip")).toHaveTextContent("until the price stops rising");
+    fireEvent.click(screen.getByRole("button", { name: "About Peak $" }));
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Total rise in price from now until it stops rising");
     fireEvent.keyDown(document, { key: "Escape" });
 
     const peakRd = screen.getByRole("button", { name: "About Peak Rd" });
@@ -153,13 +161,15 @@ describe("Cash Cows column names", () => {
     expect(screen.getByRole("tooltip")).toHaveTextContent("the price stops rising");
   });
 
-  it("names the sort option Peak gain, and it sorts by peak gain", () => {
+  it("names the sort option Peak $, and it sorts by peak $", () => {
     render(<CashCowsPage />);
     const select = screen.getByRole("combobox", { name: /sort/i }) as HTMLSelectElement;
-    expect([...select.options].map((o) => o.textContent?.trim())).toContain("Peak gain");
+    const options = [...select.options].map((o) => o.textContent?.trim());
+    expect(options).toContain("Peak $");
+    expect(options).not.toContain("Peak gain");
     fireEvent.change(select, { target: { value: "price-high" } });
     fireEvent.change(select, { target: { value: "peak-gain" } });
-    const header = screen.getAllByRole("columnheader").find((h) => h.textContent?.startsWith("Peak gain"))!;
+    const header = screen.getAllByRole("columnheader").find((h) => h.textContent?.startsWith("Peak $"))!;
     expect(header).toHaveAttribute("aria-sort", "descending");
   });
 
@@ -170,7 +180,7 @@ describe("Cash Cows column names", () => {
         return statSync(full).isDirectory() ? files(full) : /\.(tsx?|md)$/.test(name) ? [full] : [];
       });
     const sources = [...files("app"), ...files("components"), ...files("docs"), "README.md"];
-    const offenders = sources.filter((file) => /topped out|proj avg/i.test(readFileSync(file, "utf8")));
+    const offenders = sources.filter((file) => /topped out|proj avg|peak gain/i.test(readFileSync(file, "utf8")));
     expect(offenders).toEqual([]);
   });
 });
@@ -189,7 +199,7 @@ describe("My Team Watchlist tab", () => {
     const table = screen.getByRole("table");
     const names = within(table).getAllByRole("link").map((a) => a.getAttribute("aria-label"));
     expect(names.sort()).toEqual([byId(SQUAD[0]).name, byId(SQUAD[1]).name].sort());
-    for (const header of ["Price", "BE", "+1R", "+3R", "Peak gain", "Peak Rd"]) {
+    for (const header of ["Price", "BE", "+1R", "+3R", "Peak $", "Peak Rd"]) {
       expect(within(table).getAllByRole("columnheader").some((h) => h.textContent?.startsWith(header))).toBe(true);
     }
 

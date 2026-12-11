@@ -49,12 +49,6 @@ export default function ProjectorPage() {
         <Suspense fallback={<ProjectorToolFallback />}>
           <ProjectorToolFromUrl />
         </Suspense>
-
-        <p className="mt-5 text-xs leading-5 text-slate-400">
-          Future prices are estimates based on the
-          scores entered above, until confirmed by
-          actual weekly price movements.
-        </p>
       </section>
     </main>
   );

@@ -22,8 +22,6 @@
   --dt-row-bg: #0f172a; /* slate-900 */
   --dt-row-hover-bg: #1a2436;
   --dt-head-bg: #020617; /* slate-950 */
-  --dt-highlight-bg: color-mix(in srgb, var(--brand-green) 9%, #0f172a);
-  --dt-highlight-hover-bg: color-mix(in srgb, var(--brand-green) 14%, #0f172a);
   --dt-muted-bg: #0a1120; /* completed rounds, between slate-950 and slate-900 */
 
   /* Fixture difficulty: three states, set once here. Every page draws on
@@ -74,9 +72,13 @@
    the table reaches the top. vh first as a fallback for browsers without
    dvh. Overscroll is left at the default so touch scrolling chains to the
    page. */
+/* DataTable fitToViewport (lib/ui/fitToViewport.ts): the box ends a small
+   gap above the bottom of the screen. --dt-top is its top offset on the
+   page, set by DataTable; unset (a table low on the page, or before it
+   has measured), the site header's height is used. Never under 20rem. */
 .dt-viewport {
-  max-height: calc(100vh - var(--site-header-h) - var(--dt-gap));
-  max-height: calc(100dvh - var(--site-header-h) - var(--dt-gap));
+  max-height: max(20rem, calc(100vh - var(--dt-top, var(--site-header-h)) - var(--dt-gap)));
+  max-height: max(20rem, calc(100dvh - var(--dt-top, var(--site-header-h)) - var(--dt-gap)));
 }
 
 @theme inline {

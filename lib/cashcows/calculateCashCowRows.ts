@@ -1,4 +1,4 @@
-import { CURRENT_COMPLETED_ROUND } from "@/data/season";
+import { CURRENT_COMPLETED_ROUND, FINAL_ROUND } from "@/data/season";
 
 import {
   buildPlayerRows,
@@ -12,6 +12,7 @@ import type { SeasonProjectionRow } from "@/types/projection";
 
 import type {
   CashCowProjectedRound,
+  CashCowRise,
   CashCowRow,
   CashCowScoreOverrides,
 } from "./types";
@@ -95,26 +96,39 @@ function getProjectedAverage(
   );
 }
 
-function getGainAfterRounds(
-  projectedRounds: CashCowProjectedRound[],
+/**
+ * The price move over the next `windowRounds` calendar rounds. With a bye
+ * in the window it runs to the last round in the window in which the
+ * player has a game (price after that round minus the current price), so
+ * a bye never turns the move into a dash. Null (a dash) when the player
+ * has no game in the window, or when the window runs past the season's
+ * final round (as before: there's no price after the window to compare).
+ */
+export function getWindowRise(
+  projectedRounds: readonly CashCowProjectedRound[],
   currentPrice: number,
-  numberOfRounds: number,
-): number | null {
-  const targetRound =
-    CURRENT_COMPLETED_ROUND +
-    numberOfRounds;
+  windowRounds: number,
+  completedRound: number = CURRENT_COMPLETED_ROUND,
+  finalRound: number = FINAL_ROUND,
+): CashCowRise {
+  const lastRound = completedRound + windowRounds;
 
-  const projectedRound =
-    projectedRounds.find(
-      (round) =>
-        round.round === targetRound,
-    );
-
-  if (!projectedRound) {
-    return null;
+  if (lastRound > finalRound) {
+    return { value: null, games: 0, rounds: windowRounds };
   }
 
-  return projectedRound.price - currentPrice;
+  // Rounds with a projected game (byes have no score, so aren't here).
+  const games = projectedRounds.filter(
+    (round) => round.round > completedRound && round.round <= lastRound,
+  );
+
+  if (games.length === 0) {
+    return { value: null, games: 0, rounds: windowRounds };
+  }
+
+  const last = games.reduce((latest, round) => (round.round > latest.round ? round : latest));
+
+  return { value: last.price - currentPrice, games: games.length, rounds: windowRounds };
 }
 
 export function calculateCashCowRow(
@@ -172,6 +186,10 @@ export function calculateCashCowRow(
   const toppedOutRound =
   findToppedOutRound(projectedRounds);
 
+  const rise1 = getWindowRise(projectedRounds, player.price, 1);
+  const rise3 = getWindowRise(projectedRounds, player.price, 3);
+  const rise5 = getWindowRise(projectedRounds, player.price, 5);
+
   return {
     player,
 
@@ -190,23 +208,10 @@ export function calculateCashCowRow(
     toppedOutRound:
         toppedOutRound.round,
 
-    rise1: getGainAfterRounds(
-      projectedRounds,
-      player.price,
-      1,
-    ),
-
-    rise3: getGainAfterRounds(
-      projectedRounds,
-      player.price,
-      3,
-    ),
-
-    rise5: getGainAfterRounds(
-      projectedRounds,
-      player.price,
-      5,
-    ),
+    rise1: rise1.value,
+    rise3: rise3.value,
+    rise5: rise5.value,
+    riseWindows: { rise1, rise3, rise5 },
 
     projectedRounds,
   };

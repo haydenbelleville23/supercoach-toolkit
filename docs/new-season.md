@@ -195,8 +195,10 @@ Once `data/2027/players-normalised.json` exists, the tools open with
   returning player with fewer than 3 games projects at last season's
   average shrunk toward the pool average, w = prevGames / (prevGames + 8)
   (lib/planner/projectionConfig.ts), blended with his own games until he
-  has 3; a player with no history stays at 50. Such scores are labelled
-  "based on last season"; overrides win.
+  has 3; a player with no history stays at 50. Such scores carry
+  "based on last season" in their accessible label (screen readers), and
+  the PROJ / Score column tooltips say "Before Round 1 this uses last
+  season's average"; overrides win.
 - **Anchor total:** the first projected price changes are anchored on the
   latest snapshot's pool total (inlined at build time). Without a snapshot
   the loaded prices' total is used, and the note says so.
@@ -286,8 +288,8 @@ Then, in this order:
 3. Merge to main.
 4. Check the deployment: the build log has no "Build stopped by the debug
    settings" error; the live site has the home banner ("2027 prices are
-   in"), the tools with the before-Round-1 note and "based on last season"
-   labels, Fixture Difficulty on the 2027 fixtures, Results on 2026, no
+   in"), the tools with the before-Round-1 note (and "based on last season"
+   in the PROJ tooltip), Fixture Difficulty on the 2027 fixtures, Results on 2026, no
    debug banner, and Live Scores quiet until 2027 games start (the feed is
    `liveScoring2027.json`, built from the season; another season's games
    are ignored).

@@ -113,8 +113,10 @@ describe("DataTable", () => {
 
     const firstCell = within(highlighted[0]).getAllByRole("cell")[0];
     expect(firstCell).toHaveTextContent("Brodie Grundy");
+    // Only the solid bar on the left edge: no row tint.
     expect(firstCell.className).toContain("before:bg-brand-green");
-    expect(firstCell.className).toContain("bg-[var(--dt-highlight-bg)]");
+    expect(firstCell.className).not.toContain("dt-highlight");
+    expect(firstCell.className).toContain("bg-[var(--dt-row-bg)]");
   });
 
   it("mutes rows and tightens cells on phones when asked", () => {

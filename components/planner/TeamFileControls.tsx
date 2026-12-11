@@ -7,7 +7,10 @@ import {
   importMyTeam,
   saveMyTeam,
 } from "@/lib/planner/useMyTeam";
+import { sortSquadEntries } from "@/lib/planner/squadOrder";
 import type { MyTeam } from "@/lib/planner/types";
+
+import { teamPlayersById } from "./plannerData";
 import { saveWatchlist } from "@/lib/watchlist/useWatchlist";
 import { SEASON_YEAR as PLANNER_SEASON } from "@/lib/season/seasonYear";
 import { WATCHLIST_VERSION } from "@/lib/watchlist/watchlist";
@@ -29,7 +32,9 @@ export default function TeamFileControls({ team }: { team: MyTeam | null }) {
       return;
     }
 
-    const { team: imported, watchlist } = result;
+    // Stored in squad order (price, highest first), whatever the file's order.
+    const { team: fromFile, watchlist } = result;
+    const imported = { ...fromFile, players: sortSquadEntries(fromFile.players, teamPlayersById(fromFile)) };
 
     // Teams are per season: a file from another season isn't loaded.
     if (imported.season !== PLANNER_SEASON) {

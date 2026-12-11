@@ -70,7 +70,12 @@ Live on Vercel. Built and in use:
   with projected scores (season average, matchup adjustment, last season's
   average shrunk toward the pool before Round 1).
 - **Cash Cows**: projected cash generation, breakevens and price rises for
-  every player.
+  every player. +1R, +3R and +5R are price moves over the next 1, 3 and 5
+  rounds; with a bye in the window the move runs to the last round he
+  plays in it (marked with a dot: "Includes a bye: covers N of M rounds"),
+  and it's a dash only with no game in the window or when the window runs
+  past the final round. PEAK $ is the rise until the price stops rising,
+  PEAK RD the round it stops (names in lib/cashcows/columnLabels.ts).
 - **Trade Planner**: trades round by round, up to three plans, with cash,
   trades, boosts and byes carried forward and prices projected each round.
 - **Fixture Difficulty**: opponents' difficulty by position, round by
