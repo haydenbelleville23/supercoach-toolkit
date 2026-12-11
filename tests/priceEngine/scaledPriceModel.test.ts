@@ -1,5 +1,4 @@
 import { readFileSync } from "node:fs";
-import path from "node:path";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -14,6 +13,7 @@ import { normaliseSuperCoachPlayer } from "@/lib/supercoach/normalisePlayer";
 
 import type { Player } from "@/types/player";
 import type { SuperCoachPlayer } from "@/types/supercoach";
+import { PLAYERS_COMPLETE_AVAILABLE, PLAYERS_COMPLETE_FILE } from "../helpers/lfsData";
 
 describe("calculateScaledRoundPrices", () => {
   it("conserves the pool and freezes non-eligible players", () => {
@@ -71,15 +71,13 @@ describe("estimateBaseMagicNumber", () => {
   });
 });
 
-describe("scaled model on 2026 published prices", () => {
+// Needs the Git LFS file (skipped in CI, which doesn't download LFS objects).
+describe.skipIf(!PLAYERS_COMPLETE_AVAILABLE)("scaled model on 2026 published prices", () => {
   let players: Player[] = [];
 
   beforeAll(() => {
     const raw = JSON.parse(
-      readFileSync(
-        path.resolve("data/2026/players-complete.json"),
-        "utf8",
-      ),
+      readFileSync(PLAYERS_COMPLETE_FILE, "utf8"),
     ) as SuperCoachPlayer[];
 
     players = raw.map((player) => normaliseSuperCoachPlayer(player));

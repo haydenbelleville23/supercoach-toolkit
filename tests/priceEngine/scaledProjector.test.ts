@@ -17,13 +17,16 @@ import { normaliseSuperCoachPlayer } from "@/lib/supercoach/normalisePlayer";
 
 import type { Player } from "@/types/player";
 import type { SuperCoachPlayer } from "@/types/supercoach";
+import { PLAYERS_COMPLETE_AVAILABLE, PLAYERS_COMPLETE_FILE } from "../helpers/lfsData";
 
 let players: Player[] = [];
 let teamHasGame: (team: string, round: number) => boolean;
 
+// Needs the Git LFS file (skipped in CI, which doesn't download LFS objects).
 beforeAll(() => {
+  if (!PLAYERS_COMPLETE_AVAILABLE) return;
   const raw = JSON.parse(
-    readFileSync(path.resolve("data/2026/players-complete.json"), "utf8"),
+    readFileSync(PLAYERS_COMPLETE_FILE, "utf8"),
   ) as SuperCoachPlayer[];
 
   players = raw.map((player) => normaliseSuperCoachPlayer(player));
@@ -73,7 +76,7 @@ function playerRound(player: Player, round: number) {
   };
 }
 
-describe("scaled projector on a completed round", () => {
+describe.skipIf(!PLAYERS_COMPLETE_AVAILABLE)("scaled projector on a completed round", () => {
   it.each([5, 12, 17])(
     "reproduces Round %i published prices from all real scores",
     (round) => {
@@ -118,7 +121,7 @@ describe("scaled projector on a completed round", () => {
   });
 });
 
-describe("scaled breakevens", () => {
+describe.skipIf(!PLAYERS_COMPLETE_AVAILABLE)("scaled breakevens", () => {
   function checkRoundTrip(context: ScaledRoundContext, round: number) {
     let checked = 0;
 
@@ -187,7 +190,7 @@ describe("scaled breakevens", () => {
   });
 });
 
-describe("future round estimate", () => {
+describe.skipIf(!PLAYERS_COMPLETE_AVAILABLE)("future round estimate", () => {
   it("gives a k in the 2026 range and prices rise with the scenario score", () => {
     const contexts = contextFor(19, 24);
 
@@ -218,7 +221,7 @@ describe("future round estimate", () => {
   });
 });
 
-describe("price floor", () => {
+describe.skipIf(!PLAYERS_COMPLETE_AVAILABLE)("price floor", () => {
   it("never takes a price below $99,100", () => {
     const context = contextFor(19).get(19) as ScaledRoundContext;
     const player = players.find(
