@@ -101,6 +101,20 @@ data. It refuses to run within 30 seconds of the last request; no loops,
 no scheduling, and it's not part of `update:weekly`. Run it by hand during
 a live game.
 
+## Home screen icons
+
+`npm run generate:icons` (scripts/generate-icons.ts) makes the manifest's
+icons from `public/brand/footynomics-icon-square-1024x1024.png`, which it
+never changes: `icon-any-192/512.png` (the art as supplied) and
+`icon-maskable-192/512.png` (the logo inside the central safe circle on a
+full-bleed square of the art's background, so Android shows no white
+padding). It's idempotent; re-run it after changing the art and commit the
+output. `tests/site/manifestIcons.test.ts` checks the manifest and files.
+
+To check on Android: Chrome DevTools (remote debugging) > Application >
+Manifest shows each icon, with a "Show only the minimum safe area for
+maskable icons" option. https://maskable.app/editor previews the shapes.
+
 ## Analytics (Vercel Web Analytics)
 
 The site counts page views with Vercel Web Analytics (`@vercel/analytics`,

@@ -34,6 +34,14 @@ export const BRAND = {
   logoWideDarkSize: { width: 1600, height: 528 },
   iconSquare512: "/brand/footynomics-icon-square-512x512.png",
   iconSquare1024: "/brand/footynomics-icon-square-1024x1024.png",
+  /** Home screen icons (scripts/generate-icons.ts): the art as supplied ("any"), and padded for Android's shapes ("maskable"). */
+  iconAny192: "/brand/icon-any-192.png",
+  iconAny512: "/brand/icon-any-512.png",
+  iconMaskable192: "/brand/icon-maskable-192.png",
+  iconMaskable512: "/brand/icon-maskable-512.png",
+  appleTouchIcon: "/brand/apple-touch-icon.png",
+  /** The site header's background (--brand-navy in app/globals.css): the manifest's theme and splash colour. */
+  navy: "#1c242f",
   socialShare: "/brand/footynomics-social-share-1200x630.png",
   socialShareSize: { width: 1200, height: 630 },
   /** The link-preview copy of socialShare (JPEG, under 300 KB; scripts/generate-share-images.mjs). */

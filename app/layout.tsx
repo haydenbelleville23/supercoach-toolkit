@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import SiteAnalytics from "@/components/analytics/SiteAnalytics";
@@ -43,9 +43,9 @@ export const metadata: Metadata = {
       { url: "/brand/favicon-16x16.png", sizes: "16x16", type: "image/png" },
       { url: "/brand/favicon-32x32.png", sizes: "32x32", type: "image/png" },
     ],
-    apple: [
-      { url: "/brand/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
-    ],
+    // Opaque (iOS fills transparency with black); checked by
+    // tests/site/manifestIcons.test.ts.
+    apple: [{ url: BRAND.appleTouchIcon, sizes: "180x180", type: "image/png" }],
   },
 
   openGraph: {
@@ -75,6 +75,11 @@ export const metadata: Metadata = {
     title: SITE_NAME,
     statusBarStyle: "black-translucent",
   },
+};
+
+// The browser bar on Android, matching the site header and the manifest.
+export const viewport: Viewport = {
+  themeColor: BRAND.navy,
 };
 
 export default function RootLayout({
