@@ -11,6 +11,7 @@ vi.hoisted(() => {
 import { CURRENT_COMPLETED_ROUND, DEBUG_AS_OF_ROUND } from "@/data/season";
 import { getFixtures, getRawFixtureFile } from "@/lib/fixtures";
 import { getPlayers } from "@/lib/players";
+import { withCleanName } from "@/lib/players/cleanName";
 import { getLatestCompletedRound } from "@/lib/season/seasonStatus";
 
 const readJson = (file: string) =>
@@ -21,9 +22,9 @@ describe("DEBUG_AS_OF_ROUND unset", () => {
     expect(DEBUG_AS_OF_ROUND).toBeNull();
   });
 
-  it("serves the player and fixture data exactly as stored", () => {
+  it("serves the player and fixture data exactly as stored (names cleaned)", () => {
     expect(getPlayers()).toEqual(
-      readJson("data/2026/players-normalised.json"),
+      readJson("data/2026/players-normalised.json").map(withCleanName),
     );
     expect(getRawFixtureFile()).toEqual(readJson("data/2026/fixtures-raw.json"));
   });

@@ -3,6 +3,8 @@ import path from "node:path";
 
 import { CURRENT_COMPLETED_ROUND, SEASON_YEAR } from "@/data/season";
 
+import { withCleanName } from "../players/cleanName";
+
 import { parseGameId, roundFileName } from "./buildGames";
 import type { Game, GamesIndex, RoundGamesFile } from "./types";
 import { validateGamesIndex, validateRoundFile } from "./validate";
@@ -62,7 +64,15 @@ export function readRoundGames(season: number, round: number): RoundGamesFile | 
 
   const check = validateRoundFile(readJson(file), { season, round });
   if (!check.ok) throw new Error(`${file} is invalid:\n- ${check.errors.join("\n- ")}`);
-  return check.value;
+
+  // Files built before names were cleaned (lib/players/cleanName.ts).
+  return {
+    ...check.value,
+    games: check.value.games.map((game) => ({
+      ...game,
+      players: { home: game.players.home.map(withCleanName), away: game.players.away.map(withCleanName) },
+    })),
+  };
 }
 
 /** A game by id, or null if it's unknown or in a hidden round. */

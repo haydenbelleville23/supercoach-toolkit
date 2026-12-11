@@ -48,7 +48,7 @@ describe("Cash Cows: My team count", () => {
   it("lists every one of the user's players, so the count and the list agree", () => {
     const projected = new Set(calculateCashCowRows(players, "projected").map((row) => row.player.id));
     const withProjection = players.filter((p) => projected.has(p.id)).slice(0, 3).map((p) => p.id);
-    // Fewer than two scores: hidden from All players by the "has played" rule.
+    // Not played this season: hidden from All players by the "has played" rule.
     const unprojected = players.filter((p) => !projected.has(p.id)).slice(0, 2).map((p) => p.id);
     expect(unprojected).toHaveLength(2);
     saveTeam([...withProjection, ...unprojected, -1], [{ id: -1, position: "MID", team: null }]);
@@ -58,19 +58,17 @@ describe("Cash Cows: My team count", () => {
 
     const rows = within(screen.getByRole("table")).getAllByRole("row").slice(1);
     expect(rows).toHaveLength(6);
-    expect(screen.getByRole("status")).toHaveTextContent("6 players");
-    expect(screen.getByText("Showing 6 of 6")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Showing 6 players");
+    expect(screen.getByText("6 of 6 rows loaded")).toBeInTheDocument();
 
     // Dashes where there's no projection, and a note on why.
     const placeholderRow = rows.find((row) => row.textContent?.includes("Rookie (TBC) MID #1"))!;
     expect(placeholderRow).toBeDefined();
     expect(within(placeholderRow).getByText("TBC")).toBeInTheDocument();
     expect(screen.getByTestId("unprojected-note")).toHaveTextContent(
-      "Rookie (TBC) placeholders have no scores, so they can't be projected.",
+      "1 Rookie (TBC) placeholder has no scores, so no projection. 2 players haven't played this season, so no projection.",
     );
-    expect(screen.getByTestId("unprojected-note")).toHaveTextContent(
-      "Players with fewer than two scores this season have no projection yet.",
-    );
+    expect(rows.filter((row) => row.querySelector("[data-hidden-reason='not-played']"))).toHaveLength(2);
 
     // All players still follows the "has played" rule.
     fireEvent.click(listButton(/^All players$/));
@@ -163,7 +161,7 @@ describe("Cash Cows toolbar", () => {
     expect(table.querySelector("[title*='Matchup']")).toBeNull();
 
     const before = within(table).getAllByRole("row").length;
-    expect(screen.getByText(/^Showing 50 of \d+$/)).toBeInTheDocument();
+    expect(screen.getByText(/^50 of \d+ rows loaded$/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Show more" }));
     expect(within(table).getAllByRole("row").length).toBe(before + 50);
   });

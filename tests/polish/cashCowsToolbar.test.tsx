@@ -138,7 +138,7 @@ describe("PriceRangeControl", () => {
 });
 
 describe("Cash Cows toolbar", () => {
-  const count = () => Number(screen.getByText(/^\d+ players?$/).textContent!.split(" ")[0]);
+  const count = () => Number(/^Showing (\d+)/.exec(screen.getByTestId("cash-cow-count").textContent!)![1]);
   const roundHeaders = () =>
     within(screen.getByRole("table"))
       .getAllByRole("columnheader")

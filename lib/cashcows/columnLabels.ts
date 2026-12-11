@@ -40,7 +40,7 @@ export const CASH_COW_COLUMNS: Record<CashCowColumnId, CashCowColumnLabel> = {
   peakGain: {
     header: "Peak $",
     sortLabel: "Peak $",
-    info: "Total rise in price from now until it stops rising, using the projected scores.",
+    info: "Total rise in price from now until it stops rising, using the projected scores. Assumes the player is selected every round.",
   },
   peakRound: { header: "Peak Rd", info: "The round the price stops rising." },
   rise1: {

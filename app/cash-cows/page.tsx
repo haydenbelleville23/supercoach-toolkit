@@ -25,8 +25,15 @@ import WatchlistStar from "@/components/ui/WatchlistStar";
 import { CURRENT_COMPLETED_ROUND, FINAL_ROUND, IS_SEASON_COMPLETE, PLAYERS_STATE, SEASON_YEAR } from "@/data/season";
 import { availabilityFor, availabilitySnapshot, selectionDataLoaded } from "@/lib/availability";
 import { matchesAvailabilityFilter, type AvailabilityFilter } from "@/lib/availability/filter";
-import { calculateCashCowRows } from "@/lib/cashcows";
+import {
+  calculateCashCowRows,
+  cashCowHiddenReason,
+  hasBreakeven,
+  HIDDEN_REASON_LABELS,
+  type CashCowHiddenReason,
+} from "@/lib/cashcows";
 import type { CashCowRise, CashCowRow, CashCowScoreOverrides } from "@/lib/cashcows";
+import { countHidden, countLineText, hiddenGroupLines, hiddenTotal, NO_HIDDEN } from "@/lib/cashcows/countLine";
 import { CASH_COW_COLUMNS } from "@/lib/cashcows/columnLabels";
 import {
   NO_PRICE_RANGE,
@@ -42,6 +49,7 @@ import { useLiveRoundContext } from "@/lib/liveMatch/useLiveRoundContext";
 import { isPlaceholderId, placeholderToPlayer } from "@/lib/planner/placeholders";
 import { useMyTeam } from "@/lib/planner/useMyTeam";
 import type { ProjectionMode } from "@/lib/projector";
+import { normaliseSearchText } from "@/lib/players/playerSearch";
 import { parseProjectionMode } from "@/lib/projector/projectionModes";
 import { playerRepository } from "@/lib/repository/PlayerRepository";
 import { sortRows, type SortState, type SortValue } from "@/lib/table/sortRows";
@@ -69,6 +77,18 @@ const PLAYERS_BY_ID = new Map(players.map((player) => [player.id, player]));
 const PLAYER_IDS: ReadonlySet<number> = new Set(players.map((player) => player.id));
 const PRICE_BOUNDS = priceSliderBounds(players.map((player) => player.price));
 
+// Search keys, as the player pickers use them: accents, punctuation and
+// masked tokens don't matter ("alex *** condon" finds Alex Condon).
+const searchKeys = new WeakMap<Player, string>();
+function searchKey(player: Player): string {
+  let key = searchKeys.get(player);
+  if (key === undefined) {
+    key = normaliseSearchText(player.name);
+    searchKeys.set(player, key);
+  }
+  return key;
+}
+
 const clubs = Array.from(new Set(players.map((player) => player.team))).sort((a, b) => a.localeCompare(b));
 
 const futureRounds = Array.from(
@@ -88,14 +108,16 @@ function getGainColour(value: number | null): string {
 }
 
 /**
- * A table row: the player, and his projection when he has one. In My team
- * and Watchlist the user's own players are listed even without one
- * (fewer than two scores, or a "Rookie (TBC)" placeholder), with dashes.
+ * A table row: the player, and his projection when he has one. Without
+ * one (a "Rookie (TBC)" placeholder, or a player Cash Cows doesn't list,
+ * `hidden` saying why) the row has dashes: in My team and Watchlist for
+ * the user's own players, and in All players when a search matches him.
  */
 type TableRow = {
   player: Player;
   data: CashCowRow | null;
   placeholder: boolean;
+  hidden?: CashCowHiddenReason;
 };
 
 type RiseKey = "rise1" | "rise3" | "rise5";
@@ -104,7 +126,7 @@ type RiseKey = "rise1" | "rise3" | "rise5";
 const SORT_VALUES: Record<string, (row: TableRow) => SortValue> = {
   player: (row) => row.player.name,
   price: (row) => row.player.price,
-  breakeven: (row) => (row.data ? row.player.breakeven : null),
+  breakeven: (row) => (row.data && hasBreakeven(row.player) ? row.player.breakeven : null),
   projectedAverage: (row) => row.data?.projectedAverage ?? null,
   toppedOutGain: (row) => row.data?.toppedOutGain ?? null,
   toppedOutRound: (row) => row.data?.toppedOutRound ?? null,
@@ -278,9 +300,17 @@ function CashCows() {
     [contexts, projectionMode, matchupOn, scoreOverrides],
   );
 
-  // The players a scope lists. All players: everyone with a projection
-  // (players need two scores; before Round 1, everyone). My team and
-  // Watchlist: every one of the user's players, projected or not.
+  // Players All players doesn't list (lib/cashcows/eligibility.ts), with
+  // the reason: counted in the count line, and listed when searched for.
+  const hiddenRows = useMemo(() => {
+    const listed = new Set(allRows.map((row) => row.player.id));
+    return players
+      .filter((player) => !listed.has(player.id))
+      .map((player): TableRow => ({ player, data: null, placeholder: false, hidden: cashCowHiddenReason(player) }));
+  }, [allRows]);
+
+  // The players a scope lists. All players: everyone with a projection.
+  // My team and Watchlist: every one of the user's players, projected or not.
   const scopeRows = useMemo(() => {
     if (listFilter === "all") return allRows;
 
@@ -290,35 +320,67 @@ function CashCows() {
         ? myTeamPlayers
         : [...watchlist.ids].map((id) => PLAYERS_BY_ID.get(id)).filter((p): p is Player => p !== undefined);
 
-    return scopePlayers.map(
-      (player): TableRow =>
-        projected.get(player.id) ?? { player, data: null, placeholder: isPlaceholderId(player.id) },
-    );
+    return scopePlayers.map((player): TableRow => {
+      const row = projected.get(player.id);
+      if (row) return row;
+      return isPlaceholderId(player.id)
+        ? { player, data: null, placeholder: true }
+        : { player, data: null, placeholder: false, hidden: cashCowHiddenReason(player) };
+    });
   }, [allRows, listFilter, myTeamPlayers, watchlist.ids]);
 
   // Typing stays responsive: the table catches up with the search text a
   // moment later instead of on every keystroke.
   const deferredSearch = useDeferredValue(searchQuery);
 
-  // Filtering and sorting only: the projections above are reused.
-  const filteredRows = useMemo(() => {
-    const normalisedSearch = deferredSearch.trim().toLowerCase();
+  // Filtering and sorting only: the projections above are reused. In All
+  // players, hidden players the search matches go at the end, whatever the
+  // sort. `counts` always describes this list.
+  const { filteredRows, counts } = useMemo(() => {
+    const normalisedSearch = normaliseSearchText(deferredSearch);
 
-    const rows = scopeRows.filter(
-      (row) =>
-        (normalisedSearch === "" || row.player.name.toLowerCase().includes(normalisedSearch)) &&
-        (positionFilter === "ALL" || row.player.positions.includes(positionFilter)) &&
-        (clubFilter === "ALL" || row.player.team === clubFilter) &&
-        // The current price (after the as-of round).
-        matchesPriceRange(row.player.price, priceRange) &&
-        matchesAvailabilityFilter(row.player, availabilityFilter, CURRENT_COMPLETED_ROUND + 1, availabilitySnapshot),
-    );
+    const matches = (row: TableRow) =>
+      (normalisedSearch === "" || searchKey(row.player).includes(normalisedSearch)) &&
+      (positionFilter === "ALL" || row.player.positions.includes(positionFilter)) &&
+      (clubFilter === "ALL" || row.player.team === clubFilter) &&
+      // The current price (after the as-of round).
+      matchesPriceRange(row.player.price, priceRange) &&
+      matchesAvailabilityFilter(row.player, availabilityFilter, CURRENT_COMPLETED_ROUND + 1, availabilitySnapshot);
 
     // The whole list is sorted here, before paging, so the table only
     // shows the sort (manualSorting).
-    return sortRows(rows, SORT_VALUES[sort.columnId], sort.direction);
+    const listed = sortRows(scopeRows.filter(matches), SORT_VALUES[sort.columnId], sort.direction);
+
+    if (listFilter !== "all") {
+      return {
+        filteredRows: listed,
+        counts: {
+          total: listed.length,
+          hiddenShown: 0,
+          hidden: NO_HIDDEN,
+          placeholders: listed.filter((row) => row.placeholder).length,
+          noProjection: countHidden(listed),
+        },
+      };
+    }
+
+    const hiddenMatches = hiddenRows.filter(matches);
+    const hiddenShown = normalisedSearch === "" ? [] : sortRows(hiddenMatches, SORT_VALUES.player, "asc");
+
+    return {
+      filteredRows: [...listed, ...hiddenShown],
+      counts: {
+        total: listed.length + hiddenMatches.length,
+        hiddenShown: hiddenShown.length,
+        hidden: countHidden(hiddenMatches),
+        placeholders: 0,
+        noProjection: NO_HIDDEN,
+      },
+    };
   }, [
     scopeRows,
+    hiddenRows,
+    listFilter,
     availabilityFilter,
     deferredSearch,
     sort,
@@ -421,7 +483,16 @@ function CashCows() {
             positions={row.player.positions}
             href={`/projector?player=${row.player.id}`}
             leading={<WatchlistStar playerId={row.player.id} playerName={row.player.name} watchlist={watchlist} />}
-            trailing={<AvailabilityBadge info={availabilityFor(row.player, CURRENT_COMPLETED_ROUND + 1)} />}
+            trailing={
+              <>
+                <AvailabilityBadge info={availabilityFor(row.player, CURRENT_COMPLETED_ROUND + 1)} />
+                {row.hidden && (
+                  <span data-hidden-reason={row.hidden} className="font-semibold text-amber-300">
+                    {listFilter === "all" ? "Hidden" : "No projection"}: {HIDDEN_REASON_LABELS[row.hidden]}
+                  </span>
+                )}
+              </>
+            }
           />
         ),
     },
@@ -444,7 +515,8 @@ function CashCows() {
       align: "right",
       sortValue: SORT_VALUES.breakeven,
       firstSortDirection: "asc",
-      cell: (row) => (row.data ? row.player.breakeven : dash),
+      // No breakeven until he has two scores (the price engine needs two).
+      cell: (row) => (row.data && hasBreakeven(row.player) ? row.player.breakeven : dash),
       cellClassName: () => "text-slate-300",
     },
     {
@@ -624,9 +696,62 @@ function CashCows() {
     </>
   );
 
-  const unprojected = visibleRows.filter((row) => row.data === null);
-  const hasPlaceholders = unprojected.some((row) => row.placeholder);
-  const hasNoProjection = unprojected.some((row) => !row.placeholder);
+  // Rows without a projection in the list (placeholders, and players
+  // Cash Cows doesn't project: the user's own, or search hits).
+  const placeholderCount = counts.placeholders;
+  const noProjectionCount = listFilter === "all" ? counts.hiddenShown : hiddenTotal(counts.noProjection);
+  const hiddenCount = hiddenTotal(counts.hidden);
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+  const countLine = countLineText({ shown: filteredRows.length, total: counts.total, hiddenShown: counts.hiddenShown });
+  // Phones: the same numbers, short enough to sit beside the scope buttons.
+  const shortCountLine =
+    filteredRows.length < counts.total
+      ? `${filteredRows.length} of ${counts.total}`
+      : counts.hiddenShown > 0
+        ? `${filteredRows.length} (${counts.hiddenShown} hidden)`
+        : `${filteredRows.length} ${filteredRows.length === 1 ? "player" : "players"}`;
+
+  // What the count line's popover says: who isn't listed, and why.
+  const countDetails =
+    listFilter === "all" ? (
+      <>
+        {hiddenCount > 0 ? (
+          <>
+            <p className="font-semibold text-white">
+              {counts.hiddenShown > 0
+                ? `${plural(counts.hiddenShown, "hidden player matches", "hidden players match")} your search, listed at the end:`
+                : `${plural(hiddenCount, "player is", "players are")} hidden:`}
+            </p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-4">
+              {hiddenGroupLines(counts.hidden).map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p className="font-semibold text-white">No players are hidden.</p>
+        )}
+        <p className="mt-2">
+          Cash Cows lists players once they&apos;ve played a game this season (before Round 1, everyone). Search by
+          name to find a hidden player.
+        </p>
+      </>
+    ) : (
+      <>
+        <p className="font-semibold text-white">Every one of your players is listed.</p>
+        {placeholderCount + noProjectionCount > 0 ? (
+          <ul className="mt-1 list-disc space-y-0.5 pl-4">
+            {placeholderCount > 0 && <li>{plural(placeholderCount, "is a Rookie (TBC) placeholder", "are Rookie (TBC) placeholders")}, with no scores yet</li>}
+            {hiddenGroupLines(counts.noProjection).map((line) => (
+              <li key={line}>{line}, so no projection</li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-1">All of them have a projection.</p>
+        )}
+      </>
+    );
 
   return (
     <main className="min-h-screen bg-slate-950 text-white">
@@ -680,14 +805,21 @@ function CashCows() {
             watchlistCount={watchlist.count}
           />
 
-          {/* Phones with a saved team: the legend takes this spot; the count
-              stays for screen readers and in "Showing N of M" under the table. */}
-          <p
-            role="status"
-            className={`text-xs font-semibold text-slate-300 ${myTeamIds.size > 0 ? "sr-only sm:not-sr-only" : ""}`}
-          >
-            {filteredRows.length} {filteredRows.length === 1 ? "player" : "players"}
-          </p>
+          {/* The count line: "Showing N of M players" (short on phones), with
+              who isn't listed, and why, in the popover. */}
+          <span className="flex items-center gap-1">
+            <p role="status" className="text-xs font-semibold text-slate-300">
+              <span aria-hidden="true" className="sm:hidden">
+                {shortCountLine}
+              </span>
+              <span data-testid="cash-cow-count" className="sr-only sm:not-sr-only">
+                {countLine}
+              </span>
+            </p>
+            <InfoPopover label="About who is listed" widthRem={18}>
+              {countDetails}
+            </InfoPopover>
+          </span>
 
           {myTeamIds.size > 0 && (
             <span className="flex items-center gap-1.5 text-xs text-slate-400">
@@ -849,7 +981,7 @@ function CashCows() {
                 <p className="font-semibold text-white">No players match these filters.</p>
 
                 <p className="text-sm text-slate-400">
-                  Players need at least two scores before their price can change, so some players are not listed.
+                  Players who haven&apos;t played this season aren&apos;t listed unless you search for them by name.
                 </p>
 
                 <button
@@ -865,14 +997,16 @@ function CashCows() {
           footer={
             filteredRows.length > 0 ? (
               <div className="flex flex-col items-center gap-1.5">
-                {(hasPlaceholders || hasNoProjection) && (
+                {placeholderCount + noProjectionCount > 0 && (
                   <p data-testid="unprojected-note">
-                    {hasPlaceholders && "Rookie (TBC) placeholders have no scores, so they can't be projected. "}
-                    {hasNoProjection && "Players with fewer than two scores this season have no projection yet."}
+                    {placeholderCount > 0 &&
+                      `${plural(placeholderCount, "Rookie (TBC) placeholder has", "Rookie (TBC) placeholders have")} no scores, so no projection. `}
+                    {noProjectionCount > 0 &&
+                      `${plural(noProjectionCount, "player hasn't", "players haven't")} played this season, so no projection.`}
                   </p>
                 )}
                 <p>
-                  Showing {visibleRows.length} of {filteredRows.length}
+                  {visibleRows.length} of {filteredRows.length} rows loaded
                 </p>
                 <AvailabilitySampleNotice />
                 {visibleRows.length < filteredRows.length && (

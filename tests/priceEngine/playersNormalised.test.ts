@@ -36,11 +36,14 @@ describe("players-normalised.json", () => {
 
     const normalised = raw.map((player) => normaliseSuperCoachPlayer(player));
     const round = Math.max(...normalised.map((p) => latestPricedRound(p) ?? -1));
-    const expected = withScaledBreakevens(normalised, getRawFixtureFile(), round)
-      .sort((a, b) => a.name.localeCompare(b.name));
+    // Both sides in the same order: the stored file may be sorted on names
+    // from before cleaning ("Alex *** Condon"); getPlayers cleans them.
+    const byName = (a: { name: string; id: number }, b: { name: string; id: number }) =>
+      a.name.localeCompare(b.name) || a.id - b.id;
+    const expected = withScaledBreakevens(normalised, getRawFixtureFile(), round).sort(byName);
 
     // If this fails, run: node scripts/build-players-normalised.ts
-    expect(JSON.parse(JSON.stringify(getPlayers()))).toEqual(
+    expect(JSON.parse(JSON.stringify([...getPlayers()].sort(byName)))).toEqual(
       JSON.parse(JSON.stringify(expected)),
     );
   }, 60_000);

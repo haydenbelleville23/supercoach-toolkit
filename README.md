@@ -26,7 +26,7 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Debug: view the site "as of" a round
 
-Set `DEBUG_AS_OF_ROUND` to a round number (1-24) to see every page exactly
+Set `DEBUG_AS_OF_ROUND` to a round number (0-24; 0 is Opening Round) to see every page exactly
 as it would have looked straight after that round:
 
 ```bash

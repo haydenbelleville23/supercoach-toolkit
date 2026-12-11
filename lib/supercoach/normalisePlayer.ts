@@ -1,6 +1,8 @@
 import type { Player, PlayerHistoryRow } from "@/types/player";
 import type { SuperCoachPlayer } from "@/types/supercoach";
 
+import { cleanPlayerName } from "../players/cleanName";
+
 import { latestPricedRound, rebuildFromHistory } from "./publicPlayerState";
 
 /**
@@ -54,7 +56,7 @@ export function normaliseSuperCoachPlayer(
         : rawPlayer.feed_id.startsWith("CD_I")
           ? rawPlayer.feed_id
           : `CD_I${rawPlayer.feed_id}`,
-    name: `${rawPlayer.first_name} ${rawPlayer.last_name}`,
+    name: cleanPlayerName(`${rawPlayer.first_name} ${rawPlayer.last_name}`),
     team: rawPlayer.team?.abbrev ?? "UNK",
     teamName: rawPlayer.team?.name ?? "Unknown",
     positions: rawPlayer.positions.map((position) => position.position),

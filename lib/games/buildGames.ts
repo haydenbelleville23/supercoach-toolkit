@@ -1,3 +1,5 @@
+import { cleanPlayerName } from "../players/cleanName";
+
 import type { Game, GamePlayer, GameTeamScore, RoundGamesFile } from "./types";
 
 /** The fields used from data/{season}/fixtures-raw.json. */
@@ -111,7 +113,7 @@ function toPlayer(
 
   return {
     id: detail.id,
-    name: `${detail.first_name} ${detail.last_name}`.trim(),
+    name: cleanPlayerName(`${detail.first_name} ${detail.last_name}`),
     team,
     positions: (detail.positions ?? []).map((p) => p.position),
     score: num(match.points) ?? 0,

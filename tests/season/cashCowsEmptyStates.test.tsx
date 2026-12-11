@@ -46,7 +46,7 @@ describe("Cash Cows empty states", () => {
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "zzzz no such player" } });
 
     expect(screen.getByText("No players match these filters.")).toBeInTheDocument();
-    expect(screen.getByText(/Players need at least two scores/)).toBeInTheDocument();
+    expect(screen.getByText(/aren't listed unless you search for them by name/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
     expect(screen.queryByText("No players match these filters.")).toBeNull();
   });

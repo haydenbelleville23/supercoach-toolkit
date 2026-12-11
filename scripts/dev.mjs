@@ -28,13 +28,13 @@ const seasonIndex = own.indexOf("--season");
 const live = own.includes("--live");
 
 if ([live, roundIndex !== -1, seasonIndex !== -1].filter(Boolean).length !== 1) {
-  console.error("Usage: node scripts/dev.mjs --round <1-24> | --season <year> | --live [-- next dev options]");
+  console.error("Usage: node scripts/dev.mjs --round <0-24> | --season <year> | --live [-- next dev options]");
   process.exit(1);
 }
 
 const round = roundIndex === -1 ? "" : own[roundIndex + 1];
-if (roundIndex !== -1 && !/^(?:[1-9]|1\d|2[0-4])$/.test(round ?? "")) {
-  console.error(`--round must be a round from 1 to 24 (got "${round}").`);
+if (roundIndex !== -1 && !/^(?:\d|1\d|2[0-4])$/.test(round ?? "")) {
+  console.error(`--round must be a round from 0 (Opening Round) to 24 (got "${round}").`);
   process.exit(1);
 }
 

@@ -76,6 +76,13 @@ Live on Vercel. Built and in use:
   and it's a dash only with no game in the window or when the window runs
   past the final round. PEAK $ is the rise until the price stops rising,
   PEAK RD the round it stops (names in lib/cashcows/columnLabels.ts).
+  It lists every player with at least one score this season, and everyone
+  before Round 1 (including straight after Opening Round); players yet to
+  play mid-season are hidden, counted in the "Showing N of M players" line
+  (with an info popover by reason) and listed at the end when searched for
+  (lib/cashcows/eligibility.ts). BE is a dash until a player has two
+  scores. Masked tokens in names ("Alex *** Condon") are removed in
+  lib/players/cleanName.ts.
 - **Trade Planner**: trades round by round, up to three plans, with cash,
   trades, boosts and byes carried forward and prices projected each round.
 - **Fixture Difficulty**: opponents' difficulty by position, round by
