@@ -160,10 +160,6 @@ export default function MagicNumberPage() {
 
                     const solvedMagicNumber =
                       solveMagicNumber(players, row.round);
-                      console.log(
-                        `Round ${row.round}`,
-                        solvedMagicNumber,
-                      );
 
                     const difference =
                       getMagicNumberDifference(row);
