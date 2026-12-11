@@ -60,96 +60,40 @@ The goal is to build a site people want to revisit every week.
 
 ---
 
-# Current Version
+# Status (December 2026)
 
-v0.1.0
+Live on Vercel. Built and in use:
 
----
+- **My Team**: the squad, cash, trades and boosts, and a watchlist, saved
+  in the browser (per season), with export and import.
+- **Price Projector**: a player's price round by round for any scores,
+  with projected scores (season average, matchup adjustment, last season's
+  average shrunk toward the pool before Round 1).
+- **Cash Cows**: projected cash generation, breakevens and price rises for
+  every player.
+- **Trade Planner**: trades round by round, up to three plans, with cash,
+  trades, boosts and byes carried forward and prices projected each round.
+- **Fixture Difficulty**: opponents' difficulty by position, round by
+  round, with Rest and Next 5.
+- **Live Scores and Results**: live AFL SuperCoach scores during games
+  (DFS Australia feed) and a results archive.
+- **Which ruck are you?**: a share-friendly quiz.
 
-# Current Milestone
+The data comes from public sources only (docs/api-research.md); the
+pricing engine is our own scaled model, fitted to published prices.
 
-Build the foundation of the website.
+# Roadmap
 
-Current focus:
+Next:
 
-- Dashboard
-- Navigation
-- Price Projector
-- Player search
+- The 2027 season switch (docs/new-season.md).
+- Accounts and cross-device sync (designed; not started).
+- Enforcing the Content-Security-Policy (docs/security-headers.md).
 
----
+Later:
 
-# Completed
-
-- Windows development environment
-- Node.js installed
-- VS Code installed
-- Next.js project created
-- Git repository created
-- GitHub repository connected
-- Initial project structure
-- Components folder structure
-- Player data file
-- Calculator library
-
----
-
-# In Progress
-
-- Dashboard redesign
-
----
-
-# Next
-
-## Core
-
-- Dashboard
-- Navigation
-- Price Projector
-- Projection engine
-- Projection table
-- Price chart
-
-## Data Investigation
-
-Research SuperCoach data availability.
-
-Questions to answer:
-
-- Can SuperCoach data be accessed directly?
-- Is there an API?
-- What fields are available?
-- What requires external sources?
-
----
-
-# Future Roadmap
-
-## Phase 1
-
-✅ Dashboard
-
-✅ Price Projector
-
-## Phase 2
-
-- Cash Cow Finder
-- Break-even Tracker
-- Player Rankings
-
-## Phase 3
-
-- Trade Planner
-- Team Value Calculator
-- Fixture Difficulty
-
-## Phase 4
-
-- User accounts
-- Saved watchlists
-- Notifications
-- Live data updates
+- Ownership, when a public source exists.
+- Notifications.
 
 ---
 
@@ -227,10 +171,13 @@ Future
 - Keep advertisements unobtrusive.
 ## Projection Data Policy
 
-SuperCoach website projections are treated as indicative only.
+The site uses public data only: AFL SuperCoach's public per-player records,
+player list and fixtures, and the DFS Australia live feed. Nothing tied to
+a subscription is downloaded, stored or shown, including AFL SuperCoach's
+own projections, breakevens, projected prices and ownership (see
+docs/api-research.md; the field names are stripped wherever data is saved).
 
-They may be used for comparison and display, but they are not the source of
-truth for the Toolkit pricing engine.
-
-The Toolkit pricing model will be calibrated against actual published price
-changes and observed weekly Magic Numbers.
+Projections, breakevens and projected prices are our own: the scaled price
+engine (calibrated against actual published prices, about $25 average
+error in 2026) and our projected scores. The accuracy log
+(npm run accuracy:log) checks the engine each round.
