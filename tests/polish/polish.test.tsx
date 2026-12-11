@@ -31,11 +31,16 @@ import { parseProjectionMode, PROJECTION_MODES } from "@/lib/projector/projectio
 import { playerRepository } from "@/lib/repository/PlayerRepository";
 import { TEAMS } from "@/lib/teams";
 
+import { setViewportWidth } from "../helpers/viewport";
+
 const MATCHUP_KEY = "footynomics.matchup-adjustment.v1";
 
 beforeEach(() => {
   window.localStorage.clear();
   vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 503 })));
+  // A desktop width: the Projector's mode control is the segmented control
+  // from the sm breakpoint (a native select on phones).
+  setViewportWidth(1024);
 });
 
 afterEach(() => {

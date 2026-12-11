@@ -152,24 +152,27 @@ function ProjectorTool({
 
   return (
     <>
-      {/* One bar: player search and projection mode. */}
-      <div className="mt-3 flex items-center gap-2">
-        <PlayerSearchBar
-          players={players}
-          selectedPlayer={selectedPlayer}
-          onChange={handlePlayerChange}
-        />
+      {/*
+        The toolbar: each control once. Phones: the search on its own full
+        row, then the mode and the Matchup switch (wrapping if needed).
+        From sm up: one row, the search taking the spare width.
+      */}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="w-full min-w-0 sm:w-auto sm:flex-1">
+          <PlayerSearchBar
+            players={players}
+            selectedPlayer={selectedPlayer}
+            onChange={handlePlayerChange}
+          />
+        </div>
 
         <ProjectionModeControl
           value={projectionMode}
           onChange={handleProjectionModeChange}
         />
 
-        {/* Beside the mode from sm up; on its own line on phones (below). */}
-        <MatchupSwitch on={matchupOn} onChange={setMatchupOn} className="hidden sm:inline-flex" />
+        <MatchupSwitch on={matchupOn} onChange={setMatchupOn} />
       </div>
-
-      <MatchupSwitch on={matchupOn} onChange={setMatchupOn} className="mt-2 sm:hidden" />
 
       <div className="mt-2 flex items-start gap-2">
         <WatchlistStar
