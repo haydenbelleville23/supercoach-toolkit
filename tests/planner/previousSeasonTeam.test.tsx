@@ -42,7 +42,7 @@ describe("last season's team on My Team", () => {
 
   it("shows the 2026 team in the 2027 season, with a download that reuses the export", async () => {
     window.localStorage.setItem("footynomics.my-team.v1", JSON.stringify(team(2026, 31)));
-    const createObjectURL = vi.fn(() => "blob:team");
+    const createObjectURL = vi.fn((blob: Blob) => (blob ? "blob:team" : ""));
     vi.stubGlobal("URL", Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
 
@@ -53,7 +53,7 @@ describe("last season's team on My Team", () => {
     fireEvent.click(screen.getByRole("button", { name: "Download 2026 team" }));
     expect(createObjectURL).toHaveBeenCalledTimes(1);
     expect(click).toHaveBeenCalledTimes(1);
-    const blob = createObjectURL.mock.calls[0][0] as unknown as Blob;
+    const blob = createObjectURL.mock.calls[0][0];
     expect(JSON.parse(await blob.text())).toMatchObject({ season: 2026, version: 1, watchlist: [] });
   });
 
