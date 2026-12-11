@@ -157,7 +157,7 @@ export default function EnginePage() {
     className="mt-2 w-28 rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-right font-semibold tabular-nums outline-none focus:border-emerald-500"
   />
 
-  <p className="mt-2 text-xs text-slate-500">
+  <p className="mt-2 text-xs text-slate-400">
     Prefilled from the player projection and editable for testing.
   </p>
 </section>
@@ -253,7 +253,7 @@ export default function EnginePage() {
                   {engineResult.threeRoundAverage.toFixed(2)}
                 </p>
 
-                <p className="mt-3 text-slate-500">
+                <p className="mt-3 text-slate-400">
                   Raw price (before k = {engineResult.k.toFixed(5)})
                 </p>
 
@@ -261,7 +261,7 @@ export default function EnginePage() {
                 {formatMoney(Math.round(engineResult.rawPrice))}
                 </p>
 
-                <p className="mt-4 text-slate-500">
+                <p className="mt-4 text-slate-400">
                   Rounded price
                 </p>
 

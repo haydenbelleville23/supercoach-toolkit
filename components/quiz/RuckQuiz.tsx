@@ -184,7 +184,7 @@ export default function RuckQuiz() {
         <button type="button" onClick={start} className={`mt-8 ${primaryButton}`}>
           Start the quiz
         </button>
-        <p className="mt-6 text-xs text-slate-500">
+        <p className="mt-6 text-xs text-slate-400">
           Nothing is saved or sent anywhere. Your answers stay on this device.
         </p>
       </div>

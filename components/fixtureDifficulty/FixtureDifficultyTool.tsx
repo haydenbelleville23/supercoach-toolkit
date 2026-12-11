@@ -102,7 +102,7 @@ export function Legend() {
 
 function RoundCell({ cell, completed }: { cell: FixtureCell; completed: boolean }) {
   if (cell.bye) {
-    return <span className="text-xs font-semibold text-slate-500">BYE</span>;
+    return <span className="text-xs font-semibold text-slate-400">BYE</span>;
   }
   return (
     <span className={`flex flex-col items-end gap-0.5 ${completed ? "opacity-60" : ""}`}>
@@ -223,12 +223,12 @@ function PositionsView({ data }: { data: FixtureDifficultyData }) {
         sortValue: (row) => row.cells[position]?.value ?? null,
         cell: (row) => {
           const cell = row.cells[position];
-          if (!cell) return <span className="text-slate-500">-</span>;
+          if (!cell) return <span className="text-slate-400">-</span>;
           const low = cell.n < LOW_SAMPLE_N;
           return (
             <span className="flex flex-col items-end gap-0.5">
               <DifficultyValue value={cell.value} label={`${position} against ${row.team}`} />
-              <span className={`text-xs tabular-nums ${low ? "font-semibold text-amber-300" : "text-slate-500"}`}>
+              <span className={`text-xs tabular-nums ${low ? "font-semibold text-amber-300" : "text-slate-400"}`}>
                 n={cell.n}
                 {low ? " · low" : ""}
               </span>

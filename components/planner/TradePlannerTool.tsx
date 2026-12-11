@@ -45,7 +45,7 @@ export default function TradePlannerTool() {
       <>
         <SeasonCompleteNotice tool="Trade Planner" className="mt-8" />
         {process.env.NODE_ENV === "development" && (
-          <p className="mt-3 text-xs text-slate-500">
+          <p className="mt-3 text-xs text-slate-400">
             Developer note: the data is complete to Round {PLANNER_COMPLETED_ROUND}. Set DEBUG_AS_OF_ROUND to plan from
             an earlier round.
           </p>

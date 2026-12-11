@@ -754,7 +754,7 @@ function CashCows() {
 
           {isLive && <LiveIndicator />}
 
-          {!selectionDataLoaded && <span className="text-slate-500">No team selections loaded yet</span>}
+          {!selectionDataLoaded && <span className="text-slate-400">No team selections loaded yet</span>}
 
           <AvailabilitySampleNotice />
 

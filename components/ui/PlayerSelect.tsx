@@ -355,7 +355,7 @@ export default function PlayerSelect({
             if (row) pick(row);
           }
         }}
-        className={`h-11 w-full rounded-lg border border-slate-700 bg-slate-950 pl-9 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 ${
+        className={`h-11 w-full rounded-lg border border-slate-700 bg-slate-950 pl-9 text-sm text-white outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 ${
           onClear && value ? "pr-10" : "pr-3"
         }`}
       />

@@ -137,7 +137,7 @@ export default function SeasonProjectionTable({
         }
 
         if (!row.played) {
-          return <span className="text-slate-500">-</span>;
+          return <span className="text-slate-400">-</span>;
         }
 
         const showQuickScores = quickScoreRound === row.round;

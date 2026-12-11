@@ -53,7 +53,7 @@ function getDifferenceClassName(
   value: number | null,
 ): string {
   if (value === null) {
-    return "text-slate-500";
+    return "text-slate-400";
   }
 
   const absoluteDifference = Math.abs(value);
@@ -95,7 +95,7 @@ export default function MagicNumberPage() {
               Season Reconstruction
             </h2>
 
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-400">
               2026 round-by-round pricing reconstruction.
             </p>
           </div>
@@ -103,7 +103,7 @@ export default function MagicNumberPage() {
           <div className="overflow-x-auto">
             <table className="min-w-[900px] w-full border-collapse text-sm">
               <thead>
-                <tr className="border-b border-slate-800 bg-slate-950/70 text-xs uppercase tracking-wide text-slate-500">
+                <tr className="border-b border-slate-800 bg-slate-950/70 text-xs uppercase tracking-wide text-slate-400">
                   <th className="w-[90px] px-4 py-3 text-left font-semibold">
                     Round
                   </th>
@@ -212,11 +212,11 @@ export default function MagicNumberPage() {
                         <>
                           {formatMagicNumber(solvedMagicNumber.magicNumber)}
 
-                          <div className="text-xs text-slate-500">
+                          <div className="text-xs text-slate-400">
                             {solvedMagicNumber.playersCompared} players
                           </div>
 
-                          <div className="text-xs text-slate-500">
+                          <div className="text-xs text-slate-400">
                             Avg error $
                             {Math.round(
                               solvedMagicNumber.averagePriceError,
@@ -266,7 +266,7 @@ export default function MagicNumberPage() {
                               scaledRound.averagePriceError,
                             ).toLocaleString("en-AU")}
 
-                            <div className="text-xs font-normal text-slate-500">
+                            <div className="text-xs font-normal text-slate-400">
                               {scaledRound.playersCompared} players
                             </div>
                           </>

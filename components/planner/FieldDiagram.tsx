@@ -154,7 +154,7 @@ export function PlayerCard({
 }) {
   if (!spot.player) {
     return (
-      <li className="flex min-h-[4.25rem] items-center justify-center rounded-md border border-dashed border-slate-700 text-slate-500">
+      <li className="flex min-h-[4.25rem] items-center justify-center rounded-md border border-dashed border-slate-700 text-slate-400">
         Empty
       </li>
     );
