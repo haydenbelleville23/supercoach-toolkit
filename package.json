@@ -29,7 +29,8 @@
     "generate:sample-players": "node --no-warnings scripts/generate-sample-players.ts",
     "build:players:complete": "node scripts/buildPlayersDataset.mjs",
     "build:players:normalised": "node --no-warnings scripts/build-players-normalised.ts",
-    "backtest:prior-season": "node --no-warnings scripts/backtest-prior-season.ts"
+    "backtest:prior-season": "node --no-warnings scripts/backtest-prior-season.ts",
+    "test:season2027": "node scripts/test-season2027.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

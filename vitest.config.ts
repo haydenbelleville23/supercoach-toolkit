@@ -16,5 +16,8 @@ export default defineConfig({
   test: {
     // Tests that lock DEBUG_AS_OF_ROUND with vi.stubEnv never leak it.
     unstubEnvs: true,
+    // The season tests see is pinned to their data's (2026), whatever
+    // ACTIVE_SEASON says (see tests/setup/pinSeason.ts).
+    setupFiles: ["tests/setup/pinSeason.ts"],
   },
 });
