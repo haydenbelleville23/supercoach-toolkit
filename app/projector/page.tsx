@@ -4,8 +4,8 @@ import Header from "@/components/layout/Header";
 import PageHeader from "@/components/layout/PageHeader";
 import ProjectorToolFromUrl from "@/components/projector/ProjectorTool";
 import BeforeRound1Note from "@/components/season/BeforeRound1Note";
-import PreseasonPage from "@/components/season/PreseasonNotice";
-import { PLAYERS_STATE } from "@/data/season";
+import PreseasonPage, { SeasonCompleteNotice } from "@/components/season/PreseasonNotice";
+import { IS_SEASON_COMPLETE, PLAYERS_STATE } from "@/data/season";
 
 
 function ProjectorToolFallback() {
@@ -42,6 +42,8 @@ export default function ProjectorPage() {
         />
 
         <BeforeRound1Note className="mb-3" />
+        {/* The season so far stays viewable; there are just no rounds left to project. */}
+        {IS_SEASON_COMPLETE && <SeasonCompleteNotice tool="Price Projector" className="mb-4" />}
 
         {/* Reads ?player=ID, so it renders on the client below this boundary. */}
         <Suspense fallback={<ProjectorToolFallback />}>

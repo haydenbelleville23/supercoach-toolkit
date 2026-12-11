@@ -54,6 +54,9 @@ export const SEASON_PHASE: SeasonPhase = deriveSeasonPhase({
 
 export const IS_PRESEASON = SEASON_PHASE === "preseason";
 
+/** Every fixtured round is completed: nothing left to project or plan this season. */
+export const IS_SEASON_COMPLETE = SEASON_PHASE === "complete";
+
 /**
  * What the season's players data allows (the preseason notices and the home
  * banner follow it):

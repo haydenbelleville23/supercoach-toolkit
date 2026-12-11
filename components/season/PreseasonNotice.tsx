@@ -1,4 +1,4 @@
-import { CalendarRange } from "lucide-react";
+import { CalendarRange, Trophy } from "lucide-react";
 import Link from "next/link";
 
 import Header from "@/components/layout/Header";
@@ -30,6 +30,61 @@ export function PreseasonNotice({ tool, season = SEASON_YEAR }: { tool: string; 
         See Fixture Difficulty
       </Link>
     </section>
+  );
+}
+
+/**
+ * The season-complete variant: every round is played, so a tool that looks
+ * ahead (Cash Cows, the Trade Planner, the Projector's future rounds, Live
+ * Scores) has nothing left to show. Links to the results archive and
+ * Fixture Difficulty.
+ */
+export function SeasonCompleteNotice({
+  tool,
+  season = SEASON_YEAR,
+  className = "mt-6",
+}: {
+  tool: string;
+  season?: number;
+  className?: string;
+}) {
+  const link =
+    "inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-green focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950";
+  return (
+    <section
+      role="status"
+      aria-label={`${tool}: the ${season} season is complete`}
+      className={`max-w-2xl rounded-2xl border border-slate-700 bg-slate-900 p-5 sm:p-6 ${className}`}
+    >
+      <h2 className="text-lg font-semibold text-white">The {season} season is complete</h2>
+      <p className="mt-2 text-sm leading-6 text-slate-200">
+        Every round has been played, so there&apos;s nothing left to project here until next season&apos;s
+        players and prices are out. See how {season} finished, or check next season&apos;s fixtures.
+      </p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Link href="/live/results" className={`${link} bg-brand-green text-brand-navy hover:brightness-110`}>
+          <Trophy aria-hidden="true" className="h-4 w-4" />
+          See the results
+        </Link>
+        <Link href="/fixture-difficulty" className={`${link} border border-slate-600 text-white hover:border-slate-400`}>
+          <CalendarRange aria-hidden="true" className="h-4 w-4" />
+          See Fixture Difficulty
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+/** A whole tool page once the season is complete: the site header, the page title and the notice. */
+export function SeasonCompletePage({ title, description }: { title: string; description: string }) {
+  return (
+    <main className="min-h-screen bg-slate-950 text-white">
+      <Header />
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+        <PageHeader title={title} description={description} />
+        <SeasonCompleteNotice tool={title} />
+      </section>
+    </main>
   );
 }
 

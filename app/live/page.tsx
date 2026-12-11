@@ -8,7 +8,7 @@ import PageHeader from "@/components/layout/PageHeader";
 import CopyLinkButton from "@/components/live/CopyLinkButton";
 import LiveViewToggle from "@/components/live/LiveViewToggle";
 import LiveStatusTag from "@/components/live/LiveStatusTag";
-import { PreseasonNotice } from "@/components/season/PreseasonNotice";
+import { PreseasonNotice, SeasonCompleteNotice } from "@/components/season/PreseasonNotice";
 import InfoPopover from "@/components/ui/InfoPopover";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -22,6 +22,7 @@ import {
 import {
   CURRENT_COMPLETED_ROUND,
   DEBUG_AS_OF_ROUND,
+  IS_SEASON_COMPLETE,
   PLAYERS_STATE,
   SEASON_YEAR,
 } from "@/data/season";
@@ -1000,6 +1001,16 @@ function LiveScores() {
             "Live scores are unavailable."}{" "}
           They refresh every 30 seconds.
         </LiveMessage>
+      </LiveLayout>
+    );
+  }
+
+  if (!selectedFixture && IS_SEASON_COMPLETE) {
+    return (
+      <LiveLayout>
+        <div className="mx-auto max-w-7xl px-6 pb-12">
+          <SeasonCompleteNotice tool="Live Scores" />
+        </div>
       </LiveLayout>
     );
   }

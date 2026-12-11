@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 
+import { SeasonCompleteNotice } from "@/components/season/PreseasonNotice";
 import InfoPopover from "@/components/ui/InfoPopover";
 import OverflowMenu from "@/components/ui/OverflowMenu";
 import { availabilitySnapshot, likelyPlaying } from "@/lib/availability";
@@ -36,6 +37,21 @@ const MAX_ROUNDS = PLANNER_MAX_ROUNDS;
 export default function TradePlannerTool() {
   const team = useMyTeam();
 
+  // Nothing left to plan this season, whether or not a squad is saved.
+  if (MAX_ROUNDS <= 0) {
+    return (
+      <>
+        <SeasonCompleteNotice tool="Trade Planner" className="mt-8" />
+        {process.env.NODE_ENV === "development" && (
+          <p className="mt-3 text-xs text-slate-500">
+            Developer note: the data is complete to Round {PLANNER_COMPLETED_ROUND}. Set DEBUG_AS_OF_ROUND to plan from
+            an earlier round.
+          </p>
+        )}
+      </>
+    );
+  }
+
   if (!team || team.players.length === 0) {
     return (
       <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-6 text-slate-300">
@@ -44,16 +60,6 @@ export default function TradePlannerTool() {
           My Team
         </Link>
         , then plan trades here.
-      </section>
-    );
-  }
-
-  if (MAX_ROUNDS <= 0) {
-    return (
-      <section role="status" className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-6 text-slate-300">
-        No rounds left to plan: the data is complete to Round {PLANNER_COMPLETED_ROUND}. Plans
-        start from the round after the latest completed one (set DEBUG_AS_OF_ROUND to plan from
-        an earlier round).
       </section>
     );
   }
