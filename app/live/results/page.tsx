@@ -105,7 +105,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: Sear
         )}
 
         <p className="mt-6 text-xs text-slate-400">
-          Scores and stats from SuperCoach&apos;s public site. Times are Melbourne time.
+          Scores and stats from SuperCoach&apos;s public site. Times are Melbourne time (AEDT or AEST).
         </p>
       </section>
     </main>

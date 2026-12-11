@@ -88,7 +88,7 @@ export default async function GamePage({ params }: { params: Params }) {
             <Side score={game.away} won={game.winner === game.away.team || draw} align="right" />
           </div>
           <p className="mt-4 border-t border-slate-800 pt-3 text-center text-xs text-slate-400">
-            {game.venue} · <time dateTime={game.kickoff}>{formatKickoff(game.kickoff)}</time> (Melbourne time)
+            {game.venue} · <time dateTime={game.kickoff}>{formatKickoff(game.kickoff)}</time>
           </p>
         </section>
 

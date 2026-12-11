@@ -76,9 +76,9 @@ describe("GameCard", () => {
 describe("formatKickoff", () => {
   it("applies each kickoff's offset and shows Melbourne time (AEST and AEDT)", () => {
     // Perth game at 4:10 pm local (+08:00) is 6:10 pm in Melbourne.
-    expect(formatKickoff("2026-06-13T16:10:00+08:00")).toBe("Sat 13 Jun, 6:10 pm");
+    expect(formatKickoff("2026-06-13T16:10:00+08:00")).toBe("Sat 13 Jun, 6:10 pm AEST");
     // March, daylight saving in Melbourne (+11:00).
-    expect(formatKickoff("2026-03-05T19:30:00+11:00")).toBe("Thu 5 Mar, 7:30 pm");
+    expect(formatKickoff("2026-03-05T19:30:00+11:00")).toBe("Thu 5 Mar, 7:30 pm AEDT");
   });
 });
 
