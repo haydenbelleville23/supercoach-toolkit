@@ -99,10 +99,130 @@ and no real `data/2027/fixtures-raw.json`, and it's labelled "Sample
 fixtures (invented, for testing)" wherever fixtures are shown. It never
 loads in production; a test checks this.
 
-## Going live with 2027
+## The new-season pipeline
 
-1. Get the real fixtures (route 1 or 2) and commit `data/2027/fixtures-raw.json`.
-2. Check the preseason locally with `npm run dev:2027`.
-3. Change `ACTIVE_SEASON` to 2027 and deploy.
-4. When AFL SuperCoach launches, download players for 2027 as usual. The
-   pages that show the preseason notice open once rounds start completing.
+`npm run new-season -- <command>` (scripts/new-season.ts, logic in
+lib/newSeason/). Every command takes `--season` (default: `ACTIVE_SEASON`,
+so pass `--season 2027` until the switch) and `--dry-run`, which prints
+the URLs and counts and makes **no** request and writes nothing.
+
+| Command | Requests | Writes |
+| --- | --- | --- |
+| `probe` | at most 6 in total, retries included | raw responses in `scripts/output/new-season/{season}/` (gitignored) |
+| `players [--force]` | 1 | `data/{season}/players-list.json`, `data/{season}/additions/{date}-players.json` |
+| `details [--refresh]` | 1 per listed player not yet saved | `data/{season}/player-details/{id}.json` (gitignored for 2027 on) |
+| `fixtures [--validate-only] [--allow-warnings]` | 25 (via `download:fixtures`) | `data/{season}/fixtures-raw.json` |
+| `snapshot --label launch\|march\|draft` | none | `data/{season}/snapshots/{date}-{label}.json` |
+| `base-mn [--select launch-prices\|price-changes] [--force]` | none | `data/{season}/base-mn.json` |
+| `status` | none | nothing |
+
+Rules for every request: public AFL SuperCoach endpoints only, no login,
+cookies, keys or subscriber parameters (the URL is checked before it's
+sent; `players-cf` is refused). The same User-Agent as the other
+downloaders, one request at a time, at least 250ms apart. **HTTP 401, 403
+or 429 stops the whole run at once**; don't retry it or work around it.
+Player ids are never scanned or guessed: `details` only fetches ids from
+the public list. Subscriber-only field names are stripped from anything
+saved.
+
+What each command checks:
+
+- **players**: diffs the new list against the saved one (new and removed
+  players, team and position changes) and against last season by
+  `feed_id` (players who can't be linked, club and position changes; ids
+  usually change between seasons, so `feed_id` is the key). It **refuses to
+  write and exits non-zero** on a count drop of more than 10%, duplicate
+  ids or a missing `feed_id`, unless `--force`. Safe to re-run: each run
+  writes a new dated additions report.
+- **details**: resumable; existing files are skipped unless `--refresh`.
+- **fixtures**: runs the existing downloader, then validates the file with
+  the CSV importer's rules and prints games per round, per team and the
+  byes. If the download fails validation, the previous file is put back
+  and the rejected copy is kept in `scripts/output/`. The CSV importer
+  stays the fallback.
+- **snapshot**: every player's price (from their details, else the list),
+  the player count, the pool total (the anchor total) and the players new
+  since the previous snapshot. Never overwrites: the same day and label
+  again gets `-2`.
+- **base-mn**: a starting price is about baseMN x last season's average, so
+  for players with 15+ games last season, baseMN_i = price / average. It
+  prints the median (the estimate), the quartiles, the players used and
+  the 10 most deviant players (often priced by another rule, such as a long
+  injury), and flags an interquartile range over 20. Checked on 2026: its
+  round 0 prices against 2025 averages give 5411.47 (IQR 0.63), against the
+  backtested 5412.15. Later, once players have three scores, the second
+  method (the 3b/a regression on real price changes) is added and the
+  difference printed; `--select price-changes` makes it the season's value.
+  It never edits code. 2026's file holds the backtested value and isn't
+  replaced without `--force`.
+
+The engine reads each season's baseMN from `data/{season}/base-mn.json`
+(lib/priceEngine/baseMagicNumber.ts imports each season's file: a new
+season needs one import line and its file). Until a season's file has a
+value, projections use the latest earlier season's.
+
+**Not built yet:** `buildPlayersDataset.mjs`, `build-players-normalised.ts`
+and `update-weekly.mjs` are still 2026-only. Until they take `--season`,
+there is no `data/2027/players-normalised.json`, so the Projector, Cash
+Cows, Trade Planner and My Team keep their preseason notice after launch.
+
+## Launch day (when AFL SuperCoach opens 2027)
+
+You run these by hand. Check each step's output before the next.
+
+1. `npm run new-season -- probe --season 2027 --dry-run`, then without
+   `--dry-run`. Read the summary: the list's status and count, whether ids
+   are new (link by `feed_id`), and whether the detail has a round 0
+   (starting) price, team, positions and previous-season totals.
+2. `npm run new-season -- players --season 2027`. Read the diff. If it
+   refuses, find out why before using `--force`.
+3. `npm run new-season -- details --season 2027` (about 3.5 minutes for
+   ~810 players). Re-run to resume after a failure.
+4. `npm run new-season -- fixtures --season 2027` (or the CSV importer).
+5. `npm run new-season -- snapshot --label launch --season 2027`.
+6. `npm run new-season -- base-mn --season 2027`. Check the median against
+   last season's (5412.15), the spread and the deviant players.
+7. Review: `npm run new-season -- status --season 2027`, then
+   `npm run dev:2027` (with the real fixtures it shows them, not the
+   sample). Run the tests.
+8. Commit `data/2027/players-list.json`, `additions/`, `snapshots/`,
+   `base-mn.json` and `fixtures-raw.json` (not `player-details/`, which is
+   gitignored).
+9. Set `ACTIVE_SEASON` to 2027 in `lib/season/seasonYear.ts`.
+10. Remove any `DEBUG_AS_OF_ROUND` (and `DEBUG_SEASON`) variable from the
+    production environment in Vercel. Neither should ever be there.
+11. Redeploy, then check the live site: the home page's preseason banner,
+    Fixture Difficulty on the 2027 fixtures, Results on 2026, and no debug
+    banner.
+
+## March additions and the mid-season draft
+
+1. `npm run new-season -- players --season 2027`: the report lists the new
+   players (and any removed or moved).
+2. `npm run new-season -- details --season 2027` (only the new players are
+   downloaded).
+3. `npm run new-season -- snapshot --label march --season 2027` (or
+   `--label draft`): records the new players and the new pool total.
+4. Check the accuracy log for the next round
+   (`node scripts/accuracy-log.ts --round N --season 2027`): new players
+   enter at their own price and change the anchor total, so watch its
+   baseMN drift warning that round.
+5. Commit the list, the additions report and the snapshot.
+
+## When an endpoint fails
+
+- **401, 403 or 429**: the run stops at once and says how far it got. Don't
+  retry or work around it. Wait (hours, not minutes), and if it repeats,
+  stop: the endpoint may not be public for this season. Use the CSV
+  importer for fixtures.
+- **404 for one player**: recorded in `player-details/_failures.json`; the
+  rest carry on. Re-run `details` later.
+- **5xx or a network error**: retried up to 4 times with backoff, then
+  recorded as a failure. Re-run later (details resume).
+- **The list isn't a list, or is empty**: nothing is written. SuperCoach
+  probably hasn't opened the season yet.
+- **players refuses (anomalies)**: compare with the probe and the previous
+  list. Use `--force` only once you know why (for example, a genuine
+  delisting wave).
+- **fixtures fails validation**: the previous file is kept. Read the
+  errors, and fall back to the CSV importer if needed.

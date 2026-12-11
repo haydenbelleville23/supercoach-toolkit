@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "season": 2026,
+  "baseMagicNumber": 5412.15,
+  "selected": "backtest",
+  "updatedAt": "2026-12-11T00:00:00.000Z",
+  "methods": {
+    "backtest": {
+      "description": "Fitted by scripts/backtest-pricing.ts as one season-wide value across Rounds 2-18 (variant A2X-nearest100, about $25 average error). The per-round regression estimate (3b/a) stayed between 5,409 and 5,413 all season.",
+      "baseMagicNumber": 5412.15
+    }
+  }
+}

@@ -24,7 +24,8 @@
     "import:availability": "node scripts/import-availability.ts",
     "import:fixtures": "node scripts/import-fixtures.ts",
     "generate:sample-fixtures": "node scripts/generate-sample-fixtures.ts",
-    "live:snapshot": "node scripts/save-live-snapshot.ts"
+    "live:snapshot": "node scripts/save-live-snapshot.ts",
+    "new-season": "node --no-warnings scripts/new-season.ts"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
