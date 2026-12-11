@@ -22,6 +22,7 @@ import {
   playersFile,
   playersSource,
 } from "./lib/season/dataSource";
+import { checkDebugSettings } from "./lib/season/buildGuards";
 import { DEBUG_SEASON, SEASON_YEAR } from "./lib/season/seasonYear";
 import { latestSnapshotAnchor } from "./lib/newSeason/anchorFile";
 
@@ -38,8 +39,18 @@ const asOfRound = parseAsOfRound(process.env.DEBUG_AS_OF_ROUND);
 
 const resolveAlias: Record<string, string> = {};
 
-if (asOfRound !== null && DEBUG_SEASON !== null) {
-  throw new Error("Set DEBUG_AS_OF_ROUND or DEBUG_SEASON, not both.");
+// Debug settings that would build the wrong thing stop the build on purpose
+// (see lib/season/buildGuards.ts and docs/new-season.md).
+const guards = checkDebugSettings({
+  asOfRound,
+  debugSeason: DEBUG_SEASON,
+  seasonYear: SEASON_YEAR,
+  vercelEnv: process.env.VERCEL_ENV,
+  showInternalPages: process.env.SHOW_INTERNAL_PAGES,
+});
+for (const warning of guards.warnings) console.warn(`\n⚠ ${warning}\n`);
+if (guards.errors.length > 0) {
+  throw new Error(`Build stopped by the debug settings:\n- ${guards.errors.join("\n- ")}`);
 }
 
 /**
