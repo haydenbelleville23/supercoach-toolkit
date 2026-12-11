@@ -241,13 +241,42 @@ You run these by hand. Check each step's output before the next.
 9. Commit `data/2027/players-list.json`, `additions/`, `snapshots/`,
    `base-mn.json`, `fixtures-raw.json` and `players-normalised.json` (not
    `player-details/` or `players-complete.json`, which are gitignored).
-10. Set `ACTIVE_SEASON` to 2027 in `lib/season/seasonYear.ts`.
-11. Remove any `DEBUG_AS_OF_ROUND` (and `DEBUG_SEASON`) variable from the
-    production environment in Vercel. Neither should ever be there.
-12. Redeploy, then check the live site: the home banner ("2027 prices are
-    in"), the tools with the before-Round-1 note and "based on last season"
-    labels, Fixture Difficulty on the 2027 fixtures, Results on 2026, and
-    no debug banner.
+10. Do the switch, in this order (the checklist below).
+
+### Switch-day checklist (Vercel)
+
+In Vercel: Project > Settings > Environment Variables, for **Production and
+Preview**.
+
+Remove (none of these may be set when the season shown is 2027):
+
+| Variable | Why |
+| --- | --- |
+| `DEBUG_AS_OF_ROUND` | Locks the site to a 2026 round. The build **fails on purpose** if it's still set once the season shown isn't 2026. |
+| `DEBUG_SEASON` | Loads invented sample data. A production build **fails on purpose** if it's set. |
+| `SHOW_INTERNAL_PAGES` | Makes /magic-number, /engine and /debug public. A production build prints a warning if it's `true`. |
+
+Set:
+
+| Variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | The public site address, e.g. `https://supercoach-toolkit.vercel.app` (no trailing path) |
+
+Then, in this order:
+
+1. Remove the variables above (Production and Preview).
+2. Change `ACTIVE_SEASON` to 2027 in `lib/season/seasonYear.ts` (on a branch).
+3. Merge to main.
+4. Check the deployment: the build log has no "Build stopped by the debug
+   settings" error; the live site has the home banner ("2027 prices are
+   in"), the tools with the before-Round-1 note and "based on last season"
+   labels, Fixture Difficulty on the 2027 fixtures, Results on 2026, no
+   debug banner, and Live Scores quiet until 2027 games start (the feed is
+   `liveScoring2027.json`, built from the season; another season's games
+   are ignored).
+
+If the build fails with "Build stopped by the debug settings", a variable
+from the table above is still set: remove it and redeploy.
 
 After each round: `npm run update:weekly -- --season 2027` (refreshes the
 list, re-downloads every listed player, rebuilds both files, the fixtures
