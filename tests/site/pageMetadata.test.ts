@@ -31,7 +31,7 @@ describe("page titles and descriptions", () => {
     expect(meta.alternates?.canonical).toBe("/cash-cows");
     expect(meta.openGraph).toMatchObject({ title: "Cash Cows | Footynomics", description: TOOL_PAGES.cashCows.description });
     expect(meta.openGraph?.url).toMatch(/\/cash-cows$/);
-    expect((meta.openGraph?.images as { url: string }[])[0].url).toMatch(/^https:\/\/.+\/brand\//);
+    expect((meta.openGraph?.images as { url: string }[])[0].url).toMatch(/^https:\/\/.+\/share\/footynomics-1200x630\.jpg$/);
     expect(meta.twitter).toMatchObject({ card: "summary_large_image", title: "Cash Cows | Footynomics" });
   });
 

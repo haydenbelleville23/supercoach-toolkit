@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { ruckCardSrc, ruckQuiz } from "@/lib/quiz/ruckQuiz";
+import { ruckQuiz, ruckShareSrc } from "@/lib/quiz/ruckQuiz";
 import { findOutcome } from "@/lib/quiz/scoreQuiz";
 import { buildShareUrl, WHICH_RUCK_PATH } from "@/lib/quiz/share";
 import { absoluteUrl, BRAND, SITE_NAME } from "@/lib/site";
@@ -22,7 +22,7 @@ export function whichRuckMetadata(r: unknown): Metadata {
   if (!outcome) {
     const images = [
       {
-        url: absoluteUrl(BRAND.socialShare),
+        url: absoluteUrl(BRAND.shareImage),
         ...BRAND.socialShareSize,
         alt: `${DEFAULT_TITLE} | ${SITE_NAME}`,
       },
@@ -52,9 +52,9 @@ export function whichRuckMetadata(r: unknown): Metadata {
   const title = `I'm ${outcome.name}: ${outcome.archetype}`;
   const description = `${outcome.description} Which ruck are you?`;
   const image = {
-    url: absoluteUrl(ruckCardSrc(outcome.id)),
-    width: 896,
-    height: 1200,
+    url: absoluteUrl(ruckShareSrc(outcome.id)),
+    width: 1200,
+    height: 630,
     alt: `${outcome.name}, ${outcome.archetype}`,
   };
 

@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     url: absoluteUrl("/"),
     images: [
       {
-        url: absoluteUrl(BRAND.socialShare),
+        url: absoluteUrl(BRAND.shareImage),
         ...BRAND.socialShareSize,
         alt: `${SITE_NAME}: project prices, plan trades`,
       },
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_NAME,
     description: SITE_DESCRIPTION,
-    images: [absoluteUrl(BRAND.socialShare)],
+    images: [absoluteUrl(BRAND.shareImage)],
   },
 
   appleWebApp: {

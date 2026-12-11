@@ -36,4 +36,6 @@ export const BRAND = {
   iconSquare1024: "/brand/footynomics-icon-square-1024x1024.png",
   socialShare: "/brand/footynomics-social-share-1200x630.png",
   socialShareSize: { width: 1200, height: 630 },
+  /** The link-preview copy of socialShare (JPEG, under 300 KB; scripts/generate-share-images.mjs). */
+  shareImage: "/share/footynomics-1200x630.jpg",
 } as const;

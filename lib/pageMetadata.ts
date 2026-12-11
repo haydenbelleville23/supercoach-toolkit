@@ -17,7 +17,7 @@ export function pageMetadata({
   path: string;
 }): Metadata {
   const fullTitle = `${title} | ${SITE_NAME}`;
-  const image = absoluteUrl(BRAND.socialShare);
+  const image = absoluteUrl(BRAND.shareImage);
   return {
     title,
     description,
