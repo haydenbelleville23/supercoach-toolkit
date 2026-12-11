@@ -115,7 +115,7 @@ export default function PriceGrid({
               {!cell.onBye && matchupOn && !overridden && !isPreDebutRookie(player, completedRound) && (() => {
                 const matchup = currentMatchup(player, round);
                 return matchup ? (
-                  <div className="mt-0.5 text-[10px] tabular-nums text-slate-400" title={`Matchup adjustment against ${matchup.opponent}`}>
+                  <div className="mt-0.5 text-xs tabular-nums text-slate-400" title={`Matchup adjustment against ${matchup.opponent}`}>
                     {matchup.homeAway === "A" ? "@" : ""}
                     {matchup.opponent} {formatSigned(matchup.value)}
                   </div>

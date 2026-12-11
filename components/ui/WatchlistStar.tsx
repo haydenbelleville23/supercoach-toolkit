@@ -58,7 +58,7 @@ export default function WatchlistStar({
         }}
         // The ::after area makes the tap target 44px without widening the cell.
         className={`relative inline-flex ${box} items-center justify-center rounded-full transition after:absolute after:left-1/2 after:top-1/2 after:h-11 after:w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-[''] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${
-          on ? "text-amber-300" : blocked ? "text-slate-600" : "text-slate-500 hover:text-amber-200"
+          on ? "text-amber-300" : blocked ? "text-slate-500" : "text-slate-500 hover:text-amber-200"
         }`}
       >
         <Star aria-hidden="true" className={icon} strokeWidth={2} fill={on ? "currentColor" : "none"} />

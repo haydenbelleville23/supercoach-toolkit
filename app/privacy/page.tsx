@@ -31,8 +31,8 @@ export default function PrivacyPage() {
         <section className="space-y-3">
           <h2 className="text-xl font-semibold text-white">Your team and plans stay on your device</h2>
           <p>
-            Your squad, cash, trades, plans, score overrides and settings (such as the matchup
-            adjustment switch) are saved in this browser on your device. They aren&apos;t sent to
+            Your squad, cash, trades, plans, score overrides, watchlist and settings (such as the
+            matchup adjustment switch) are saved in this browser on your device. They aren&apos;t sent to
             us. Clearing this site&apos;s data in your browser removes them, so use{" "}
             <Link href="/my-team" className="text-violet-300 underline hover:text-violet-200">
               My Team
@@ -71,6 +71,15 @@ export default function PrivacyPage() {
               Vercel&apos;s Web Analytics privacy page
             </a>
             .
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold text-white">Security reports</h2>
+          <p>
+            If your browser blocks something on a page under the site&apos;s security policy, it may
+            send a short report. We keep only the type of block, the blocked address and the page path,
+            in the hosting logs; nothing else about you.
           </p>
         </section>
 

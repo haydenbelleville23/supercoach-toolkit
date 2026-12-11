@@ -22,14 +22,6 @@ export function evaluateMagicNumber(
   let bestPlayerError = Number.MAX_SAFE_INTEGER;
 
  for (const player of players) {
-
-  if (
-    round === 3 &&
-    magicNumber === 5200 &&
-    player.name === "Nick Daicos"
-  ) {
-    console.log(player.history);
-  }
   const previousRound = player.history.find(
     (h) => h.round === round - 1,
   );

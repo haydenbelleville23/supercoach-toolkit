@@ -427,7 +427,7 @@ export default function DataTable<Row>({
                             }`}
                           >
                             <span>{column.header}</span>
-                            <span aria-hidden="true" className={`shrink-0 text-[10px] ${active ? "text-brand-green" : "text-slate-600"}`}>
+                            <span aria-hidden="true" className={`shrink-0 text-[10px] ${active ? "text-brand-green" : "text-slate-500"}`}>
                               {active ? (sort!.direction === "asc" ? "▲" : "▼") : "↕"}
                             </span>
                           </button>
@@ -452,7 +452,7 @@ export default function DataTable<Row>({
                         } ${active ? "text-white" : "hover:text-slate-200"}`}
                       >
                         <span>{column.header}</span>
-                        <span aria-hidden="true" className={`shrink-0 text-[10px] ${active ? "text-brand-green" : "text-slate-600"}`}>
+                        <span aria-hidden="true" className={`shrink-0 text-[10px] ${active ? "text-brand-green" : "text-slate-500"}`}>
                           {active ? (sort!.direction === "asc" ? "▲" : "▼") : "↕"}
                         </span>
                       </button>

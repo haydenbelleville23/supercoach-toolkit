@@ -28,6 +28,7 @@ import {
 } from "@/data/season";
 import { gameIdFor } from "@/lib/games/buildGames";
 import { isPageHidden, onPageVisible } from "@/lib/liveMatch/pageVisibility";
+import { formatKickoffShort } from "@/lib/time/melbourneTime";
 import { getFixtures } from "@/lib/fixtures";
 import {
   GAME_PARAM,
@@ -233,26 +234,8 @@ function getFixtureTimeLabel(
     return "Upcoming";
   }
 
-  const kickoff = new Date(
-    scheduled.kickoff,
-  );
-
-  const day = kickoff
-    .toLocaleDateString("en-AU", {
-      weekday: "short",
-    })
-    .toUpperCase();
-
-  const time = kickoff.toLocaleTimeString(
-    "en-AU",
-    {
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    },
-  );
-
-  return `${day} ${time}`;
+  // Melbourne time with AEDT/AEST, as in the results archive.
+  return formatKickoffShort(scheduled.kickoff);
 }
 
 function getStatusLabel(

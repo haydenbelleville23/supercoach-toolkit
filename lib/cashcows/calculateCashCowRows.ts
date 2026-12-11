@@ -126,11 +126,14 @@ export function calculateCashCowRow(
   /** Add the matchup adjustment in Projected mode (the shared switch; default off). */
   { matchup = false }: { matchup?: boolean } = {},
 ): CashCowRow | null {
-  // Normally a player needs two recent scores. Before he has played this
-  // season (launch day), his projection from last season (or the rookie
-  // 50) is used instead, so the table isn't empty before Round 1.
+  // A player needs two recent scores. Only before Round 1 (launch day, when
+  // nobody has played) does a player with no games yet appear, on his
+  // projection from last season (or the rookie 50), so the table isn't
+  // empty. Later in the season a player yet to play isn't listed: he may
+  // never be picked.
+  const launchDay = CURRENT_COMPLETED_ROUND < 1 && player.games === 0;
   if (
-    (player.recentScores.length < 2 && player.games > 0) ||
+    (player.recentScores.length < 2 && !launchDay) ||
     !Number.isFinite(player.price)
   ) {
     return null;

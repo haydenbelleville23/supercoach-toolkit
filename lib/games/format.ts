@@ -2,28 +2,8 @@ import { TEAMS } from "@/lib/teams";
 
 import type { Game, GameTeamScore } from "./types";
 
-const MELBOURNE = "Australia/Melbourne";
-
-/** "Thu 9 Apr, 7:40 pm" in Melbourne time (the kickoff's offset is applied). */
-export function formatKickoff(iso: string): string {
-  // Built from parts so the format doesn't depend on locale data
-  // (en-AU writes "June" and adds commas).
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-GB", {
-      timeZone: MELBOURNE,
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    })
-      .formatToParts(new Date(iso))
-      .map((part) => [part.type, part.value]),
-  );
-  const dayPeriod = String(parts.dayPeriod ?? "").toLowerCase();
-  return `${parts.weekday} ${parts.day} ${parts.month}, ${parts.hour}:${parts.minute} ${dayPeriod}`.trim();
-}
+/** Kickoff times: Melbourne time with an AEDT/AEST label (lib/time/melbourneTime.ts). */
+export { formatKickoff } from "@/lib/time/melbourneTime";
 
 /** "17.12 (114)" */
 export function formatScore(score: GameTeamScore): string {

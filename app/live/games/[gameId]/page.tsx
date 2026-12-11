@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import Header from "@/components/layout/Header";
 import GameTables from "@/components/live/GameTables";
 import TeamChip from "@/components/ui/TeamChip";
+import { pageMetadata } from "@/lib/pageMetadata";
 import { formatKickoff, resultLine, roundLabel } from "@/lib/games/format";
 import { hasTogData } from "@/lib/games/stats";
 import { findGame, readRoundGames, SEASON_YEAR, seasonsWithGames, visibleRoundsFor } from "@/lib/games/read";
@@ -30,10 +31,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const game = findGame((await params).gameId);
   if (!game) return { title: "Game not found" };
 
-  return {
+  // Its own canonical address and share text (not /live's, from the Live layout).
+  return pageMetadata({
     title: title(game),
     description: `${game.home.teamName} ${game.home.total} v ${game.away.teamName} ${game.away.total} (${resultLine(game)}): AFL SuperCoach scores and player stats.`,
-  };
+    path: `/live/games/${game.id}`,
+  });
 }
 
 function Side({ score, won, align }: { score: GameTeamScore; won: boolean; align: "left" | "right" }) {
@@ -85,7 +88,7 @@ export default async function GamePage({ params }: { params: Params }) {
             <Side score={game.away} won={game.winner === game.away.team || draw} align="right" />
           </div>
           <p className="mt-4 border-t border-slate-800 pt-3 text-center text-xs text-slate-400">
-            {game.venue} · <time dateTime={game.kickoff}>{formatKickoff(game.kickoff)}</time> (Melbourne time)
+            {game.venue} · <time dateTime={game.kickoff}>{formatKickoff(game.kickoff)}</time>
           </p>
         </section>
 

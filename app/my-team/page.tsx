@@ -7,7 +7,6 @@ import PreseasonPage from "@/components/season/PreseasonNotice";
 import { PLAYERS_STATE } from "@/data/season";
 
 
-export const metadata = { title: "My Team" };
 
 export default function MyTeamPage() {
   // No players for this season yet (before AFL SuperCoach launches).

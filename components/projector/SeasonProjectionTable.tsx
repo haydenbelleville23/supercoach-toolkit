@@ -111,7 +111,7 @@ export default function SeasonProjectionTable({
               {/* The column is narrow, so the matchup adjustment sits on its own line. */}
               {row.matchupAdjustment != null && isFuture(row) && (
                 <span
-                  className="block text-[10px] tabular-nums text-slate-300 sm:text-[11px]"
+                  className="block text-xs tabular-nums text-slate-300"
                   title={`Matchup adjustment against ${row.opponent}`}
                 >
                   {formatSigned(row.matchupAdjustment)}

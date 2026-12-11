@@ -23,6 +23,7 @@ import {
   playersSource,
 } from "./lib/season/dataSource";
 import { checkDebugSettings } from "./lib/season/buildGuards";
+import { securityHeaders } from "./lib/securityHeaders";
 import { DEBUG_SEASON, SEASON_YEAR } from "./lib/season/seasonYear";
 import { latestSnapshotAnchor } from "./lib/newSeason/anchorFile";
 
@@ -113,6 +114,18 @@ const snapshotAnchor = latestSnapshotAnchor(`data/${SEASON_YEAR}/snapshots`);
 const seasonSnapshotAnchor = snapshotAnchor ? JSON.stringify(snapshotAnchor) : "";
 
 const nextConfig: NextConfig = {
+  // No "X-Powered-By: Next.js".
+  poweredByHeader: false,
+  // Security headers on every response (lib/securityHeaders.ts); the
+  // Content-Security-Policy is report-only for now.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: securityHeaders({ production: process.env.NODE_ENV === "production" }),
+      },
+    ];
+  },
   // The results archive reads one round file per request with fs, which
   // the tracer can't see, so ship every season's games/ files with the
   // Live routes (all small JSON).

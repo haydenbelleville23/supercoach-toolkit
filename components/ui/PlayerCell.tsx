@@ -70,7 +70,7 @@ export default function PlayerCell({ name, team, positions, badge = null, href, 
           {badge !== null && (
             <span
               aria-hidden="true"
-              className="shrink-0 rounded bg-slate-800 px-1 text-[10px] font-bold leading-4 text-slate-300"
+              className="shrink-0 rounded bg-slate-800 px-1 text-xs font-bold leading-4 text-slate-300"
             >
               {badge}
             </span>

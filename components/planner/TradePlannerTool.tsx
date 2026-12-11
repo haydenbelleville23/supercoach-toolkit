@@ -8,6 +8,7 @@ import InfoPopover from "@/components/ui/InfoPopover";
 import OverflowMenu from "@/components/ui/OverflowMenu";
 import { availabilitySnapshot, likelyPlaying } from "@/lib/availability";
 import { useMatchupSetting } from "@/lib/fixtureDifficulty/useMatchupSetting";
+import { handleTabListKeyDown } from "@/lib/ui/tabKeys";
 import { evaluatePlan } from "@/lib/planner/evaluatePlan";
 import { addPlaceholder, isPlaceholderId } from "@/lib/planner/placeholders";
 import { createPlan, duplicatePlan } from "@/lib/planner/teamFile";
@@ -33,6 +34,7 @@ import {
 const EMPTY_ROUND: PlanRound = { trades: [], boost: false };
 const FIRST_ROUND = PLANNER_FIRST_ROUND;
 const MAX_ROUNDS = PLANNER_MAX_ROUNDS;
+const PLANNER_VIEWS = ["plan", "scores"] as const;
 
 export default function TradePlannerTool() {
   const team = useMyTeam();
@@ -266,15 +268,23 @@ function Planner({ team }: { team: MyTeam }) {
       ) : (
         <>
           {/* Plan / Scores toggle */}
-          <div role="tablist" aria-label="Planner view" className="inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1">
-            {(["plan", "scores"] as const).map((option) => (
+          <div
+            role="tablist"
+            aria-label="Planner view"
+            onKeyDown={(event) =>
+              handleTabListKeyDown(event, PLANNER_VIEWS, view, (next) => save({ ...team, plannerView: next }))
+            }
+            className="inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1"
+          >
+            {PLANNER_VIEWS.map((option) => (
               <button
                 key={option}
                 type="button"
                 role="tab"
                 aria-selected={view === option}
+                tabIndex={view === option ? 0 : -1}
                 onClick={() => save({ ...team, plannerView: option })}
-                className={`rounded-lg px-4 py-2 text-sm font-semibold ${
+                className={`rounded-lg px-4 py-2 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
                   view === option ? "bg-violet-500 text-white" : "text-slate-300"
                 }`}
               >

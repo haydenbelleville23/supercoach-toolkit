@@ -88,7 +88,7 @@ export default function AvailabilityBadge({
       label={`${label}: ${details.join(". ")}`}
       widthRem={14}
       triggerClassName={`inline-flex shrink-0 items-center gap-0.5 rounded border font-bold leading-none tracking-wide focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ${
-        size === "xs" ? "px-0.5 py-px text-[8px]" : "px-1 py-0.5 text-[10px]"
+        size === "xs" ? "px-0.5 py-px text-[8px]" : "px-1 py-0.5 text-xs"
       } ${stale ? "border-slate-600 bg-slate-800 text-slate-400" : style.tone} ${info.sample ? "border-dashed" : ""}`}
       trigger={
         <>

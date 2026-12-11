@@ -20,11 +20,11 @@ function generic(metadata: Metadata) {
   expect(metadata.openGraph?.url).toBe(`${SITE}/which-ruck`);
   expect(metadata.openGraph?.images).toEqual([
     expect.objectContaining({
-      url: `${SITE}/brand/footynomics-social-share-1200x630.png`,
+      url: `${SITE}/share/footynomics-1200x630.jpg`,
     }),
   ]);
   expect(metadata.twitter?.images).toEqual([
-    `${SITE}/brand/footynomics-social-share-1200x630.png`,
+    `${SITE}/share/footynomics-1200x630.jpg`,
   ]);
 }
 
@@ -49,9 +49,9 @@ describe("which-ruck link preview metadata", () => {
     expect(metadata.openGraph?.description).toBe(description);
     expect(metadata.openGraph?.images).toEqual([
       {
-        url: `${SITE}/rucks/heathen.png`,
-        width: 896,
-        height: 1200,
+        url: `${SITE}/share/rucks/heathen.jpg`,
+        width: 1200,
+        height: 630,
         alt: `${heathen.name}, ${heathen.archetype}`,
       },
     ]);
@@ -59,7 +59,7 @@ describe("which-ruck link preview metadata", () => {
       card: "summary_large_image",
       title: `${title} | Footynomics`,
       description,
-      images: [`${SITE}/rucks/heathen.png`],
+      images: [`${SITE}/share/rucks/heathen.jpg`],
     });
   });
 

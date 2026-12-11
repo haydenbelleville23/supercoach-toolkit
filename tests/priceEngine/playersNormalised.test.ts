@@ -12,6 +12,7 @@ import {
 } from "@/lib/supercoach/publicPlayerState";
 
 import type { SuperCoachPlayer } from "@/types/supercoach";
+import { PLAYERS_COMPLETE_AVAILABLE, PLAYERS_COMPLETE_FILE } from "../helpers/lfsData";
 
 const NORMALISED_FILE = path.resolve("data/2026/players-normalised.json");
 
@@ -28,9 +29,9 @@ const REMOVED_FIELDS = [
 ];
 
 describe("players-normalised.json", () => {
-  it("matches a fresh normalisation of players-complete.json", () => {
+  it.skipIf(!PLAYERS_COMPLETE_AVAILABLE)("matches a fresh normalisation of players-complete.json", () => {
     const raw = JSON.parse(
-      readFileSync(path.resolve("data/2026/players-complete.json"), "utf8"),
+      readFileSync(PLAYERS_COMPLETE_FILE, "utf8"),
     ) as SuperCoachPlayer[];
 
     const normalised = raw.map((player) => normaliseSuperCoachPlayer(player));
@@ -52,8 +53,8 @@ describe("players-normalised.json", () => {
     }
   });
 
-  it("is built from a players-complete.json with no subscriber fields", () => {
-    const text = readFileSync(path.resolve("data/2026/players-complete.json"), "utf8");
+  it.skipIf(!PLAYERS_COMPLETE_AVAILABLE)("is built from a players-complete.json with no subscriber fields", () => {
+    const text = readFileSync(PLAYERS_COMPLETE_FILE, "utf8");
 
     for (const field of REMOVED_FIELDS) {
       expect(text, field).not.toContain(`"${field}"`);
