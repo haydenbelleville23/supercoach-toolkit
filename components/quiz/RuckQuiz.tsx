@@ -1,8 +1,13 @@
 "use client";
 
+import { Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import Confetti from "@/components/quiz/Confetti";
 import RuckCard from "@/components/quiz/RuckCard";
+import RuckReveal from "@/components/quiz/RuckReveal";
+import { REEL_MS } from "@/lib/quiz/revealTiming";
+import { confettiColours } from "@/lib/quiz/ruckColours";
 import { ruckQuiz } from "@/lib/quiz/ruckQuiz";
 import { scoreQuiz } from "@/lib/quiz/scoreQuiz";
 import {
@@ -11,12 +16,19 @@ import {
   WHICH_RUCK_PATH,
 } from "@/lib/quiz/share";
 import type { QuizAnswers, QuizOutcome } from "@/lib/quiz/types";
+import { useQuizSound } from "@/lib/quiz/useQuizSound";
 import { SITE_NAME } from "@/lib/site";
+import { useMediaQuery } from "@/lib/ui/useMediaQuery";
 
 type Screen =
   | { kind: "start" }
   | { kind: "question"; index: number }
-  | { kind: "result"; winner: QuizOutcome; runnerUp: QuizOutcome | null };
+  // The suspense before the result (components/quiz/RuckReveal.tsx). The
+  // screen moves on to "result" once, so a re-render never replays it.
+  | { kind: "reveal"; winner: QuizOutcome }
+  | { kind: "result"; winner: QuizOutcome };
+
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 const buttonBase =
   "rounded-lg px-5 py-3 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 motion-safe:transition";
@@ -35,6 +47,10 @@ export default function RuckQuiz() {
   const [answers, setAnswers] = useState<QuizAnswers>({});
   const [shareStatus, setShareStatus] = useState<string | null>(null);
   const [fallbackText, setFallbackText] = useState<string | null>(null);
+  const reducedMotion = useMediaQuery(REDUCED_MOTION, false);
+  const sound = useQuizSound();
+  // The confetti burst when the reel lands (never with reduced motion).
+  const [confetti, setConfetti] = useState<{ key: string; colours: string[] } | null>(null);
 
   // Move focus to each new screen's heading so keyboard and screen reader
   // users land on the new question (skipped on first render).
@@ -99,15 +115,29 @@ export default function RuckQuiz() {
   }
 
   function start() {
+    // A tap: the one moment audio may be unlocked, if the sound is on.
+    if (sound.enabled) sound.unlock();
     setAnswers({});
     clearShare();
     setScreen({ kind: "question", index: 0 });
   }
 
   function playAgain() {
+    sound.stop();
+    setConfetti(null);
     setAnswers({});
     clearShare();
     setScreen({ kind: "start" });
+  }
+
+  function revealDone(winner: QuizOutcome, skipped: boolean) {
+    if (skipped) {
+      sound.stop();
+      setConfetti(null);
+    }
+    setScreen((current) =>
+      current.kind === "reveal" && current.winner.id === winner.id ? { kind: "result", winner } : current,
+    );
   }
 
   function choose(questionIndex: number, optionId: string) {
@@ -121,9 +151,9 @@ export default function RuckQuiz() {
       return;
     }
 
-    const { winner, runnerUp } = scoreQuiz(ruckQuiz, next);
+    const { winner } = scoreQuiz(ruckQuiz, next);
 
-    setScreen({ kind: "result", winner, runnerUp });
+    setScreen({ kind: "reveal", winner });
   }
 
   function back(questionIndex: number) {
@@ -164,8 +194,27 @@ export default function RuckQuiz() {
     }
   }
 
+  const soundToggle = (
+    <button
+      type="button"
+      data-reveal-keep
+      onClick={sound.toggle}
+      aria-pressed={sound.enabled}
+      className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-slate-300 hover:text-white focus-visible:outline-2 focus-visible:outline-violet-400"
+    >
+      {sound.enabled ? (
+        <Volume2 aria-hidden="true" className="h-4 w-4" />
+      ) : (
+        <VolumeX aria-hidden="true" className="h-4 w-4" />
+      )}
+      Sound {sound.enabled ? "on" : "off"}
+    </button>
+  );
+
+  let body: React.ReactNode;
+
   if (screen.kind === "start") {
-    return (
+    body = (
       <div className="text-center">
         <p className="text-sm font-semibold uppercase tracking-widest text-violet-400">
           Just for fun
@@ -184,20 +233,19 @@ export default function RuckQuiz() {
         <button type="button" onClick={start} className={`mt-8 ${primaryButton}`}>
           Start the quiz
         </button>
-        <p className="mt-6 text-xs text-slate-400">
-          Nothing is saved or sent anywhere. Your answers stay on this device.
+        <div className="mt-4">{soundToggle}</div>
+        <p className="mt-4 text-xs text-slate-400">
+          Your answers aren&apos;t saved or sent anywhere. They stay on this device.
         </p>
       </div>
     );
-  }
-
-  if (screen.kind === "question") {
+  } else if (screen.kind === "question") {
     const { index } = screen;
     const question = questions[index];
     const selected = answers[question.id];
     const progress = ((index + 1) / questions.length) * 100;
 
-    return (
+    body = (
       <div>
         <div className="flex items-center justify-between gap-4">
           <button
@@ -280,66 +328,94 @@ export default function RuckQuiz() {
         )}
       </div>
     );
+  } else if (screen.kind === "reveal") {
+    const { winner } = screen;
+
+    body = (
+      <>
+        <div className="mb-2 flex justify-end">{soundToggle}</div>
+        <RuckReveal
+          key={winner.id}
+          outcomes={ruckQuiz.outcomes}
+          winner={winner}
+          reducedMotion={reducedMotion}
+          headingRef={headingRef}
+          onReelStart={() => sound.play(REEL_MS / 1000)}
+          onLand={() => setConfetti({ key: winner.id, colours: confettiColours(winner.id) })}
+          onDone={(skipped) => revealDone(winner, skipped)}
+        />
+      </>
+    );
+  } else {
+    const { winner } = screen;
+
+    body = (
+      <div className="animate-[quiz-fade-in_300ms_ease-out]">
+        {/* Announced once the result is in (the reveal announced "Reading your answers…"). */}
+        <p role="status" className="sr-only">
+          Your ruck is {winner.name}, {winner.archetype}.
+        </p>
+        <p
+          aria-hidden="true"
+          className="text-center text-sm font-semibold uppercase tracking-widest text-violet-400"
+        >
+          Your ruck is
+        </p>
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="mt-2 text-center text-4xl font-extrabold tracking-tight focus:outline-none sm:text-5xl"
+        >
+          {winner.name}
+        </h1>
+        <p className="mt-2 text-center text-xl font-semibold text-violet-200">
+          {winner.archetype}
+        </p>
+        <p className="mt-1 text-center text-sm text-slate-400">{winner.club}</p>
+
+        <div className="mx-auto mt-6 max-w-md">
+          <RuckCard key={winner.id} outcome={winner} />
+        </div>
+
+        <p className="mt-6 leading-7 text-slate-300">{winner.description}</p>
+
+        <div className="mt-8 flex flex-wrap gap-3">
+          <button type="button" onClick={playAgain} className={primaryButton}>
+            Play again
+          </button>
+          <button
+            type="button"
+            onClick={() => share(winner)}
+            className={secondaryButton}
+          >
+            Share result
+          </button>
+        </div>
+
+        <div aria-live="polite" className="mt-4 text-sm text-slate-300">
+          {shareStatus && <p>{shareStatus}</p>}
+          {fallbackText && (
+            <textarea
+              readOnly
+              rows={3}
+              value={fallbackText}
+              aria-label="Message and link to share your result"
+              onFocus={(event) => event.currentTarget.select()}
+              className="mt-2 w-full resize-none rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100"
+            />
+          )}
+        </div>
+      </div>
+    );
   }
 
-  const { winner, runnerUp } = screen;
-
   return (
-    <div>
-      <p className="text-center text-sm font-semibold uppercase tracking-widest text-violet-400">
-        Your ruck is
-      </p>
-      <h1
-        ref={headingRef}
-        tabIndex={-1}
-        className="mt-2 text-center text-4xl font-extrabold tracking-tight focus:outline-none sm:text-5xl"
-      >
-        {winner.name}
-      </h1>
-      <p className="mt-2 text-center text-xl font-semibold text-violet-200">
-        {winner.archetype}
-      </p>
-      <p className="mt-1 text-center text-sm text-slate-400">{winner.club}</p>
-
-      <div className="mx-auto mt-6 max-w-md">
-        <RuckCard key={winner.id} outcome={winner} />
-      </div>
-
-      <p className="mt-6 leading-7 text-slate-300">{winner.description}</p>
-
-      {runnerUp && (
-        <p className="mt-4 rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm text-slate-300">
-          <span className="font-semibold text-white">Runner-up:</span>{" "}
-          {runnerUp.name}, {runnerUp.archetype}
-        </p>
+    <>
+      {body}
+      {/* Outside the screens, so it keeps falling as the result appears. */}
+      {confetti && !reducedMotion && (
+        <Confetti key={confetti.key} colours={confetti.colours} onDone={() => setConfetti(null)} />
       )}
-
-      <div className="mt-8 flex flex-wrap gap-3">
-        <button type="button" onClick={playAgain} className={primaryButton}>
-          Play again
-        </button>
-        <button
-          type="button"
-          onClick={() => share(winner)}
-          className={secondaryButton}
-        >
-          Share result
-        </button>
-      </div>
-
-      <div aria-live="polite" className="mt-4 text-sm text-slate-300">
-        {shareStatus && <p>{shareStatus}</p>}
-        {fallbackText && (
-          <textarea
-            readOnly
-            rows={3}
-            value={fallbackText}
-            aria-label="Message and link to share your result"
-            onFocus={(event) => event.currentTarget.select()}
-            className="mt-2 w-full resize-none rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100"
-          />
-        )}
-      </div>
-    </div>
+    </>
   );
 }

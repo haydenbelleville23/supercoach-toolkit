@@ -28,8 +28,7 @@ export function rankOutcomes(
  * answer names a question or option that is not in the quiz.
  *
  * If a chosen option has forceOutcomeId, that outcome wins regardless of
- * score (the first such answer, in question order). The runner-up is the
- * best of the remaining outcomes by the normal rules.
+ * score (the first such answer, in question order).
  */
 export function scoreQuiz(quiz: Quiz, answers: QuizAnswers): QuizResult {
   const scores: Record<string, number> = {};
@@ -73,9 +72,8 @@ export function scoreQuiz(quiz: Quiz, answers: QuizAnswers): QuizResult {
   const ranked = rankOutcomes(quiz, scores);
   const winner =
     (forcedId && quiz.outcomes.find((o) => o.id === forcedId)) || ranked[0];
-  const runnerUp = ranked.find((o) => o.id !== winner.id) ?? null;
 
-  return { winner, runnerUp, forced: winner.id === forcedId, scores };
+  return { winner, forced: winner.id === forcedId, scores };
 }
 
 /** Finds an outcome by an untrusted id (e.g. from the URL). Null if unknown. */

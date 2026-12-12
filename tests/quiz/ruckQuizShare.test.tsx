@@ -19,7 +19,7 @@ function setNavigator(key: "share" | "clipboard", value: unknown) {
   Object.defineProperty(navigator, key, { value, configurable: true, writable: true });
 }
 
-/** Answers every question with its first option, ending on the result. */
+/** Answers every question with its first option, then skips the reveal to the result. */
 function playThrough() {
   fireEvent.click(screen.getByRole("button", { name: "Start the quiz" }));
 
@@ -27,7 +27,7 @@ function playThrough() {
     fireEvent.click(screen.getAllByRole("button", { pressed: false })[0]);
   }
 
-
+  fireEvent.click(screen.getByRole("button", { name: "Skip" }));
 }
 
 function resultOutcome() {

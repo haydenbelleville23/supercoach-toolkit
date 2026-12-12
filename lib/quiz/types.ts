@@ -44,8 +44,6 @@ export type QuizAnswers = Record<string, string>;
 
 export type QuizResult = {
   winner: QuizOutcome;
-  /** Best of the rest by the same rules. Null only for a single-outcome quiz. */
-  runnerUp: QuizOutcome | null;
   /** True when an option with forceOutcomeId decided the winner. */
   forced: boolean;
   /** Total points per outcome id, every outcome included. */

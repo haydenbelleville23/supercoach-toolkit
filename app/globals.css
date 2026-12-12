@@ -187,3 +187,31 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* "Which ruck are you?" reveal (components/quiz/RuckReveal.tsx). */
+@keyframes quiz-reel-tick {
+  from {
+    transform: translateY(-6%);
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes quiz-flip {
+  from {
+    transform: perspective(900px) rotateY(90deg);
+  }
+  to {
+    transform: perspective(900px) rotateY(0deg);
+  }
+}
+@keyframes quiz-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

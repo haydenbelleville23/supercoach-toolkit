@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { parseQuiz } from "@/lib/quiz/parseQuiz";
 import { ruckQuiz } from "@/lib/quiz/ruckQuiz";
-import { findOutcome, scoreQuiz } from "@/lib/quiz/scoreQuiz";
+import { findOutcome, rankOutcomes, scoreQuiz } from "@/lib/quiz/scoreQuiz";
 import type { QuizAnswers } from "@/lib/quiz/types";
 
 function outcome(id: string, tier: number) {
@@ -74,13 +74,13 @@ describe("scoreQuiz", () => {
     expect(result.scores.low).toBe(3);
     expect(result.scores.high).toBe(3);
     expect(result.winner.id).toBe("high");
-    expect(result.runnerUp?.id).toBe("low");
+    expect(rankOutcomes(smallQuiz, result.scores).map((o) => o.id)).toEqual(["high", "low", "mid"]);
   });
 
-  it("gives the runner-up as the second best", () => {
+  it("has no runner-up in the result", () => {
     const result = scoreQuiz(smallQuiz, { q1: "A", q2: "A" });
 
-    expect(result.runnerUp?.id).toBe("mid");
+    expect(Object.keys(result).sort()).toEqual(["forced", "scores", "winner"]);
   });
 
   it("gives Cox over the Heathen on the all-D path", () => {
@@ -90,7 +90,8 @@ describe("scoreQuiz", () => {
     expect(result.scores.cox).toBe(10);
     expect(result.scores.heathen).toBe(10);
     expect(result.winner.id).toBe("cox");
-    expect(result.runnerUp?.id).toBe("heathen");
+    // Tied on 10: Cox's tier wins the tie-break.
+    expect(rankOutcomes(ruckQuiz, result.scores)[1].id).toBe("heathen");
   });
 
   it("returns the Heathen for Q7's forced option even when others score more", () => {
@@ -102,8 +103,6 @@ describe("scoreQuiz", () => {
     expect(unforced.winner.id).not.toBe("heathen");
     expect(result.winner.id).toBe("heathen");
     expect(result.forced).toBe(true);
-    // The runner-up ignores the forced result and is the normal leader.
-    expect(result.runnerUp?.id).toBe(unforced.winner.id);
   });
 
   it("rejects answers that are not in the quiz", () => {
