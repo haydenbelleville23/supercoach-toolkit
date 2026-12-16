@@ -21,6 +21,8 @@ import {
   fixturesSource,
   playersFile,
   playersSource,
+  PREVIOUS_PLAYERS_SPECIFIER,
+  previousPlayersSource,
 } from "./lib/season/dataSource";
 import { checkDebugSettings } from "./lib/season/buildGuards";
 import { securityHeaders } from "./lib/securityHeaders";
@@ -76,6 +78,14 @@ if (SEASON_YEAR !== BASE_DATA_SEASON) {
 if (players.file !== playersFile(BASE_DATA_SEASON)) {
   resolveAlias[`@/${playersFile(BASE_DATA_SEASON)}`] = `./${players.file}`;
 }
+
+// Last season's players for Fixture Difficulty's preseason values, only
+// when the shown season has its own players file (a no-data stub otherwise).
+resolveAlias[PREVIOUS_PLAYERS_SPECIFIER] = `./${previousPlayersSource({
+  season: SEASON_YEAR,
+  playersSeason: playersDataSeason,
+  exists: existsSync,
+})}`;
 
 if (asOfRound !== null) {
   execFileSync(

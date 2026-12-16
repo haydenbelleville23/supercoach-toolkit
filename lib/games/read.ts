@@ -70,7 +70,11 @@ export function readRoundGames(season: number, round: number): RoundGamesFile | 
     ...check.value,
     games: check.value.games.map((game) => ({
       ...game,
-      players: { home: game.players.home.map(withCleanName), away: game.players.away.map(withCleanName) },
+      // Files built before feed ids were added have none (no Projector link).
+      players: {
+        home: game.players.home.map((p) => ({ ...withCleanName(p), feedId: p.feedId ?? null })),
+        away: game.players.away.map((p) => ({ ...withCleanName(p), feedId: p.feedId ?? null })),
+      },
     })),
   };
 }

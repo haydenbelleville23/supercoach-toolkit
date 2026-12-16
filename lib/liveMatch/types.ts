@@ -6,7 +6,8 @@ export type LivePlayerProjection = {
   liveScore: number;
 
   currentPrice: number;
-  currentBreakEven: number;
+  /** Null for a player with no breakeven yet (built from the list alone). */
+  currentBreakEven: number | null;
 
   projectedPrice: number;
   projectedPriceChange: number;

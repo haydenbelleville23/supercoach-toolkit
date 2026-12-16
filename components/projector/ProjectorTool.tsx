@@ -19,19 +19,22 @@ import { playerRepository } from "@/lib/repository/PlayerRepository";
 
 import type { ProjectionMode } from "@/lib/projector/projectionModes";
 import type { SeasonProjectionRow } from "@/types/projection";
+import { resolvePlayerParam } from "@/lib/players/playerLink";
+import { SEASON_YEAR } from "@/data/season";
 
 const players = playerRepository.getAll();
 
 /**
- * Opens the player named in ?player=ID (links from Cash Cows and Live
- * Scores), falling back to the first player. Keyed on the id so following
- * a link to another player starts fresh.
+ * Opens the player named in ?p=<feed_id> (links from Cash Cows, Live,
+ * Results and the Watchlist; stable across seasons), or a legacy
+ * ?player=<id> while the season shown is 2026 (lib/players/playerLink.ts).
+ * Anything else falls back to the first player, with no error. Keyed on
+ * the id so following a link to another player starts fresh.
  */
 export default function ProjectorToolFromUrl() {
-  const requestedId = Number(useSearchParams().get("player"));
+  const requested = resolvePlayerParam(useSearchParams(), players, SEASON_YEAR);
 
-  const initialPlayerId =
-    playerRepository.getById(requestedId)?.id ?? players[0].id;
+  const initialPlayerId = requested?.id ?? players[0].id;
 
   return (
     <ProjectorTool

@@ -40,6 +40,9 @@ function checkPlayer(raw: unknown, where: string, errors: string[]) {
   if (typeof raw.team !== "string") errors.push(`${where}.team must be text.`);
   if (!Array.isArray(raw.positions)) errors.push(`${where}.positions must be a list.`);
   if (!isNum(raw.score)) errors.push(`${where}.score must be a number.`);
+  if (raw.feedId !== undefined && raw.feedId !== null && (typeof raw.feedId !== "string" || !/^\d+$/.test(raw.feedId))) {
+    errors.push(`${where}.feedId must be digits or null.`);
+  }
   for (const key of NULLABLE_PLAYER_NUMBERS) {
     if (!isNullableNum(raw[key])) errors.push(`${where}.${key} must be a number or null.`);
   }

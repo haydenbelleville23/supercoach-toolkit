@@ -6,6 +6,9 @@ export type QuizOutcome = {
   archetype: string;
   /** Lower tiers win ties first, in the order meta.tierPriorityOrder gives. */
   tier: number;
+  /** The club's code in lib/teams.ts; null for an outcome with no club (the Ruck Heathen). */
+  clubCode: string | null;
+  /** What's shown: the club's name from lib/teams.ts, or the outcome's own text when it has no club. */
   club: string;
   description: string;
 };

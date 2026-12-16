@@ -81,3 +81,24 @@ export const PLAYERS_ARE_SAMPLE: boolean = process.env.PLAYERS_ARE_SAMPLE === "t
  * tests and scripts read the 2026 file directly.
  */
 export const PLAYERS_DATA_SEASON: number = Number(process.env.PLAYERS_DATA_SEASON) || BASE_DATA_SEASON;
+
+export const PREVIOUS_PLAYERS_SPECIFIER = "previous-season-players";
+export const NO_PREVIOUS_PLAYERS_FILE = "lib/season/no-previous-players.json";
+
+/**
+ * Last season's players file, for Fixture Difficulty's preseason values,
+ * when the season shown has its own players file (so last season's isn't
+ * the one loaded). Otherwise the no-data stub, so nothing extra is bundled.
+ */
+export function previousPlayersSource({
+  season,
+  playersSeason: loadedSeason,
+  exists,
+}: {
+  season: number;
+  /** The season of the players file the app loads. */
+  playersSeason: number;
+  exists: (file: string) => boolean;
+}): string {
+  return loadedSeason === season && exists(playersFile(season - 1)) ? playersFile(season - 1) : NO_PREVIOUS_PLAYERS_FILE;
+}

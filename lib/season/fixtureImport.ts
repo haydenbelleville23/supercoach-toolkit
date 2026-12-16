@@ -19,7 +19,7 @@ export const SUPERCOACH_TEAM_IDS: Readonly<Record<string, number>> = {
 };
 
 /** Team names as the downloaded fixture files write them. */
-const SUPERCOACH_TEAM_NAMES: Readonly<Record<string, string>> = {
+export const SUPERCOACH_TEAM_NAMES: Readonly<Record<string, string>> = {
   ADE: "Adelaide", BRL: "Brisbane", CAR: "Carlton", COL: "Collingwood", ESS: "Essendon",
   FRE: "Fremantle", GEE: "Geelong", GCS: "Gold Coast", GWS: "GWS Giants", HAW: "Hawthorn",
   MEL: "Melbourne", NTH: "North Melbourne", PTA: "Port Adelaide", RIC: "Richmond",

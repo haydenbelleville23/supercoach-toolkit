@@ -28,8 +28,12 @@ export type Player = {
   recentScores: number[];
   history: PlayerHistoryRow[];
 
-  /** Our scaled engine's breakeven for the next round (0 if none). */
-  breakeven: number;
+  /**
+   * Our scaled engine's breakeven for the next round (0 if none). Null for a
+   * player built from the season's list alone (no details yet): shown as a
+   * dash.
+   */
+  breakeven: number | null;
 
   /**
    * Percentage of teams that own the player. No public source is wired in

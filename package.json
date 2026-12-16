@@ -16,7 +16,7 @@
     "test": "vitest",
     "test:ui": "vitest --ui",
     "download:players": "node scripts/downloadPlayerDetails.mjs",
-    "build:players": "node scripts/buildPlayersDataset.mjs && node scripts/build-players-normalised.ts",
+    "build:players": "node scripts/build-players.mjs",
     "download:fixtures": "node scripts/downloadFixtures.mjs",
     "update:weekly": "node scripts/update-weekly.mjs",
     "download:history": "node scripts/downloadHistory.mjs",

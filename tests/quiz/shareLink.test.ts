@@ -40,6 +40,7 @@ describe("which-ruck share link", () => {
       id: "heathen",
       name: "Test Ruck",
       archetype: "The Archetype",
+      clubCode: null,
       tier: 1,
       club: "Club",
       description: "",

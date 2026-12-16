@@ -6,9 +6,11 @@
  *   node scripts/buildPlayersDataset.mjs --season 2027
  *
  * The player list: data/{season}/players-list.json when it exists (the
- * public list saved by `npm run new-season -- players`; every listed player
- * must have a detail file, or nothing is written), else the ids already in
- * the detail folder (2026). Each player's
+ * public list saved by `npm run new-season -- players`), else the ids
+ * already in the detail folder (2026). With a list, listed players without
+ * a detail file are left out here and built from the list alone by
+ * build-players-normalised.ts (list-first); --from-list skips the details
+ * entirely. Each player's
  * round-by-round records (the detail file's player_stats) are stored as
  * player_stat_history, which the normaliser reads. Subscriber-only
  * SuperCoach fields are stripped defensively, although the public
@@ -32,6 +34,7 @@ function argValue(name) {
 }
 
 const seasonArg = argValue("season");
+const FROM_LIST = process.argv.includes("--from-list");
 const SEASON = seasonArg === undefined ? ACTIVE_SEASON : Number(seasonArg);
 
 if (!Number.isInteger(SEASON) || SEASON < 2020 || SEASON > 2100) {
@@ -145,23 +148,29 @@ async function main() {
 
   console.log(`Season ${SEASON}; players from ${listedIds ? path.relative(process.cwd(), PLAYERS_LIST_FILE) : path.relative(process.cwd(), PLAYER_DETAILS_DIRECTORY)}`);
 
+  let detailIds = ids;
   if (listedIds) {
-    const saved = new Set(await readKnownPlayerIds());
-    const missing = listedIds.filter((id) => !saved.has(id));
+    // List-first: details only add history, so missing ones are fine.
+    const saved = new Set(FROM_LIST ? [] : await readKnownPlayerIds());
+    detailIds = listedIds.filter((id) => saved.has(id));
+    const missing = listedIds.length - detailIds.length;
 
-    if (missing.length > 0) {
-      console.error("");
-      console.error(
-        `Dataset NOT written: ${missing.length} listed player(s) have no detail file: ` +
-          `${missing.slice(0, 20).join(", ")}${missing.length > 20 ? ", ..." : ""}.`,
+    if (FROM_LIST) console.log("--from-list: detail files are not read.");
+    if (missing > 0) {
+      console.log(
+        `${missing} of ${listedIds.length} listed player(s) have no detail file: build-players-normalised.ts builds them from the list alone.`,
       );
-      console.error(`Run \`npm run new-season -- details --season ${SEASON}\` and try again.`);
-      process.exitCode = 1;
+    }
+    if (detailIds.length === 0) {
+      // An empty dataset, so a stale one can't be used.
+      await mkdir(path.dirname(OUTPUT_FILE), { recursive: true });
+      await writeFile(OUTPUT_FILE, "[]\n", "utf8");
+      console.log(`No detail files used: wrote an empty ${path.relative(process.cwd(), OUTPUT_FILE)}.`);
       return;
     }
   }
 
-  if (ids.length === 0) {
+  if (detailIds.length === 0) {
     throw new Error(
       `No player detail files in ${PLAYER_DETAILS_DIRECTORY}. ` +
         "The player list is seeded from that folder, and there is no " +
@@ -174,7 +183,7 @@ async function main() {
   const completePlayers = [];
   const invalidDetails = [];
 
-  for (const id of ids) {
+  for (const id of detailIds) {
     const detailFile = path.join(PLAYER_DETAILS_DIRECTORY, `${id}.json`);
 
     try {
@@ -195,7 +204,7 @@ async function main() {
   ).length;
 
   console.log("");
-  console.log(`Detail files found:         ${ids.length}`);
+  console.log(`Detail files found:         ${detailIds.length}`);
   console.log(`Complete players:           ${completePlayers.length}`);
   console.log(`Players with match history: ${playersWithMatchHistory}`);
   console.log(`Invalid details:            ${invalidDetails.length}`);
@@ -229,7 +238,8 @@ async function main() {
   const report = {
     season: SEASON,
     generatedAt: new Date().toISOString(),
-    detailFilesFound: ids.length,
+    detailFilesFound: detailIds.length,
+    listedPlayers: listedIds ? listedIds.length : null,
     completePlayers: completePlayers.length,
     playersWithMatchHistory,
     invalidDetails,

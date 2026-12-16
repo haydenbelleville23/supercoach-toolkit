@@ -45,7 +45,7 @@ export default function ProjectorPage() {
         {/* The season so far stays viewable; there are just no rounds left to project. */}
         {IS_SEASON_COMPLETE && <SeasonCompleteNotice tool="Price Projector" className="mb-4" />}
 
-        {/* Reads ?player=ID, so it renders on the client below this boundary. */}
+        {/* Reads ?p=<feed_id> (or a legacy ?player=ID in 2026), so it renders on the client below this boundary. */}
         <Suspense fallback={<ProjectorToolFallback />}>
           <ProjectorToolFromUrl />
         </Suspense>

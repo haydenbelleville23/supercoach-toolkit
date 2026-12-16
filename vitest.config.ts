@@ -11,6 +11,9 @@ export default defineConfig({
       "availability-snapshot": path.resolve(__dirname, "lib/availability/no-data.json"),
       // Likewise the Live page's sample feed: tests pass feeds in explicitly.
       "live-sample-feed": path.resolve(__dirname, "lib/liveMatch/no-live-sample.json"),
+      // Last season's players (Fixture Difficulty in a preseason with this
+      // season's players in): tests that need it mock it.
+      "previous-season-players": path.resolve(__dirname, "lib/season/no-previous-players.json"),
     },
   },
   test: {
