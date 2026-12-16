@@ -1,35 +1,32 @@
 import { formatMoney } from "@/lib/format";
+import { seasonStatLabels } from "@/lib/projector/seasonStatLabels";
+import type { Player } from "@/types/player";
 
 type PlayerStatsProps = {
-  price: number;
-  breakeven: number;
-  games: number;
-  average: number;
-  average3: number;
-  average5: number;
-  /** Null until a public ownership source is wired in; hidden when null. */
-  ownership: number | null;
+  player: Pick<
+    Player,
+    "price" | "breakeven" | "games" | "average" | "average3" | "average5" | "previousGames" | "previousAverage" | "ownership"
+  >;
 };
 
-export default function PlayerStats({
-  price,
-  breakeven,
-  games,
-  average,
-  average3,
-  average5,
-  ownership,
-}: PlayerStatsProps) {
+/**
+ * The engine page's stat cards. No games this season: last season's
+ * average ("2026 avg") and dashes, never 0.0; no breakeven yet: a dash.
+ */
+export default function PlayerStats({ player }: PlayerStatsProps) {
+  const stats = seasonStatLabels(player);
+  const averageLabel = player.games > 0 ? "Average" : stats.average.label;
+
   return (
     <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-      <Stat label="Price" value={formatMoney(price)} />
-      <Stat label="Breakeven" value={breakeven.toString()} />
-      <Stat label="Average" value={average.toFixed(1)} />
-      <Stat label="Games" value={games.toString()} />
-      <Stat label="3 Round Avg" value={average3.toFixed(1)} />
-      <Stat label="5 Round Avg" value={average5.toFixed(1)} />
-      {ownership !== null && (
-        <Stat label="Ownership" value={`${ownership.toFixed(1)}%`} />
+      <Stat label="Price" value={formatMoney(player.price)} />
+      <Stat label="Breakeven" value={player.breakeven === null ? "-" : player.breakeven.toString()} />
+      <Stat label={averageLabel} value={stats.average.value} />
+      <Stat label="Games" value={player.games.toString()} />
+      <Stat label="3 Round Avg" value={stats.average3} />
+      <Stat label="5 Round Avg" value={stats.average5} />
+      {player.ownership !== null && (
+        <Stat label="Ownership" value={`${player.ownership.toFixed(1)}%`} />
       )}
     </div>
   );
