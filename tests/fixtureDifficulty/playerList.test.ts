@@ -46,10 +46,12 @@ describe("the Fixture Difficulty player list (npm run docs:fixture-players)", ()
   });
 
   it("matches the committed docs (regenerate with npm run docs:fixture-players)", () => {
-    const md = readFileSync("docs/fixture-difficulty-players.md", "utf8");
+    // Line endings ignored (Git may check the files out with CRLF on Windows).
+    const read = (file: string) => readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+    const md = read("docs/fixture-difficulty-players.md");
     expect(md).toContain(`Included players: ${list.includedPlayers}. By group: ${POSITION_GROUPS.map((g) => `${g} ${list.byGroup[g].length}`).join(", ")}.`);
     expect(md).toContain("Season of data: **2026**");
-    expect(readFileSync("docs/fixture-difficulty-players.csv", "utf8")).toBe(playerListCsv(list));
+    expect(read("docs/fixture-difficulty-players.csv")).toBe(playerListCsv(list));
   });
 
   it("refuses to run without the calculation's shared filter", () => {
