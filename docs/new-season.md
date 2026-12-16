@@ -19,16 +19,16 @@ nothing on the live site until you switch it.
 ## What a preseason looks like
 
 - **Fixture Difficulty** works. Opponent difficulty comes from last
-  season's final data, applied to the new fixtures, labelled "Based on 2026
-  results; updates as 2027 scores arrive". Every round is shown from Round 0,
-  with byes, Rest and Next 5. Without last season's data, the fixtures are
-  shown without values, and the page says so.
-- **Home page**: a banner says the fixtures are in and that prices and
-  players open when AFL SuperCoach launches. The tiles stay.
+  season's final data, applied to the new fixtures (rules:
+  [fixture-difficulty.md](fixture-difficulty.md)). Every round with
+  fixtures is shown, with byes, Rest and Next 5. Without last season's
+  data, the fixtures are shown without values, and the page says so.
+- **Home page**: the tiles, with no banner.
 - **Projector, Cash Cows, Trade Planner, My Team and Live Scores** show a
   notice linking to Fixture Difficulty, instead of last season's prices.
 - **Results** opens on the latest season with completed games (last
-  season), and the season switcher stays.
+  season). The Year selector lists this season too ("No games yet" until
+  it has some), and the year is in the address (`?year=2026`).
 - **Saved teams and plans are per season.** 2026 keeps its saved team under
   the key it always had. 2027 starts empty, and nothing is migrated. A
   "start from your 2026 team" option would be a later feature.
@@ -261,15 +261,15 @@ ids.
 ## What the site shows for a new season
 
 - **No players file yet:** the Projector, Cash Cows, Trade Planner, My
-  Team and Live Scores show the preseason notice. The home banner says
-  "2027 fixtures are in" only when the 2027 fixtures are loaded, otherwise
-  "Fixtures are coming".
-- **Players file, before Round 1:** the tools work with 2027's prices, with
-  a note: "Before Round 1: projections use last season's averages". A
-  returning player with fewer than 3 games projects at last season's
-  average shrunk toward the pool average, w = prevGames / (prevGames + 8)
-  (lib/planner/projectionConfig.ts), blended with his own games until he
-  has 3; a player with no history stays at 50. Such scores carry
+  Team and Live Scores show the preseason notice. The home page has no
+  banner.
+- **Players file, before Round 1:** the tools work with 2027's prices (no
+  note). A returning player with fewer than 3 games projects at last
+  season's average shrunk toward the season's target (2026: the pool
+  average; 2027: 50; PRIOR_SEASON_SHRINK_TARGET), w = prevGames /
+  (prevGames + 8) (lib/planner/projectionConfig.ts), blended with his own
+  games until he has 3; a player with no history stays at 50. Cash Cows
+  shows a player without two scores the breakeven for his third game. Such scores carry
   "based on last season" in their accessible label (screen readers), and
   the PROJ / Score column tooltips say "Before Round 1 this uses last
   season's average"; overrides win.
@@ -307,7 +307,8 @@ The sample is made from our 2026 data: each player's Round 24 price is his
 figures, plus six invented rookies with no history. It loads only with
 `DEBUG_SEASON=2027` and no real `data/2027/players-normalised.json`, is
 labelled "Sample 2027 data (invented, for testing)" in the debug banner
-and the before-Round-1 note, and never loads in production (a test checks).
+and an amber label on the tools, and never loads in production (a test
+checks).
 
 ## Launch day (when AFL SuperCoach opens 2027)
 
@@ -361,9 +362,9 @@ Then, in this order:
 2. Change `ACTIVE_SEASON` to 2027 in `lib/season/seasonYear.ts` (on a branch).
 3. Merge to main.
 4. Check the deployment: the build log has no "Build stopped by the debug
-   settings" error; the live site has the home banner ("2027 prices are
-   in"), the tools with the before-Round-1 note (and "based on last season"
-   in the PROJ tooltip), Fixture Difficulty on the 2027 fixtures, Results on 2026, no
+   settings" error; the live site has the tools on 2027 prices (with
+   "based on last season" in the PROJ tooltip), no home banner, Fixture
+   Difficulty on the 2027 fixtures, Results on 2026, no
    debug banner, and Live Scores quiet until 2027 games start (the feed is
    `liveScoring2027.json`, built from the season; another season's games
    are ignored).
