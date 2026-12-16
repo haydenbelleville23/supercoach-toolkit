@@ -1,0 +1,1828 @@
+{
+  "version": 1,
+  "season": 2027,
+  "at": "2026-12-16T07:53:24.842Z",
+  "source": "file:scripts/output/new-season/2027/teampicker-players.json",
+  "anomalies": [],
+  "forced": false,
+  "contentChecks": [
+    {
+      "name": "at least 20 players not in 2026",
+      "ok": true,
+      "detail": "89 players aren't in the 2026 list."
+    },
+    {
+      "name": "at least 95% of players have a price",
+      "ok": true,
+      "detail": "791 of 791 (100.0%) have a price."
+    },
+    {
+      "name": "no more than 90% of linked players at their 2026 round-24 price",
+      "ok": true,
+      "detail": "32 of 702 (4.6%) have the same price as their 2026 round-24 price."
+    }
+  ],
+  "count": 791,
+  "previousCount": null,
+  "added": [],
+  "removed": [],
+  "teamChanges": [],
+  "positionChanges": [],
+  "priorSeason": 2026,
+  "linkedToPrior": 702,
+  "sameIdAsPrior": 54,
+  "unlinked": [
+    {
+      "id": 19,
+      "name": "Toby Krasna",
+      "team": "ADE",
+      "feedId": "1037420"
+    },
+    {
+      "id": 20,
+      "name": "Xavier Ladbrook",
+      "team": "ADE",
+      "feedId": "1037545"
+    },
+    {
+      "id": 38,
+      "name": "Sam Tassone",
+      "team": "ADE",
+      "feedId": "1040547"
+    },
+    {
+      "id": 40,
+      "name": "Cody Templeton",
+      "team": "ADE",
+      "feedId": "1037538"
+    },
+    {
+      "id": 42,
+      "name": "Kobe Williams",
+      "team": "ADE",
+      "feedId": "1030423"
+    },
+    {
+      "id": 58,
+      "name": "Joshua Edwards",
+      "team": "BRL",
+      "feedId": "1020610"
+    },
+    {
+      "id": 59,
+      "name": "Kodah Edwards",
+      "team": "BRL",
+      "feedId": "1031518"
+    },
+    {
+      "id": 75,
+      "name": "Kai Parker",
+      "team": "BRL",
+      "feedId": "1037605"
+    },
+    {
+      "id": 77,
+      "name": "Jackson Phillips",
+      "team": "BRL",
+      "feedId": "1037578"
+    },
+    {
+      "id": 81,
+      "name": "Archie Spencer",
+      "team": "BRL",
+      "feedId": "1037556"
+    },
+    {
+      "id": 84,
+      "name": "Archie van Dyk",
+      "team": "BRL",
+      "feedId": "1031550"
+    },
+    {
+      "id": 104,
+      "name": "Ethan Herbert",
+      "team": "CAR",
+      "feedId": "1031631"
+    },
+    {
+      "id": 109,
+      "name": "Jai Leach",
+      "team": "CAR",
+      "feedId": "1044005"
+    },
+    {
+      "id": 120,
+      "name": "Marcus Prasad",
+      "team": "CAR",
+      "feedId": "1034617"
+    },
+    {
+      "id": 123,
+      "name": "Harvey Spawton-Guy",
+      "team": "CAR",
+      "feedId": "1038416"
+    },
+    {
+      "id": 124,
+      "name": "Cody Walker",
+      "team": "CAR",
+      "feedId": "1030409"
+    },
+    {
+      "id": 126,
+      "name": "Jackson Watkins",
+      "team": "CAR",
+      "feedId": "1037558"
+    },
+    {
+      "id": 141,
+      "name": "Sam Gayfer",
+      "team": "COL",
+      "feedId": "1037608"
+    },
+    {
+      "id": 148,
+      "name": "Gus Kennedy",
+      "team": "COL",
+      "feedId": "1037577"
+    },
+    {
+      "id": 149,
+      "name": "Jordan Knapp",
+      "team": "COL",
+      "feedId": "1037553"
+    },
+    {
+      "id": 150,
+      "name": "Koby LeCras",
+      "team": "COL",
+      "feedId": "1038270"
+    },
+    {
+      "id": 168,
+      "name": "Sonny Smiler",
+      "team": "COL",
+      "feedId": "1042540"
+    },
+    {
+      "id": 183,
+      "name": "Harvie Cooke",
+      "team": "ESS",
+      "feedId": "1041672"
+    },
+    {
+      "id": 185,
+      "name": "Boston Dowling",
+      "team": "ESS",
+      "feedId": "1027884"
+    },
+    {
+      "id": 186,
+      "name": "Ethan Drever",
+      "team": "ESS",
+      "feedId": "1037576"
+    },
+    {
+      "id": 190,
+      "name": "Archie Elliott",
+      "team": "ESS",
+      "feedId": "1041636"
+    },
+    {
+      "id": 196,
+      "name": "Blake Justice",
+      "team": "ESS",
+      "feedId": "1037429"
+    },
+    {
+      "id": 199,
+      "name": "Nathan Kreuger",
+      "team": "ESS",
+      "feedId": "997254"
+    },
+    {
+      "id": 208,
+      "name": "Jack Pickett",
+      "team": "ESS",
+      "feedId": "1037590"
+    },
+    {
+      "id": 214,
+      "name": "Tyler Sellers",
+      "team": "ESS",
+      "feedId": "1031819"
+    },
+    {
+      "id": 221,
+      "name": "Dominic Bedendo",
+      "team": "FRE",
+      "feedId": "1015822"
+    },
+    {
+      "id": 231,
+      "name": "George Dimer",
+      "team": "FRE",
+      "feedId": "1041723"
+    },
+    {
+      "id": 238,
+      "name": "Kane Johnston",
+      "team": "FRE",
+      "feedId": "1016493"
+    },
+    {
+      "id": 242,
+      "name": "Jake Medved",
+      "team": "FRE",
+      "feedId": "1046418"
+    },
+    {
+      "id": 261,
+      "name": "Finlay Yeo",
+      "team": "FRE",
+      "feedId": "1041329"
+    },
+    {
+      "id": 281,
+      "name": "Liam Jones",
+      "team": "GCS",
+      "feedId": "281078"
+    },
+    {
+      "id": 299,
+      "name": "Leo Steed",
+      "team": "GCS",
+      "feedId": "1038007"
+    },
+    {
+      "id": 319,
+      "name": "Max Downes",
+      "team": "GEE",
+      "feedId": "1037602"
+    },
+    {
+      "id": 326,
+      "name": "Lachlan Hicks",
+      "team": "GEE",
+      "feedId": "1037603"
+    },
+    {
+      "id": 331,
+      "name": "Anthony Long",
+      "team": "GEE",
+      "feedId": "1035998"
+    },
+    {
+      "id": 345,
+      "name": "Charlie Robbins",
+      "team": "GEE",
+      "feedId": "1037559"
+    },
+    {
+      "id": 347,
+      "name": "Zach Stevens",
+      "team": "GEE",
+      "feedId": "1045597"
+    },
+    {
+      "id": 356,
+      "name": "James Bell",
+      "team": "GWS",
+      "feedId": "1002291"
+    },
+    {
+      "id": 364,
+      "name": "Kallan Dawson",
+      "team": "GWS",
+      "feedId": "1012144"
+    },
+    {
+      "id": 366,
+      "name": "Jake Eime",
+      "team": "GWS",
+      "feedId": "1035920"
+    },
+    {
+      "id": 380,
+      "name": "Jacob Marron",
+      "team": "GWS",
+      "feedId": "1036600"
+    },
+    {
+      "id": 381,
+      "name": "Ethan Matthews",
+      "team": "GWS",
+      "feedId": "1038215"
+    },
+    {
+      "id": 383,
+      "name": "Alex Mirkov",
+      "team": "GWS",
+      "feedId": "1023446"
+    },
+    {
+      "id": 391,
+      "name": "Andrio Sousa",
+      "team": "GWS",
+      "feedId": "1041570"
+    },
+    {
+      "id": 400,
+      "name": "Keenan Boi",
+      "team": "HAW",
+      "feedId": "1034648"
+    },
+    {
+      "id": 412,
+      "name": "Cooper Hodge",
+      "team": "HAW",
+      "feedId": "1038142"
+    },
+    {
+      "id": 419,
+      "name": "Albert Macgowan",
+      "team": "HAW",
+      "feedId": "1037564"
+    },
+    {
+      "id": 433,
+      "name": "Benji Van Rooyen",
+      "team": "HAW",
+      "feedId": "1038289"
+    },
+    {
+      "id": 440,
+      "name": "Lochie Burrows",
+      "team": "MEL",
+      "feedId": "1041714"
+    },
+    {
+      "id": 447,
+      "name": "Ben Forster",
+      "team": "MEL",
+      "feedId": "1045792"
+    },
+    {
+      "id": 450,
+      "name": "Mitchell Harris",
+      "team": "MEL",
+      "feedId": "1032336"
+    },
+    {
+      "id": 474,
+      "name": "Kaie Sullivan",
+      "team": "MEL",
+      "feedId": "1041575"
+    },
+    {
+      "id": 493,
+      "name": "George Gale",
+      "team": "NTH",
+      "feedId": "1038274"
+    },
+    {
+      "id": 501,
+      "name": "Seb Marsic",
+      "team": "NTH",
+      "feedId": "1043914"
+    },
+    {
+      "id": 502,
+      "name": "Aidan McCartney",
+      "team": "NTH",
+      "feedId": "1038261"
+    },
+    {
+      "id": 524,
+      "name": "Wil Antrobus",
+      "team": "PTA",
+      "feedId": "1041574"
+    },
+    {
+      "id": 530,
+      "name": "Douglas Cochrane",
+      "team": "PTA",
+      "feedId": "1031466"
+    },
+    {
+      "id": 543,
+      "name": "Wil Malady",
+      "team": "PTA",
+      "feedId": "1037540"
+    },
+    {
+      "id": 547,
+      "name": "Gabriel Patterson",
+      "team": "PTA",
+      "feedId": "1031603"
+    },
+    {
+      "id": 555,
+      "name": "Clancy Snell",
+      "team": "PTA",
+      "feedId": "1041621"
+    },
+    {
+      "id": 561,
+      "name": "Angus White",
+      "team": "PTA",
+      "feedId": "1031553"
+    },
+    {
+      "id": 571,
+      "name": "Evan Boyle",
+      "team": "RIC",
+      "feedId": "1049694"
+    },
+    {
+      "id": 575,
+      "name": "Arki Butler",
+      "team": "RIC",
+      "feedId": "1037557"
+    },
+    {
+      "id": 577,
+      "name": "Patrick Carr",
+      "team": "RIC",
+      "feedId": "1048567"
+    },
+    {
+      "id": 581,
+      "name": "Harry Franz",
+      "team": "RIC",
+      "feedId": "1031592"
+    },
+    {
+      "id": 592,
+      "name": "Cameron Maynard",
+      "team": "RIC",
+      "feedId": "1042839"
+    },
+    {
+      "id": 608,
+      "name": "Harry Van Hattum",
+      "team": "RIC",
+      "feedId": "1037616"
+    },
+    {
+      "id": 610,
+      "name": "Noah Williams",
+      "team": "RIC",
+      "feedId": "1037575"
+    },
+    {
+      "id": 615,
+      "name": "Tyson Bradley",
+      "team": "STK",
+      "feedId": "1037570"
+    },
+    {
+      "id": 631,
+      "name": "Lewis Houndsome",
+      "team": "STK",
+      "feedId": "1037615"
+    },
+    {
+      "id": 648,
+      "name": "Gus Teixeira",
+      "team": "STK",
+      "feedId": "1041710"
+    },
+    {
+      "id": 680,
+      "name": "Mason McGroder",
+      "team": "SYD",
+      "feedId": "1038264"
+    },
+    {
+      "id": 685,
+      "name": "Caylen Murray",
+      "team": "SYD",
+      "feedId": "1034661"
+    },
+    {
+      "id": 697,
+      "name": "Brady Wright",
+      "team": "SYD",
+      "feedId": "1027717"
+    },
+    {
+      "id": 706,
+      "name": "Cooper Craig-Peters",
+      "team": "WBD",
+      "feedId": "1002993"
+    },
+    {
+      "id": 712,
+      "name": "Sam Devers",
+      "team": "WBD",
+      "feedId": "1041592"
+    },
+    {
+      "id": 714,
+      "name": "Khaled El Souki",
+      "team": "WBD",
+      "feedId": "1034618"
+    },
+    {
+      "id": 733,
+      "name": "Jack Riding",
+      "team": "WBD",
+      "feedId": "1031799"
+    },
+    {
+      "id": 743,
+      "name": "Harper Banfield",
+      "team": "WCE",
+      "feedId": "1039056"
+    },
+    {
+      "id": 765,
+      "name": "Cody Lee",
+      "team": "WCE",
+      "feedId": "1043039"
+    },
+    {
+      "id": 771,
+      "name": "Heath Mellody",
+      "team": "WCE",
+      "feedId": "1041295"
+    },
+    {
+      "id": 781,
+      "name": "Jake Soutar",
+      "team": "WCE",
+      "feedId": "1032723"
+    },
+    {
+      "id": 790,
+      "name": "Finbarr Roarty",
+      "team": "COL",
+      "feedId": "1049558"
+    },
+    {
+      "id": 791,
+      "name": "Ollie Purcell",
+      "team": "HAW",
+      "feedId": "1049559"
+    }
+  ],
+  "teamChangesSincePrior": [
+    {
+      "id": 8,
+      "name": "Harry Cunningham",
+      "from": "SYD",
+      "to": "ADE"
+    },
+    {
+      "id": 90,
+      "name": "Joel Amartey",
+      "from": "SYD",
+      "to": "CAR"
+    },
+    {
+      "id": 118,
+      "name": "Wil Parker",
+      "from": "COL",
+      "to": "CAR"
+    },
+    {
+      "id": 128,
+      "name": "Lachie Whitfield",
+      "from": "GWS",
+      "to": "CAR"
+    },
+    {
+      "id": 144,
+      "name": "Jesse Hogan",
+      "from": "GWS",
+      "to": "COL"
+    },
+    {
+      "id": 160,
+      "name": "Lachie Neale",
+      "from": "BRL",
+      "to": "COL"
+    },
+    {
+      "id": 165,
+      "name": "Flynn Riley",
+      "from": "CAR",
+      "to": "COL"
+    },
+    {
+      "id": 174,
+      "name": "Bailey Banfield",
+      "from": "FRE",
+      "to": "ESS"
+    },
+    {
+      "id": 177,
+      "name": "Jack Bowes",
+      "from": "GEE",
+      "to": "ESS"
+    },
+    {
+      "id": 182,
+      "name": "Keidean Coleman",
+      "from": "BRL",
+      "to": "ESS"
+    },
+    {
+      "id": 268,
+      "name": "Sam Butler",
+      "from": "HAW",
+      "to": "GCS"
+    },
+    {
+      "id": 291,
+      "name": "Scott Pendlebury",
+      "from": "COL",
+      "to": "GCS"
+    },
+    {
+      "id": 298,
+      "name": "Aidan Schubert",
+      "from": "HAW",
+      "to": "GCS"
+    },
+    {
+      "id": 322,
+      "name": "Toby Greene",
+      "from": "GWS",
+      "to": "GEE"
+    },
+    {
+      "id": 333,
+      "name": "Rowan Marshall",
+      "from": "STK",
+      "to": "GEE"
+    },
+    {
+      "id": 344,
+      "name": "Jordan Ridley",
+      "from": "ESS",
+      "to": "GEE"
+    },
+    {
+      "id": 407,
+      "name": "Josh Goater",
+      "from": "NTH",
+      "to": "HAW"
+    },
+    {
+      "id": 414,
+      "name": "Ben King",
+      "from": "GCS",
+      "to": "HAW"
+    },
+    {
+      "id": 423,
+      "name": "Zach Merrett",
+      "from": "ESS",
+      "to": "HAW"
+    },
+    {
+      "id": 445,
+      "name": "Zane Duursma",
+      "from": "NTH",
+      "to": "MEL"
+    },
+    {
+      "id": 463,
+      "name": "Will McLachlan",
+      "from": "BRL",
+      "to": "MEL"
+    },
+    {
+      "id": 469,
+      "name": "Bodie Ryan",
+      "from": "HAW",
+      "to": "MEL"
+    },
+    {
+      "id": 482,
+      "name": "Nick Blakey",
+      "from": "SYD",
+      "to": "NTH"
+    },
+    {
+      "id": 497,
+      "name": "Darragh Joyce",
+      "from": "BRL",
+      "to": "NTH"
+    },
+    {
+      "id": 510,
+      "name": "Samson Ryan",
+      "from": "RIC",
+      "to": "NTH"
+    },
+    {
+      "id": 518,
+      "name": "Elijah Tsatas",
+      "from": "ESS",
+      "to": "NTH"
+    },
+    {
+      "id": 539,
+      "name": "Isaac Keeler",
+      "from": "STK",
+      "to": "PTA"
+    },
+    {
+      "id": 548,
+      "name": "Luke Pedlar",
+      "from": "ADE",
+      "to": "PTA"
+    },
+    {
+      "id": 572,
+      "name": "Kieren Briggs",
+      "from": "GWS",
+      "to": "RIC"
+    },
+    {
+      "id": 596,
+      "name": "Nathan O'Driscoll",
+      "from": "FRE",
+      "to": "RIC"
+    },
+    {
+      "id": 635,
+      "name": "Sam Marshall",
+      "from": "BRL",
+      "to": "STK"
+    },
+    {
+      "id": 640,
+      "name": "Max Ramsden",
+      "from": "HAW",
+      "to": "STK"
+    },
+    {
+      "id": 646,
+      "name": "Jake Stringer",
+      "from": "GWS",
+      "to": "STK"
+    },
+    {
+      "id": 674,
+      "name": "Mitch Knevitt",
+      "from": "GEE",
+      "to": "SYD"
+    },
+    {
+      "id": 702,
+      "name": "Zak Butters",
+      "from": "PTA",
+      "to": "WBD"
+    },
+    {
+      "id": 703,
+      "name": "Jordon Butts",
+      "from": "ADE",
+      "to": "WBD"
+    },
+    {
+      "id": 727,
+      "name": "Finn Maginness",
+      "from": "HAW",
+      "to": "WBD"
+    },
+    {
+      "id": 731,
+      "name": "Hudson O'Keeffe",
+      "from": "CAR",
+      "to": "WBD"
+    },
+    {
+      "id": 777,
+      "name": "Trent Rivers",
+      "from": "MEL",
+      "to": "WCE"
+    },
+    {
+      "id": 783,
+      "name": "Jack Viney",
+      "from": "MEL",
+      "to": "WCE"
+    }
+  ],
+  "positionChangesSincePrior": [
+    {
+      "id": 5,
+      "name": "Brayden Cook",
+      "from": "MID/FWD",
+      "to": "MID"
+    },
+    {
+      "id": 11,
+      "name": "Billy Dowling",
+      "from": "MID/FWD",
+      "to": "MID"
+    },
+    {
+      "id": 13,
+      "name": "Charlie Edwards",
+      "from": "DEF/MID",
+      "to": "MID"
+    },
+    {
+      "id": 15,
+      "name": "Hugo Hall-Kahan",
+      "from": "DEF/MID",
+      "to": "DEF"
+    },
+    {
+      "id": 30,
+      "name": "Luke Nankervis",
+      "from": "DEF/MID",
+      "to": "DEF"
+    },
+    {
+      "id": 34,
+      "name": "Josh Rachele",
+      "from": "FWD/MID",
+      "to": "FWD"
+    },
+    {
+      "id": 35,
+      "name": "Izak Rankine",
+      "from": "MID/FWD",
+      "to": "MID"
+    },
+    {
+      "id": 37,
+      "name": "Jake Soligo",
+      "from": "FWD/MID",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 56,
+      "name": "Sam Draper",
+      "from": "RUC/FWD",
+      "to": "RUC"
+    },
+    {
+      "id": 60,
+      "name": "Koby Evans",
+      "from": "MID",
+      "to": "FWD"
+    },
+    {
+      "id": 63,
+      "name": "Ty Gallop",
+      "from": "FWD/DEF",
+      "to": "DEF"
+    },
+    {
+      "id": 68,
+      "name": "Luke Lloyd",
+      "from": "FWD",
+      "to": "DEF"
+    },
+    {
+      "id": 91,
+      "name": "Talor Byrne",
+      "from": "MID/FWD",
+      "to": "FWD"
+    },
+    {
+      "id": 92,
+      "name": "Matthew Carroll",
+      "from": "DEF/MID",
+      "to": "MID"
+    },
+    {
+      "id": 93,
+      "name": "Adam Cerra",
+      "from": "MID",
+      "to": "DEF/MID"
+    },
+    {
+      "id": 95,
+      "name": "Matthew Cottrell",
+      "from": "MID/FWD",
+      "to": "FWD"
+    },
+    {
+      "id": 101,
+      "name": "Oliver Florent",
+      "from": "MID/DEF",
+      "to": "DEF"
+    },
+    {
+      "id": 106,
+      "name": "Oliver Hollands",
+      "from": "DEF/MID",
+      "to": "MID"
+    },
+    {
+      "id": 107,
+      "name": "Jack Ison",
+      "from": "MID",
+      "to": "FWD"
+    },
+    {
+      "id": 111,
+      "name": "Mitch McGovern",
+      "from": "DEF/FWD",
+      "to": "FWD"
+    },
+    {
+      "id": 121,
+      "name": "Liam Reidy",
+      "from": "RUC/FWD",
+      "to": "RUC"
+    },
+    {
+      "id": 122,
+      "name": "Jagga Smith",
+      "from": "FWD/MID",
+      "to": "MID"
+    },
+    {
+      "id": 131,
+      "name": "Angus Anderson",
+      "from": "FWD/MID",
+      "to": "FWD"
+    },
+    {
+      "id": 138,
+      "name": "Harry DeMattia",
+      "from": "MID",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 152,
+      "name": "Ned Long",
+      "from": "FWD/MID",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 154,
+      "name": "Zac McCarthy",
+      "from": "RUC/FWD",
+      "to": "FWD/RUC"
+    },
+    {
+      "id": 170,
+      "name": "Oscar Steene",
+      "from": "RUC/FWD",
+      "to": "RUC"
+    },
+    {
+      "id": 171,
+      "name": "Sam Swadling",
+      "from": "MID",
+      "to": "DEF/MID"
+    },
+    {
+      "id": 181,
+      "name": "Angus Clarke",
+      "from": "DEF/MID",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 184,
+      "name": "Archer Day-Wicks",
+      "from": "FWD/MID",
+      "to": "FWD"
+    },
+    {
+      "id": 187,
+      "name": "Sam Durham",
+      "from": "MID/FWD",
+      "to": "MID"
+    },
+    {
+      "id": 191,
+      "name": "Jacob Farrow",
+      "from": "DEF/MID",
+      "to": "DEF"
+    },
+    {
+      "id": 195,
+      "name": "Harrison Jones",
+      "from": "MID/FWD",
+      "to": "DEF"
+    },
+    {
+      "id": 198,
+      "name": "Max Kondogiannis",
+      "from": "DEF",
+      "to": "MID"
+    },
+    {
+      "id": 200,
+      "name": "Kyle Langford",
+      "from": "FWD/MID",
+      "to": "DEF/FWD"
+    },
+    {
+      "id": 205,
+      "name": "Jayden Nguyen",
+      "from": "DEF",
+      "to": "DEF/FWD"
+    },
+    {
+      "id": 216,
+      "name": "Dyson Sharp",
+      "from": "FWD/MID",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 222,
+      "name": "Shai Bolton",
+      "from": "MID/FWD",
+      "to": "MID"
+    },
+    {
+      "id": 224,
+      "name": "Jaren Carr",
+      "from": "FWD",
+      "to": "MID"
+    },
+    {
+      "id": 228,
+      "name": "Mason Cox",
+      "from": "RUC/FWD",
+      "to": "FWD/RUC"
+    },
+    {
+      "id": 235,
+      "name": "Michael Frederick",
+      "from": "FWD/MID",
+      "to": "FWD"
+    },
+    {
+      "id": 247,
+      "name": "Murphy Reid",
+      "from": "FWD/MID",
+      "to": "FWD"
+    },
+    {
+      "id": 250,
+      "name": "Christopher Scerri",
+      "from": "MID/FWD",
+      "to": "FWD"
+    },
+    {
+      "id": 252,
+      "name": "Jeremy Sharp",
+      "from": "MID",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 269,
+      "name": "Sam Clohesy",
+      "from": "MID",
+      "to": "DEF/MID"
+    },
+    {
+      "id": 275,
+      "name": "Will Graham",
+      "from": "FWD/MID",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 278,
+      "name": "Bailey Humphrey",
+      "from": "MID/FWD",
+      "to": "FWD"
+    },
+    {
+      "id": 290,
+      "name": "Dylan Patterson",
+      "from": "DEF",
+      "to": "FWD"
+    },
+    {
+      "id": 293,
+      "name": "Wil Powell",
+      "from": "DEF/MID",
+      "to": "DEF"
+    },
+    {
+      "id": 298,
+      "name": "Aidan Schubert",
+      "from": "RUC/FWD",
+      "to": "FWD"
+    },
+    {
+      "id": 303,
+      "name": "Zeke Uwland",
+      "from": "DEF/MID",
+      "to": "MID"
+    },
+    {
+      "id": 310,
+      "name": "Tanner Bruhn",
+      "from": "DEF/MID",
+      "to": "DEF"
+    },
+    {
+      "id": 313,
+      "name": "Jhye Clark",
+      "from": "MID/FWD",
+      "to": "DEF"
+    },
+    {
+      "id": 317,
+      "name": "Sam De Koning",
+      "from": "DEF",
+      "to": "DEF/RUC"
+    },
+    {
+      "id": 322,
+      "name": "Toby Greene",
+      "from": "FWD/MID",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 324,
+      "name": "Jack Henry",
+      "from": "DEF/MID",
+      "to": "DEF"
+    },
+    {
+      "id": 329,
+      "name": "Max Holmes",
+      "from": "DEF/MID",
+      "to": "MID"
+    },
+    {
+      "id": 333,
+      "name": "Rowan Marshall",
+      "from": "RUC/FWD",
+      "to": "RUC"
+    },
+    {
+      "id": 338,
+      "name": "Oisin Mullin",
+      "from": "DEF/MID",
+      "to": "MID"
+    },
+    {
+      "id": 351,
+      "name": "Leek Aleer",
+      "from": "DEF",
+      "to": "RUC"
+    },
+    {
+      "id": 362,
+      "name": "Brent Daniels",
+      "from": "FWD/MID",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 371,
+      "name": "Riley Hamilton",
+      "from": "MID/FWD",
+      "to": "FWD"
+    },
+    {
+      "id": 372,
+      "name": "Oliver Hannaford",
+      "from": "MID/FWD",
+      "to": "FWD"
+    },
+    {
+      "id": 378,
+      "name": "James Leake",
+      "from": "DEF/FWD",
+      "to": "DEF"
+    },
+    {
+      "id": 382,
+      "name": "Toby McMullin",
+      "from": "MID",
+      "to": "DEF"
+    },
+    {
+      "id": 384,
+      "name": "Xavier O'Halloran",
+      "from": "MID/FWD",
+      "to": "MID"
+    },
+    {
+      "id": 388,
+      "name": "Jake Riccardi",
+      "from": "RUC/FWD",
+      "to": "FWD/RUC"
+    },
+    {
+      "id": 394,
+      "name": "Harvey Thomas",
+      "from": "FWD/MID",
+      "to": "MID"
+    },
+    {
+      "id": 399,
+      "name": "Max Beattie",
+      "from": "MID/FWD",
+      "to": "FWD"
+    },
+    {
+      "id": 403,
+      "name": "Jack Dalton",
+      "from": "MID",
+      "to": "FWD"
+    },
+    {
+      "id": 408,
+      "name": "Oliver Greeves",
+      "from": "MID",
+      "to": "FWD"
+    },
+    {
+      "id": 411,
+      "name": "Matt Hill",
+      "from": "DEF",
+      "to": "FWD"
+    },
+    {
+      "id": 421,
+      "name": "William McCabe",
+      "from": "DEF",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 436,
+      "name": "Josh Weddle",
+      "from": "DEF/MID",
+      "to": "DEF"
+    },
+    {
+      "id": 443,
+      "name": "Paddy Cross",
+      "from": "FWD/MID",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 445,
+      "name": "Zane Duursma",
+      "from": "DEF/FWD",
+      "to": "FWD"
+    },
+    {
+      "id": 451,
+      "name": "Max Heath",
+      "from": "RUC/FWD",
+      "to": "RUC"
+    },
+    {
+      "id": 456,
+      "name": "Ed Langdon",
+      "from": "MID/FWD",
+      "to": "MID"
+    },
+    {
+      "id": 460,
+      "name": "Xavier Lindsay",
+      "from": "MID/DEF",
+      "to": "DEF"
+    },
+    {
+      "id": 466,
+      "name": "Harrison Petty",
+      "from": "FWD/DEF",
+      "to": "DEF/FWD"
+    },
+    {
+      "id": 467,
+      "name": "Kysaiah Pickett",
+      "from": "MID/FWD",
+      "to": "MID"
+    },
+    {
+      "id": 472,
+      "name": "Tom Sparrow",
+      "from": "FWD/MID",
+      "to": "MID"
+    },
+    {
+      "id": 476,
+      "name": "Koltyn Tholstrup",
+      "from": "FWD/DEF",
+      "to": "DEF"
+    },
+    {
+      "id": 479,
+      "name": "Caleb Windsor",
+      "from": "DEF/MID",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 483,
+      "name": "Tom Blamires",
+      "from": "MID/DEF",
+      "to": "MID"
+    },
+    {
+      "id": 491,
+      "name": "Wil Dawson",
+      "from": "DEF",
+      "to": "RUC"
+    },
+    {
+      "id": 506,
+      "name": "Finn O'Sullivan",
+      "from": "DEF/MID",
+      "to": "MID"
+    },
+    {
+      "id": 507,
+      "name": "Luke Parker",
+      "from": "MID/DEF",
+      "to": "DEF"
+    },
+    {
+      "id": 509,
+      "name": "Tom Powell",
+      "from": "MID/FWD",
+      "to": "FWD"
+    },
+    {
+      "id": 511,
+      "name": "Harry Sheezel",
+      "from": "MID/FWD",
+      "to": "MID"
+    },
+    {
+      "id": 512,
+      "name": "Jy Simpkin",
+      "from": "MID/FWD",
+      "to": "MID"
+    },
+    {
+      "id": 520,
+      "name": "Matt Whitlock",
+      "from": "DEF/FWD",
+      "to": "FWD"
+    },
+    {
+      "id": 525,
+      "name": "Xavier Bamert",
+      "from": "MID",
+      "to": "FWD"
+    },
+    {
+      "id": 528,
+      "name": "Jase Burgoyne",
+      "from": "DEF/MID",
+      "to": "MID"
+    },
+    {
+      "id": 529,
+      "name": "Darcy Byrne-Jones",
+      "from": "FWD/DEF",
+      "to": "DEF"
+    },
+    {
+      "id": 537,
+      "name": "Jason Horne-Francis",
+      "from": "MID/FWD",
+      "to": "MID"
+    },
+    {
+      "id": 540,
+      "name": "Josh Lai",
+      "from": "MID/DEF",
+      "to": "DEF"
+    },
+    {
+      "id": 541,
+      "name": "Jack Lukosius",
+      "from": "FWD",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 542,
+      "name": "Ewan Mackinlay",
+      "from": "FWD/MID",
+      "to": "MID"
+    },
+    {
+      "id": 544,
+      "name": "Todd Marshall",
+      "from": "FWD/DEF",
+      "to": "FWD"
+    },
+    {
+      "id": 545,
+      "name": "Christian Moraes",
+      "from": "FWD/MID",
+      "to": "FWD"
+    },
+    {
+      "id": 553,
+      "name": "Connor Rozee",
+      "from": "DEF/MID",
+      "to": "MID"
+    },
+    {
+      "id": 558,
+      "name": "Dante Visentini",
+      "from": "FWD/RUC",
+      "to": "RUC"
+    },
+    {
+      "id": 560,
+      "name": "Jacob Wehr",
+      "from": "DEF/MID",
+      "to": "MID"
+    },
+    {
+      "id": 569,
+      "name": "Noah Balta",
+      "from": "DEF/FWD",
+      "to": "DEF"
+    },
+    {
+      "id": 570,
+      "name": "Sam Banks",
+      "from": "DEF/MID",
+      "to": "DEF"
+    },
+    {
+      "id": 574,
+      "name": "Tom Burton",
+      "from": "MID",
+      "to": "FWD"
+    },
+    {
+      "id": 578,
+      "name": "Judson Clarke",
+      "from": "FWD",
+      "to": "MID"
+    },
+    {
+      "id": 583,
+      "name": "Campbell Gray",
+      "from": "DEF/RUC",
+      "to": "DEF"
+    },
+    {
+      "id": 585,
+      "name": "Sam Grlj",
+      "from": "DEF/MID",
+      "to": "DEF"
+    },
+    {
+      "id": 587,
+      "name": "Taj Hotton",
+      "from": "FWD",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 588,
+      "name": "Sam Lalor",
+      "from": "FWD/MID",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 597,
+      "name": "Zane Peucker",
+      "from": "MID/FWD",
+      "to": "FWD"
+    },
+    {
+      "id": 598,
+      "name": "Hugo Ralphsmith",
+      "from": "MID",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 601,
+      "name": "Noah Roberts-Thomson",
+      "from": "MID",
+      "to": "FWD"
+    },
+    {
+      "id": 602,
+      "name": "Jack Ross",
+      "from": "MID/FWD",
+      "to": "MID"
+    },
+    {
+      "id": 612,
+      "name": "Charlie Banfield",
+      "from": "MID/FWD",
+      "to": "MID"
+    },
+    {
+      "id": 617,
+      "name": "Ryan Byrnes",
+      "from": "DEF/MID",
+      "to": "MID"
+    },
+    {
+      "id": 619,
+      "name": "Hunter Clark",
+      "from": "MID",
+      "to": "DEF"
+    },
+    {
+      "id": 622,
+      "name": "Alex Dodson",
+      "from": "FWD",
+      "to": "RUC"
+    },
+    {
+      "id": 624,
+      "name": "Sam Flanders",
+      "from": "FWD/MID",
+      "to": "DEF/MID"
+    },
+    {
+      "id": 626,
+      "name": "Max Hall",
+      "from": "FWD/MID",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 630,
+      "name": "Bradley Hill",
+      "from": "MID/FWD",
+      "to": "DEF"
+    },
+    {
+      "id": 633,
+      "name": "Campbell Lake",
+      "from": "MID/FWD",
+      "to": "FWD"
+    },
+    {
+      "id": 639,
+      "name": "Mattaes Phillipou",
+      "from": "FWD/MID",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 647,
+      "name": "Alix Tauru",
+      "from": "DEF/FWD",
+      "to": "DEF"
+    },
+    {
+      "id": 649,
+      "name": "Tobie Travaglia",
+      "from": "DEF/MID",
+      "to": "DEF"
+    },
+    {
+      "id": 650,
+      "name": "Nasiah Wanganeen-Milera",
+      "from": "DEF/MID",
+      "to": "MID"
+    },
+    {
+      "id": 653,
+      "name": "Marcus Windhager",
+      "from": "MID/DEF",
+      "to": "DEF/MID"
+    },
+    {
+      "id": 654,
+      "name": "Mason Wood",
+      "from": "MID/FWD",
+      "to": "MID"
+    },
+    {
+      "id": 661,
+      "name": "Billy Cootee",
+      "from": "MID",
+      "to": "FWD"
+    },
+    {
+      "id": 672,
+      "name": "James Jordon",
+      "from": "MID/FWD",
+      "to": "MID"
+    },
+    {
+      "id": 674,
+      "name": "Mitch Knevitt",
+      "from": "MID",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 675,
+      "name": "Harry Kyle",
+      "from": "DEF/MID",
+      "to": "DEF"
+    },
+    {
+      "id": 676,
+      "name": "Peter Ladhams",
+      "from": "RUC/FWD",
+      "to": "RUC"
+    },
+    {
+      "id": 677,
+      "name": "Jake Lloyd",
+      "from": "MID/FWD",
+      "to": "FWD"
+    },
+    {
+      "id": 681,
+      "name": "Justin McInerney",
+      "from": "MID/FWD",
+      "to": "MID"
+    },
+    {
+      "id": 688,
+      "name": "Matt Roberts",
+      "from": "DEF/MID",
+      "to": "MID"
+    },
+    {
+      "id": 690,
+      "name": "James Rowbottom",
+      "from": "FWD/MID",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 691,
+      "name": "Jai Serong",
+      "from": "DEF/MID",
+      "to": "MID"
+    },
+    {
+      "id": 694,
+      "name": "Chad Warner",
+      "from": "MID/FWD",
+      "to": "MID"
+    },
+    {
+      "id": 695,
+      "name": "Corey Warner",
+      "from": "MID/FWD",
+      "to": "FWD"
+    },
+    {
+      "id": 699,
+      "name": "Lachlan Bramble",
+      "from": "DEF/FWD",
+      "to": "DEF"
+    },
+    {
+      "id": 700,
+      "name": "Connor Budarick",
+      "from": "FWD/DEF",
+      "to": "DEF"
+    },
+    {
+      "id": 704,
+      "name": "Lachlan Carmichael",
+      "from": "DEF/MID",
+      "to": "DEF"
+    },
+    {
+      "id": 711,
+      "name": "Sam Davidson",
+      "from": "MID/FWD",
+      "to": "MID"
+    },
+    {
+      "id": 715,
+      "name": "Louis Emmett",
+      "from": "RUC",
+      "to": "FWD/RUC"
+    },
+    {
+      "id": 718,
+      "name": "Riley Garcia",
+      "from": "MID/FWD",
+      "to": "MID"
+    },
+    {
+      "id": 719,
+      "name": "Cooper Hynes",
+      "from": "FWD/MID",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 721,
+      "name": "Arthur Jones",
+      "from": "MID/FWD",
+      "to": "FWD"
+    },
+    {
+      "id": 722,
+      "name": "Luke Kennedy",
+      "from": "MID",
+      "to": "FWD"
+    },
+    {
+      "id": 724,
+      "name": "Buku Khamis",
+      "from": "DEF/FWD",
+      "to": "DEF"
+    },
+    {
+      "id": 726,
+      "name": "Rory Lobb",
+      "from": "DEF",
+      "to": "DEF/RUC"
+    },
+    {
+      "id": 727,
+      "name": "Finn Maginness",
+      "from": "FWD",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 734,
+      "name": "Ryley Sanders",
+      "from": "MID/FWD",
+      "to": "MID"
+    },
+    {
+      "id": 740,
+      "name": "Bo Allan",
+      "from": "DEF/MID",
+      "to": "MID"
+    },
+    {
+      "id": 747,
+      "name": "Tom Cole",
+      "from": "DEF/FWD",
+      "to": "FWD"
+    },
+    {
+      "id": 750,
+      "name": "Cooper Duff-Tytler",
+      "from": "RUC/FWD",
+      "to": "FWD"
+    },
+    {
+      "id": 759,
+      "name": "Tom Gross",
+      "from": "MID/FWD",
+      "to": "FWD"
+    },
+    {
+      "id": 760,
+      "name": "Marcus Herbert",
+      "from": "MID",
+      "to": "DEF"
+    },
+    {
+      "id": 761,
+      "name": "Elijah Hewett",
+      "from": "MID",
+      "to": "MID/FWD"
+    },
+    {
+      "id": 762,
+      "name": "Brady Hough",
+      "from": "DEF/MID",
+      "to": "DEF"
+    },
+    {
+      "id": 763,
+      "name": "Jack Hutchinson",
+      "from": "MID",
+      "to": "FWD"
+    },
+    {
+      "id": 764,
+      "name": "Tim Kelly",
+      "from": "MID/FWD",
+      "to": "MID"
+    },
+    {
+      "id": 769,
+      "name": "Ryan Maric",
+      "from": "DEF/MID",
+      "to": "MID"
+    },
+    {
+      "id": 773,
+      "name": "Milan Murdock",
+      "from": "FWD/MID",
+      "to": "FWD"
+    },
+    {
+      "id": 778,
+      "name": "Deven Robertson",
+      "from": "FWD/MID",
+      "to": "MID"
+    },
+    {
+      "id": 785,
+      "name": "Bailey J. Williams",
+      "from": "RUC/FWD",
+      "to": "RUC"
+    },
+    {
+      "id": 787,
+      "name": "Elliot Yeo",
+      "from": "MID/FWD",
+      "to": "MID"
+    }
+  ]
+}

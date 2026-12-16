@@ -1,8 +1,131 @@
 {
   "version": 1,
   "season": 2027,
-  "baseMagicNumber": null,
-  "selected": null,
-  "updatedAt": null,
-  "methods": {}
+  "baseMagicNumber": 5521.65,
+  "selected": "launch-prices",
+  "updatedAt": "2026-12-16T07:53:59.192Z",
+  "methods": {
+    "launchPrices": {
+      "method": "launch-prices",
+      "snapshot": "2026-12-16-launch.json",
+      "minGames": 15,
+      "playersUsed": 356,
+      "averageSource": {
+        "list": 356,
+        "lastSeasonData": 0
+      },
+      "excluded": {
+        "notLaunchPrice": 0,
+        "tooFewGames": 251,
+        "noAverage": 184
+      },
+      "median": 5521.65,
+      "q1": 5521.3,
+      "q3": 5521.96,
+      "iqr": 0.67,
+      "wideSpread": false,
+      "mostDeviant": [
+        {
+          "id": 227,
+          "name": "Brennan Cox",
+          "team": "FRE",
+          "price": 333800,
+          "average": 60.44,
+          "games": 18,
+          "baseMN": 5522.83,
+          "offBy": 1.18
+        },
+        {
+          "id": 370,
+          "name": "Max Gruzewski",
+          "team": "GWS",
+          "price": 286800,
+          "average": 51.93,
+          "games": 15,
+          "baseMN": 5522.82,
+          "offBy": 1.17
+        },
+        {
+          "id": 453,
+          "name": "Matthew Jefferson",
+          "team": "MEL",
+          "price": 258800,
+          "average": 46.88,
+          "games": 16,
+          "baseMN": 5520.48,
+          "offBy": -1.17
+        },
+        {
+          "id": 618,
+          "name": "Anthony Caminiti",
+          "team": "STK",
+          "price": 232800,
+          "average": 42.17,
+          "games": 18,
+          "baseMN": 5520.51,
+          "offBy": -1.14
+        },
+        {
+          "id": 108,
+          "name": "Brodie Kemp",
+          "team": "CAR",
+          "price": 362700,
+          "average": 65.7,
+          "games": 23,
+          "baseMN": 5520.55,
+          "offBy": -1.1
+        },
+        {
+          "id": 585,
+          "name": "Sam Grlj",
+          "team": "RIC",
+          "price": 299000,
+          "average": 54.14,
+          "games": 21,
+          "baseMN": 5522.72,
+          "offBy": 1.07
+        },
+        {
+          "id": 711,
+          "name": "Sam Davidson",
+          "team": "WBD",
+          "price": 302700,
+          "average": 54.81,
+          "games": 16,
+          "baseMN": 5522.71,
+          "offBy": 1.07
+        },
+        {
+          "id": 719,
+          "name": "Cooper Hynes",
+          "team": "WBD",
+          "price": 284200,
+          "average": 51.48,
+          "games": 21,
+          "baseMN": 5520.59,
+          "offBy": -1.06
+        },
+        {
+          "id": 540,
+          "name": "Josh Lai",
+          "team": "PTA",
+          "price": 317600,
+          "average": 57.53,
+          "games": 19,
+          "baseMN": 5520.6,
+          "offBy": -1.05
+        },
+        {
+          "id": 56,
+          "name": "Sam Draper",
+          "team": "BRL",
+          "price": 395000,
+          "average": 71.55,
+          "games": 22,
+          "baseMN": 5520.61,
+          "offBy": -1.03
+        }
+      ]
+    }
+  }
 }
