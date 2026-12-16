@@ -6,7 +6,10 @@
  * counts, make no request and write nothing).
  *
  *   probe                     at most 6 public requests; raw responses to scripts/output/ (gitignored)
- *   players [--force]         the public player list -> data/{season}/players-list.json, diff and dated additions report
+ *   players [--force] [--file <path>] [--allow-path-year-mismatch]
+ *                             the public player list (or a saved file) -> data/{season}/players-list.json,
+ *                             diff and dated additions report; never writes under data/2026/
+ *   inspect --file <path>     offline report on a saved player list (counts, field names, numbers only)
  *   details [--refresh]       per-player public details for the listed players (resumable, gitignored)
  *   fixtures [--validate-only] [--allow-warnings]
  *                             runs downloadFixtures.mjs, then validates, derives byes and reports
@@ -15,6 +18,10 @@
  *   base-mn [--select launch-prices|price-changes] [--force]
  *                             estimates baseMN -> data/{season}/base-mn.json (no code is edited)
  *   status                    what exists for the season and the next command to run
+ *
+ * The players list path can be overridden with NEW_SEASON_PLAYERS_PATH
+ * (lib/newSeason/playersPath.ts); a non-default source (that, or --file)
+ * must pass content checks before anything is written.
  *
  * Network: public AFL SuperCoach endpoints only (lib/newSeason/http.ts).
  * Stops on 401, 403 or 429. Never scans or guesses player ids.
@@ -39,6 +46,17 @@ import {
   type BaseMnMethod,
 } from "./baseMn";
 import { validateRawFixtures } from "./fixtures";
+import { inspectList } from "./inspect";
+import { activeAdapter } from "./listAdapter";
+import {
+  mismatchedYears,
+  prepareRecords,
+  priorFinalPrices,
+  readListFile,
+  resolveListFile,
+  runContentChecks,
+} from "./listSource";
+import { PLAYERS_PATH_ENV, PlayersPathError, resolvePlayersSource, type PlayersSource } from "./playersPath";
 import { CapError, createPublicClient, StopError, type FetchLike, type HttpResult } from "./http";
 import {
   buildPlayersListFile,
@@ -64,13 +82,12 @@ import {
   isoDate,
   normaliseFeedId,
   playerDetailUrl,
-  playersListUrl,
   seasonPaths,
   stripSubscriberFields,
   type SeasonPaths,
 } from "./sources";
 
-export const COMMANDS = ["probe", "players", "details", "fixtures", "snapshot", "base-mn", "status"] as const;
+export const COMMANDS = ["probe", "players", "inspect", "details", "fixtures", "snapshot", "base-mn", "status"] as const;
 export type Command = (typeof COMMANDS)[number];
 
 /** Probe's whole budget, retries included. */
@@ -88,6 +105,8 @@ export interface Deps {
   /** Runs scripts/downloadFixtures.mjs with these arguments; returns its exit code. */
   runFixtureDownloader: (args: string[]) => number;
   activeSeason?: number;
+  /** NEW_SEASON_PLAYERS_PATH (undefined or empty: the default list path). */
+  playersPath?: string;
 }
 
 export interface Options {
@@ -100,6 +119,9 @@ export interface Options {
   allowWarnings: boolean;
   label: SnapshotLabel | null;
   select: BaseMnMethod | null;
+  /** players/inspect: a saved list to read instead of requesting one. */
+  file: string | null;
+  allowPathYearMismatch: boolean;
 }
 
 export function parseOptions(argv: string[], activeSeason: number): Options | string {
@@ -127,6 +149,11 @@ export function parseOptions(argv: string[], activeSeason: number): Options | st
     return `snapshot needs --label ${SNAPSHOT_LABELS.join("|")}.`;
   }
 
+  const file = value("file") ?? null;
+  if (rest.includes("--file") && (file === null || file.startsWith("--"))) return "--file needs a path.";
+  if (command === "inspect" && file === null) return "inspect needs --file <path> (a saved player list).";
+  if (file !== null && command !== "players" && command !== "inspect") return "--file is only for players and inspect.";
+
   const select = value("select") ?? null;
   if (select !== null && select !== "launch-prices" && select !== "price-changes") {
     return `--select must be launch-prices or price-changes (got "${select}").`;
@@ -142,6 +169,8 @@ export function parseOptions(argv: string[], activeSeason: number): Options | st
     allowWarnings: rest.includes("--allow-warnings"),
     label: label as SnapshotLabel | null,
     select: select as BaseMnMethod | null,
+    file,
+    allowPathYearMismatch: rest.includes("--allow-path-year-mismatch"),
   };
 }
 
@@ -198,6 +227,30 @@ function fieldNames(records: unknown[], sample = 50): string[] {
   return [...names].sort();
 }
 
+/** The players-list source, or null after reporting the broken rule. */
+function playersSource(o: Options, deps: Deps): PlayersSource | null {
+  try {
+    return resolvePlayersSource(o.season, deps.playersPath);
+  } catch (error) {
+    if (error instanceof PlayersPathError) {
+      deps.error(error.message);
+      return null;
+    }
+    throw error;
+  }
+}
+
+/** Last season's feed_ids and final prices, for the content checks and inspect. */
+function priorData(root: string, season: number) {
+  const prior = loadPriorSeason(root, season);
+  const normalised = readJson<unknown[]>(seasonPaths(root, season - 1).playersNormalised);
+  return {
+    season: prior.season,
+    feedIds: prior.players.size > 0 ? new Set(prior.players.keys()) : null,
+    finalPrices: priorFinalPrices(normalised),
+  };
+}
+
 function reportStop(deps: Deps, error: unknown, progress: string): number {
   if (error instanceof StopError) {
     deps.error(`Stopped: ${error.message}. ${progress} Don't retry or work around this.`);
@@ -216,11 +269,14 @@ function reportStop(deps: Deps, error: unknown, progress: string): number {
 
 async function probe(o: Options, deps: Deps, paths: SeasonPaths): Promise<number> {
   const prior = loadPriorSeason(deps.root, o.season);
-  const listUrl = playersListUrl(o.season);
+  const source = playersSource(o, deps);
+  if (!source) return 2;
+  const listUrl = source.url;
   const fixtureUrl = fixtureRoundUrl(o.season, 1);
 
   if (o.dryRun) {
     deps.log(`Dry run: probe for ${o.season} (no requests made). Budget: at most ${PROBE_MAX_REQUESTS} requests, retries included.`);
+    deps.log(`Players list path: ${source.pathTemplate}${source.overridden ? ` (from ${PLAYERS_PATH_ENV})` : " (default)"}`);
     deps.log(`  1. ${listUrl}`);
     deps.log(`  2. ${playerDetailUrl(o.season, 0).replace("/players/0?", "/players/{id}?")}  (one player linked to ${prior.season} by feed_id; ${prior.players.size} ${prior.season} players to link to)`);
     deps.log(`  3. ${fixtureUrl}`);
@@ -342,37 +398,115 @@ async function probe(o: Options, deps: Deps, paths: SeasonPaths): Promise<number
 }
 
 async function players(o: Options, deps: Deps, paths: SeasonPaths): Promise<number> {
-  const url = playersListUrl(o.season);
+  // 2026's files are final: this command never writes under data/2026/.
+  if (path.resolve(paths.dir) === path.resolve(deps.root, "data", "2026")) {
+    deps.error("The players command never writes under data/2026/. Nothing was written.");
+    return 1;
+  }
+
   const previous = readJson<PlayersListFile>(paths.playersList);
 
+  // Where the list comes from: a saved file (no request), or the URL.
+  let source: PlayersSource | null = null;
+  let filePath: string | null = null;
+  if (o.file !== null) {
+    try {
+      filePath = resolveListFile(deps.root, o.file);
+    } catch (error) {
+      deps.error(`${error instanceof Error ? error.message : String(error)} Nothing was written.`);
+      return 1;
+    }
+  } else {
+    source = playersSource(o, deps);
+    if (!source) return 2;
+  }
+  const nonDefault = filePath !== null || (source?.overridden ?? false);
+  const sourceLabel = filePath !== null ? `file:${path.relative(deps.root, filePath).replaceAll("\\", "/")}` : (source as PlayersSource).url;
+
   if (o.dryRun) {
-    deps.log(`Dry run: 1 request (none made): ${url}`);
+    deps.log(
+      filePath !== null
+        ? `Dry run: no request; would read ${sourceLabel}.`
+        : `Dry run: 1 request (none made): ${sourceLabel}${source?.overridden ? ` (path from ${PLAYERS_PATH_ENV})` : ""}`,
+    );
     deps.log(`Saved list: ${previous ? `${previous.count} players (${previous.fetchedAt})` : "none yet"}.`);
+    if (nonDefault) deps.log("A non-default source: the content checks must pass before anything is written.");
     deps.log(`Would write ${path.relative(deps.root, paths.playersList)} and a dated report in ${path.relative(deps.root, paths.additionsDir)}.`);
     return 0;
   }
 
-  const client = createPublicClient({ fetch: deps.fetch, sleep: deps.sleep });
   let data: unknown;
-  try {
-    data = (await client.getJson(url)).data;
-  } catch (error) {
-    return reportStop(deps, error, "Nothing was written.");
+  if (filePath !== null) {
+    try {
+      data = readListFile(filePath);
+    } catch (error) {
+      deps.error(`${error instanceof Error ? error.message : String(error)} Nothing was written.`);
+      return 1;
+    }
+  } else {
+    const client = createPublicClient({ fetch: deps.fetch, sleep: deps.sleep });
+    try {
+      data = (await client.getJson((source as PlayersSource).url)).data;
+    } catch (error) {
+      return reportStop(deps, error, "Nothing was written.");
+    }
   }
 
-  const records = listRecords(stripSubscriberFields(data));
+  // A year in the path or file that isn't --season needs saying so.
+  const years = mismatchedYears({
+    season: o.season,
+    pathText: filePath !== null ? path.relative(deps.root, filePath) : (source as PlayersSource).pathTemplate,
+    fileData: filePath !== null ? data : undefined,
+  });
+  if (years.length > 0) {
+    const where = filePath !== null ? "The file" : "The configured path";
+    if (!o.allowPathYearMismatch) {
+      deps.error(
+        `${where} mentions ${years.join(", ")}, not ${o.season}. If that's expected (e.g. a soft-launch path), re-run with --allow-path-year-mismatch; the content checks still decide. Nothing was written.`,
+      );
+      return 1;
+    }
+    deps.log(`--allow-path-year-mismatch: ${where.toLowerCase()} mentions ${years.join(", ")}; the content checks decide.`);
+  }
+
+  const shape = prepareRecords(data, activeAdapter());
+  // The default list is always a top-level array; other sources may hold it under a key.
+  const records = shape.kind === "array" || (nonDefault && shape.kind === "object") ? shape.records : null;
   if (records === null) {
-    deps.error("The players endpoint didn't return a list (it may not be open for this season yet). Nothing was written.");
+    deps.error(
+      nonDefault
+        ? "The source doesn't hold a list of players (run inspect on it to see why). Nothing was written."
+        : "The players endpoint didn't return a list (it may not be open for this season yet). Nothing was written.",
+    );
     return 1;
   }
 
   const now = deps.now();
-  const { file, rejected } = buildPlayersListFile(records, { season: o.season, fetchedAt: now.toISOString(), source: url });
+  const { file, rejected } = buildPlayersListFile(records, { season: o.season, fetchedAt: now.toISOString(), source: sourceLabel });
   const prior = loadPriorSeason(deps.root, o.season);
   const diff = diffPlayersList(file, previous, prior.players, prior.season);
   const anomalies = findAnomalies(records, file, previous, rejected);
 
   for (const line of formatDiff(diff)) deps.log(line);
+
+  // Every non-default source must pass the content checks (no override).
+  let checks: ReturnType<typeof runContentChecks> = [];
+  if (nonDefault) {
+    const priorInfo = priorData(deps.root, o.season);
+    checks = runContentChecks({
+      file,
+      priorSeason: priorInfo.season,
+      priorFeedIds: priorInfo.feedIds,
+      priorPrices: priorInfo.finalPrices,
+    });
+    deps.log("Content checks (a non-default source):");
+    for (const check of checks) deps.log(`  ${check.ok ? "PASS" : "FAIL"} ${check.name}: ${check.detail}`);
+    const failed = checks.filter((check) => !check.ok);
+    if (failed.length > 0) {
+      deps.error(`Refusing to write players-list.json: ${failed.length} content check(s) failed (${failed.map((c) => c.name).join("; ")}).`);
+      return 1;
+    }
+  }
 
   if (anomalies.length > 0) {
     for (const anomaly of anomalies) deps.error(`ANOMALY: ${anomaly}`);
@@ -389,11 +523,35 @@ async function players(o: Options, deps: Deps, paths: SeasonPaths): Promise<numb
     version: 1,
     season: o.season,
     at: now.toISOString(),
+    source: sourceLabel,
     anomalies,
     forced: anomalies.length > 0,
+    contentChecks: checks,
     ...diff,
   });
   deps.log(`Wrote ${path.relative(deps.root, paths.playersList)} (${file.count} players) and ${path.relative(deps.root, path.join(paths.additionsDir, reportName))}.`);
+  return 0;
+}
+
+/** Offline: what a saved list holds (counts, field names and numbers only). */
+function inspect(o: Options, deps: Deps): number {
+  let data: unknown;
+  try {
+    data = readListFile(resolveListFile(deps.root, o.file as string));
+  } catch (error) {
+    deps.error(error instanceof Error ? error.message : String(error));
+    return 1;
+  }
+
+  const prior = priorData(deps.root, o.season);
+  const result = inspectList({
+    data,
+    season: o.season,
+    priorSeason: prior.season,
+    priorFeedIds: prior.feedIds,
+    adapter: activeAdapter(),
+  });
+  for (const line of result.lines) deps.log(line);
   return 0;
 }
 
@@ -654,6 +812,8 @@ export async function runNewSeason(argv: string[], deps: Deps): Promise<number> 
       return probe(options, deps, paths);
     case "players":
       return players(options, deps, paths);
+    case "inspect":
+      return inspect(options, deps);
     case "details":
       return details(options, deps, paths);
     case "fixtures":
@@ -676,6 +836,7 @@ export function realDeps(root: string): Deps {
     now: () => new Date(),
     log: (line) => console.log(line),
     error: (line) => console.error(line),
+    playersPath: process.env[PLAYERS_PATH_ENV],
     runFixtureDownloader: (args) =>
       spawnSync(process.execPath, ["--no-warnings", "scripts/downloadFixtures.mjs", ...args], { cwd: root, stdio: "inherit" }).status ?? 1,
   };

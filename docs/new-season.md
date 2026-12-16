@@ -109,7 +109,8 @@ the URLs and counts and makes **no** request and writes nothing.
 | Command | Requests | Writes |
 | --- | --- | --- |
 | `probe` | at most 6 in total, retries included | raw responses in `scripts/output/new-season/{season}/` (gitignored) |
-| `players [--force]` | 1 | `data/{season}/players-list.json`, `data/{season}/additions/{date}-players.json` |
+| `players [--force] [--file <path>] [--allow-path-year-mismatch]` | 1 (none with `--file`) | `data/{season}/players-list.json`, `data/{season}/additions/{date}-players.json`; never under `data/2026/` |
+| `inspect --file <path>` | none | nothing (prints a report) |
 | `details [--refresh]` | 1 per listed player not yet saved | `data/{season}/player-details/{id}.json` (gitignored for 2027 on) |
 | `fixtures [--validate-only] [--allow-warnings]` | 25 (via `download:fixtures`) | `data/{season}/fixtures-raw.json` |
 | `snapshot --label launch\|march\|draft` | none | `data/{season}/snapshots/{date}-{label}.json` |
@@ -316,6 +317,111 @@ and the results archive; stops on 401, 403 or 429).
    enter at their own price and change the anchor total, so watch its
    baseMN drift warning that round.
 5. Commit the list, the additions report and the snapshot.
+
+## A soft-launch or saved player list
+
+Before AFL SuperCoach opens a season, its team picker may already load the
+new season's players from a different public path, sometimes still named
+for last year, such as `/2026/api/afl/classic/v1/teampicker/players`. Two
+ways to use it:
+
+### Find the public path
+
+1. In your browser, open the AFL SuperCoach team picker. Open the developer
+   tools' **Network** tab (filter: Fetch/XHR) and reload.
+2. Find the request that returns the list of players: a JSON array, or an
+   object with a players list. Copy only its **path** (from `/` up to, but
+   not including, any `?`).
+3. **Incognito check**: open a private window, not logged in, and paste the
+   full URL. If it doesn't return the list there, it isn't public: don't
+   use it (and never copy cookies, tokens or `subid`/`subkey` parameters).
+
+### Use it as the players path
+
+```
+NEW_SEASON_PLAYERS_PATH=/2026/api/afl/classic/v1/teampicker/players
+```
+
+Put that in `.env.local` (never commit a value). The setting may be a path
+or a full `https://www.supercoach.com.au/...` URL; `{season}` in it is
+replaced by `--season`. Before any request it is normalised (lower case)
+and checked, and refused with the rule's name if it breaks one: https only;
+host exactly `www.supercoach.com.au`; no user name, password or port; no
+query string or fragment; no backslashes, `.` or `..` segments or
+percent-encoded characters; only letters, digits, `/ _ -` and `{season}`;
+no credential-like word anywhere in the path (subid, subkey, token, key,
+auth, session, cookie, login, password, secret: matched as substrings, so a
+harmless false refusal is possible); and it must be an
+`/YYYY/api/afl/classic/v1/...` path, as for every pipeline request.
+`probe` and `players` both use it; `probe --dry-run` prints the path.
+
+### Or save the JSON by hand
+
+In the Network tab, right-click the request and copy or save the
+**response** (not the request headers) as a `.json` file under
+`scripts/output/new-season/2027/` (gitignored), e.g.
+`scripts/output/new-season/2027/teampicker-players.json`. Raw files stay in
+gitignored folders; only `data/2027/players-list.json` (allow-listed fields)
+is committed. `--file` reads it with no request, with the same
+subscriber-field stripping and allow-listed fields as a fetched list. The
+file must be inside this project's `scripts/output/` or `data/` (a relative
+or absolute path).
+
+### Inspect it first
+
+```
+npm run new-season -- inspect --file scripts/output/new-season/2027/teampicker-players.json --season 2027
+```
+
+Offline. It prints only counts, field names, shares and numbers, never a
+player's name or id: the top-level shape (an array, or an object and the key
+holding the players), the player count, the first player's fields and how
+often each field appears, the missing rate of price, team, positions,
+feed_id, previous games and average, the price spread (min, quartiles, max
+and how many at the minimum), how many link to 2026 by feed_id and how many
+are new, how many subscriber-only field names it holds (names only), and a
+verdict.
+
+If the records aren't in the 2025/2026 shape, it lists the missing fields
+and prints a mapping template with a `"?"` for each one it can't fill in
+(nothing is guessed). To use it: fill in `LIST_ADAPTER_MAPPING` in
+`lib/newSeason/listAdapter.ts`, set `LIST_ADAPTER_ENABLED = true` (the one
+constant to edit) and run `inspect` again. The adapter is off by default.
+
+### Then write the list
+
+```
+npm run new-season -- players --season 2027 --file scripts/output/new-season/2027/teampicker-players.json
+```
+
+(or, with the path set, `npm run new-season -- players --season 2027`).
+
+- **Content checks, for every non-default source** (`--file`, or a
+  `NEW_SEASON_PLAYERS_PATH` that differs from the default): at least 20
+  players not in our 2026 list (new draftees and rookies); at least 95% with
+  a price; and no more than 90% of players linked to 2026 at exactly their
+  2026 round-24 price (which would suggest stale 2026 data). If any fails,
+  or can't be checked (for example no 2026 data to compare with), nothing
+  is written, and the report says which. `--force` doesn't override them.
+- **The year rule**: if the path, or the file's name, folder or top-level
+  `season`, names a different year from `--season` (as the 2026 soft-launch
+  path does), the command refuses unless you add
+  `--allow-path-year-mismatch`. The content checks still decide. A file
+  with no year in its name (e.g. `teampicker-players.json`) is checked all
+  the same.
+- The players command never writes under `data/2026/`.
+
+### When the game launches
+
+The soft-launch path may change or disappear when AFL SuperCoach opens the
+season. Then switch back to the normal list:
+
+1. Remove `NEW_SEASON_PLAYERS_PATH` from `.env.local` (or leave it empty).
+2. `npm run new-season -- probe --season 2027 --dry-run`: the path should
+   say "(default)", `/{season}/api/afl/classic/v1/players`.
+3. `npm run new-season -- probe --season 2027`, then `players` as usual.
+   The players diff shows any changes against the list saved from the
+   soft-launch source.
 
 ## When an endpoint fails
 
