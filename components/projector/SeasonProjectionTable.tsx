@@ -119,7 +119,8 @@ export default function SeasonProjectionTable({
                 </span>
               )}
             </div>
-          ) : (
+          ) : row.noFixtures ? null : (
+            // A bye: his club has no game in a round others play.
             <div className="mt-0.5 text-[11px] font-medium text-slate-400 sm:text-xs">
               BYE
             </div>

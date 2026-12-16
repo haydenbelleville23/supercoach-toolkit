@@ -2,7 +2,7 @@ import Header from "@/components/layout/Header";
 import PageHeader from "@/components/layout/PageHeader";
 import TradePlannerTool from "@/components/planner/TradePlannerTool";
 import InfoPopover from "@/components/ui/InfoPopover";
-import BeforeRound1Note from "@/components/season/BeforeRound1Note";
+import SamplePlayersLabel from "@/components/season/SamplePlayersLabel";
 import PreseasonPage from "@/components/season/PreseasonNotice";
 import { PLAYERS_STATE } from "@/data/season";
 
@@ -37,7 +37,7 @@ export default function TradePlannerPage() {
           }
         />
 
-        <BeforeRound1Note className="mb-4" />
+        <SamplePlayersLabel className="mb-4" />
 
         <TradePlannerTool />
       </section>

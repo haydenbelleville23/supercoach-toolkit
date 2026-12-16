@@ -9,39 +9,42 @@ import RoundSelector from "@/components/live/RoundSelector";
 import { pageMetadata } from "@/lib/pageMetadata";
 import { byeTeams, roundLabel } from "@/lib/games/format";
 import { readRoundGames, SEASON_YEAR, seasonsWithGames, visibleRoundsFor } from "@/lib/games/read";
+import { resultsHref, resultsYears } from "@/lib/games/resultsParams";
 import { TEAMS } from "@/lib/teams";
 
-type SearchParams = Promise<{ season?: string; round?: string }>;
+/** ?year= (shared links); ?season= from older links still works. */
+type SearchParams = Promise<{ year?: string; season?: string; round?: string }>;
 
 /**
- * The season and round asked for, or null when out of range. Defaults: the
- * latest season with completed games (last season's during a new
- * preseason), and its latest round.
+ * The year and round asked for, or null when out of range. Defaults: the
+ * latest year with completed games (last season's during a new
+ * preseason), and its latest round. A year on the Year list without games
+ * yet has no round.
  */
-function resolve(params: { season?: string; round?: string }) {
-  const season = params.season === undefined ? (seasonsWithGames()[0] ?? SEASON_YEAR) : Number(params.season);
-  if (!Number.isInteger(season)) return null;
+function resolve(params: { year?: string; season?: string; round?: string }) {
+  const years = resultsYears(SEASON_YEAR, seasonsWithGames());
+  const asked = params.year ?? params.season;
+  const season = asked === undefined ? (seasonsWithGames()[0] ?? SEASON_YEAR) : Number(asked);
+  if (!Number.isInteger(season) || !years.includes(season)) return null;
 
   const rounds = visibleRoundsFor(season);
-  // Before the first round of this season: "no results yet". Any other
-  // season without results doesn't exist.
-  if (rounds.length === 0) return season === SEASON_YEAR ? { season, rounds, round: null } : null;
+  if (rounds.length === 0) return params.round === undefined ? { season, years, rounds, round: null } : null;
 
   const round = params.round === undefined ? rounds[rounds.length - 1] : Number(params.round);
   if (!rounds.includes(round)) return null;
 
-  return { season, rounds, round };
+  return { season, years, rounds, round };
 }
 
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
   const picked = resolve(await searchParams);
-  const where = picked?.round != null ? `${roundLabel(picked.round)} ${picked.season}` : `${SEASON_YEAR}`;
+  const where = picked?.round != null ? `${roundLabel(picked.round)} ${picked.season}` : `${picked?.season ?? SEASON_YEAR}`;
 
   // Its own canonical address and share text (not /live's, from the Live layout).
   return pageMetadata({
     title: `${where} results`,
     description: `AFL SuperCoach results for ${where}: final scores and every player's SuperCoach score and stats.`,
-    path: picked?.round != null ? `/live/results?season=${picked.season}&round=${picked.round}` : "/live/results",
+    path: picked ? resultsHref(picked.season, picked.round ?? undefined) : "/live/results",
   });
 }
 
@@ -67,20 +70,14 @@ export default async function ResultsPage({ searchParams }: { searchParams: Sear
       </section>
 
       <section className="mx-auto max-w-7xl px-6 py-6">
+        <RoundSelector season={picked.season} seasons={picked.years} rounds={picked.rounds} round={picked.round} />
+
         {picked.round === null || !file ? (
-          <p role="status" className="rounded-2xl border border-slate-800 bg-slate-900 px-6 py-8 text-center text-slate-300">
-            No results yet for {picked.season}.
+          <p role="status" className="mt-5 text-slate-300">
+            No games yet
           </p>
         ) : (
           <>
-            <RoundSelector
-              season={picked.season}
-              seasons={seasonsWithGames()}
-              rounds={picked.rounds}
-              round={picked.round}
-              currentSeason={SEASON_YEAR}
-            />
-
             <h2 className="mt-5 text-lg font-semibold">
               {roundLabel(picked.round)} {picked.season}
               <span className="ml-2 text-sm font-normal text-slate-400">
@@ -105,7 +102,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: Sear
         )}
 
         <p className="mt-6 text-xs text-slate-400">
-          Scores and stats from SuperCoach&apos;s public site. Times are Melbourne time (AEDT or AEST).
+          Times are Melbourne time (AEDT or AEST).
         </p>
       </section>
     </main>

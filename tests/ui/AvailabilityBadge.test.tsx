@@ -58,7 +58,8 @@ describe("AvailabilityBadge", () => {
     expect(tip).toHaveTextContent("Injured (short-term): Knee");
     expect(tip).toHaveTextContent("Return: 1-2 weeks (about Round 13)");
     expect(tip).toHaveTextContent("As of 19 May 2026");
-    expect(tip).toHaveTextContent("Source: Test list");
+    // Source credits removed from popovers.
+    expect(tip).not.toHaveTextContent("Source:");
   });
 
   it("is greyed and says so when stale", () => {

@@ -88,7 +88,7 @@ describe("Fixture Difficulty in preseason", () => {
 
   it("labels the basis and the sample, and shows every round with none marked completed", () => {
     render(<FixtureDifficultyTool data={data} />);
-    expect(screen.getByText("Based on 2026 results; updates as 2027 scores arrive.")).toBeInTheDocument();
+    expect(screen.queryByText(/Based on 2026 results/)).toBeNull();
     expect(screen.getByText("Sample fixtures (invented, for testing)")).toBeInTheDocument();
     expect(screen.queryByRole("checkbox", { name: /Show earlier rounds/ })).toBeNull();
     const headers = within(screen.getByRole("table")).getAllByRole("columnheader")
@@ -122,9 +122,10 @@ describe("preseason pages", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("the home page has the preseason banner and keeps the tiles", () => {
-    render(<Home />);
-    expect(screen.getByText(/2027 fixtures are in\. Prices and players open when AFL SuperCoach launches\./)).toBeInTheDocument();
+  it("the home page has no blue banner and keeps the tiles", () => {
+    const { container } = render(<Home />);
+    expect(screen.queryByText(/fixtures are in|Prices and players open/)).toBeNull();
+    expect(container.innerHTML).not.toContain("sky-500");
     for (const tile of ["My Team", "Projector", "Cash Cows", "Trade Planner", "Fixture Difficulty", "Live Scores"]) {
       expect(screen.getAllByRole("heading", { name: tile }).length).toBeGreaterThan(0);
     }

@@ -1302,8 +1302,7 @@ function LiveScores() {
             Editing a score creates a temporary
             override and immediately recalculates
             the player&apos;s projected price and
-            next break-even. Live scoring supplied
-            through DFS Australia.
+            next break-even.
           </p>
         </section>
       </section>

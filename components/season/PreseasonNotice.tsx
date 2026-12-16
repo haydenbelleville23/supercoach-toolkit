@@ -15,7 +15,7 @@ export function PreseasonNotice({ tool, season = SEASON_YEAR }: { tool: string; 
     <section
       role="status"
       aria-label={`${tool} opens when AFL SuperCoach launches`}
-      className="mt-6 max-w-2xl rounded-2xl border border-sky-500/40 bg-sky-500/10 p-5 sm:p-6"
+      className="mt-6 max-w-2xl rounded-2xl border border-slate-700 bg-slate-900 p-5 sm:p-6"
     >
       <h2 className="text-lg font-semibold text-white">{tool} opens when AFL SuperCoach launches</h2>
       <p className="mt-2 text-sm leading-6 text-slate-200">

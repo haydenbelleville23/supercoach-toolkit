@@ -16,4 +16,6 @@ export type SeasonProjectionRow = {
   edited?: boolean;
   /** The projected score comes (wholly or partly) from last season ("based on last season"). */
   lastSeason?: boolean;
+  /** No fixtures are loaded at all: no game, but not a bye. */
+  noFixtures?: boolean;
 };

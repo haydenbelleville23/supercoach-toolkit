@@ -31,6 +31,14 @@ export type CashCowRow = {
   toppedOutGain: number;
   toppedOutRound: number | null;
 
+  /**
+   * The breakeven for the round his price first changes (his third game),
+   * with his earlier games at their projected scores: the projection's own
+   * breakeven search. Null at the search limits or if no third game is
+   * projected. Shown in the BE column for a player without two scores.
+   */
+  firstChangeBreakEven: number | null;
+
   /** Price moves over the next 1, 3 and 5 rounds (see getWindowRise). */
   rise1: number | null;
   rise3: number | null;

@@ -70,10 +70,9 @@ describe("ACTIVE_SEASON = 2027 in production, before the fixtures are committed"
     expect(data.noFixtures).toBe(true);
   });
 
-  it("the home page says the fixtures are coming (not that they're in), and keeps its tiles", () => {
+  it("the home page has no fixtures banner (blue boxes removed), and keeps its tiles", () => {
     render(<Home />);
-    expect(screen.getByText(/Fixtures are coming\. Prices and players open when AFL SuperCoach launches\./)).toBeInTheDocument();
-    expect(screen.queryByText(/fixtures are in/)).toBeNull();
+    expect(screen.queryByText(/Fixtures are coming|fixtures are in/)).toBeNull();
     expect(screen.getAllByRole("heading", { name: "Fixture Difficulty" }).length).toBeGreaterThan(0);
   });
 

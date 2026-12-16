@@ -109,3 +109,13 @@ export function getTeamFixture(
     location: fixture.location,
   };
 }
+
+const roundsWithFixtures = new Set(fixtures.map((fixture) => fixture.round));
+
+/**
+ * True when the round has at least one game in the loaded fixtures. A
+ * round without any (e.g. no Opening Round) is no one's bye.
+ */
+export function roundHasFixtures(round: number): boolean {
+  return roundsWithFixtures.has(round);
+}

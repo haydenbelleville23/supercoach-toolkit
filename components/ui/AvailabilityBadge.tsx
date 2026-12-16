@@ -53,7 +53,7 @@ export function badgeDetails(info: RoundAvailability, stale: boolean): string[] 
     info.returnText ? `Return: ${info.returnText}${info.returnRound ? ` (about Round ${info.returnRound})` : ""}` : null,
     info.selected === true ? `Named for Round ${info.round}` : info.selected === false ? `Not named for Round ${info.round}` : null,
     info.asOf ? `As of ${formatDate(info.asOf)}${stale ? " (out of date)" : ""}` : null,
-    info.sample ? "Sample status data (invented)" : `Source: ${info.source}`,
+    info.sample ? "Sample status data (invented)" : null,
   ];
   return lines.filter((line): line is string => !!line);
 }
