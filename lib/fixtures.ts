@@ -119,3 +119,12 @@ const roundsWithFixtures = new Set(fixtures.map((fixture) => fixture.round));
 export function roundHasFixtures(round: number): boolean {
   return roundsWithFixtures.has(round);
 }
+
+/**
+ * A round the tools list: one with fixtures, or any round when no
+ * fixtures are loaded at all. A season without an Opening Round (2027)
+ * has no Round 0 column, and it isn't counted in a "next N rounds" window.
+ */
+export function isListedRound(round: number): boolean {
+  return fixtures.length === 0 || roundsWithFixtures.has(round);
+}
