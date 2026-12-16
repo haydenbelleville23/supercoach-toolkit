@@ -1,6 +1,7 @@
 import type { Player } from "@/types/player";
 import {
   calculateScaledRoundPrices,
+  roundPriceToNearest100,
   type ScaledRoundPlayerInput,
 } from "./calculateScaledRoundPrices";
 
@@ -25,6 +26,34 @@ export interface ScaledRoundContext {
   /** Players in this round who used a real score rather than a projection. */
   realScoresUsed: number;
   contributions: Map<number, { inPool: boolean; oldPrice: number; raw: number }>;
+  /** Players re-priced this round (their third game or later). */
+  eligibleCount: number;
+  /** k from the formula, before any guard. */
+  rawK: number;
+  /**
+   * True when the guard replaced k (too few eligible players, or k outside
+   * K_GUARD_MIN to K_GUARD_MAX): one player's scenario then uses this k as
+   * it is, rather than swapping himself into a pool too small to be stable.
+   */
+  kGuarded: boolean;
+  /** Plain-language notes: the guard, the snapshot check, outsized moves. */
+  diagnostics: string[];
+}
+
+/** The k guard (future rounds only; 2026's real k was 0.968 to 0.990). */
+export const K_GUARD_MIN = 0.85;
+export const K_GUARD_MAX = 1.05;
+/** Fewer re-priced players than this and k isn't trusted. */
+export const K_GUARD_MIN_ELIGIBLE = 50;
+/** k for the season's first price change when the guard fires. */
+export const K_GUARD_FIRST = 0.98;
+/** A one-round projected move outside these multiples of the old price is reported (never clamped). */
+export const MOVE_REPORT_MAX = 4;
+export const MOVE_REPORT_MIN = 0.4;
+
+/** Every diagnostic from a set of contexts, by round. */
+export function contextDiagnostics(contexts: Map<number, ScaledRoundContext>): string[] {
+  return [...contexts.values()].flatMap((c) => c.diagnostics.map((d) => `Round ${c.round}: ${d}`));
 }
 
 interface LeaguePlayerState {
@@ -56,7 +85,9 @@ function realScore(player: Player, round: number): number | null {
  *
  * Launch day (nothing played yet):
  * - With no price for firstRound - 1 (e.g. firstRound 0), a player's
- *   earliest published price (his starting price) is his old price.
+ *   earliest published price (his starting price) is his old price. A
+ *   player with no history prices at all (built from the season's list
+ *   alone) starts from his own price; once he has history, it takes over.
  * - Before his team has played, a player with a `fallbackScore` (last
  *   season's projection) is assumed to play and score it; without one
  *   (a debutant), he isn't assumed to play.
@@ -92,7 +123,9 @@ export function estimateScaledRoundContexts({
     const previous =
       player.history.find((h) => h.round === firstRound - 1) ??
       // Launch day: no earlier round, so his starting price.
-      (firstPriced && firstRound <= firstPriced.round ? firstPriced : undefined);
+      (firstPriced && firstRound <= firstPriced.round ? firstPriced : undefined) ??
+      // No history prices at all (built from the list alone): his own price.
+      (firstPriced === undefined && player.price > 0 ? { price: player.price } : undefined);
 
     if (previous?.price == null) {
       continue;
@@ -137,6 +170,14 @@ export function estimateScaledRoundContexts({
   const modelledStart = states.reduce((t, s) => t + s.price, 0);
   const anchorOffset =
     anchorOverride != null && Number.isFinite(anchorOverride) ? anchorOverride - modelledStart : 0;
+  const startNotes: string[] = [];
+  if (anchorOffset !== 0) {
+    startNotes.push(
+      `the snapshot's pool total ($${Math.round(anchorOverride as number).toLocaleString("en-AU")}) differs from the players' starting prices ($${Math.round(modelledStart).toLocaleString("en-AU")}) by $${Math.round(anchorOffset).toLocaleString("en-AU")}, held for players not in the data.`,
+    );
+  }
+  // The last k actually computed with players re-priced (for the guard).
+  let previousK = null as number | null;
 
   for (let round = firstRound; round <= lastRound; round++) {
     const teamsWithRealScores = new Set(
@@ -188,11 +229,59 @@ export function estimateScaledRoundContexts({
       });
     }
 
-    const result = calculateScaledRoundPrices({
+    const formula = calculateScaledRoundPrices({
       players: inputs,
       baseMagicNumber,
       anchorTotal,
     });
+
+    // The guard: only when somebody is re-priced this round.
+    const eligibleCount = inputs.filter((input) => input.category === "eligible").length;
+    const diagnostics = round === firstRound ? [...startNotes] : [];
+    const unstable =
+      eligibleCount > 0 &&
+      (eligibleCount < K_GUARD_MIN_ELIGIBLE || formula.k < K_GUARD_MIN || formula.k > K_GUARD_MAX);
+    const k: number = unstable ? (previousK ?? K_GUARD_FIRST) : formula.k;
+    if (unstable) {
+      diagnostics.push(
+        `k guard: ${eligibleCount} player(s) re-priced and k ${formula.k.toFixed(4)} (expected ${K_GUARD_MIN} to ${K_GUARD_MAX} with ${K_GUARD_MIN_ELIGIBLE}+ players); used ${k.toFixed(4)} (${previousK === null ? "the first-change default" : "the previous round's"}).`,
+      );
+    }
+    if (eligibleCount > 0) previousK = k;
+
+    const result = unstable
+      ? {
+          ...formula,
+          k,
+          effectiveMagicNumber: baseMagicNumber * k,
+          players: formula.players.map((player, index) =>
+            player.category === "eligible"
+              ? {
+                  ...player,
+                  predictedPrice: roundPriceToNearest100(
+                    k * (0.75 * inputs[index].oldPrice + 0.25 * baseMagicNumber * inputs[index].threeRoundAverage),
+                  ),
+                }
+              : player,
+          ),
+        }
+      : formula;
+
+    // Outsized one-round moves are reported (never clamped).
+    const outsized = result.players.filter(
+      (player) =>
+        player.category === "eligible" &&
+        (player.predictedPrice > player.oldPrice * MOVE_REPORT_MAX ||
+          player.predictedPrice < player.oldPrice * MOVE_REPORT_MIN),
+    );
+    if (outsized.length > 0) {
+      diagnostics.push(
+        `${outsized.length} projected move(s) beyond ${MOVE_REPORT_MIN}x to ${MOVE_REPORT_MAX}x the old price (players ${outsized
+          .slice(0, 10)
+          .map((player) => player.playerId)
+          .join(", ")}).`,
+      );
+    }
 
     let poolShare = anchorTotal;
     let poolRawSum = 0;
@@ -228,6 +317,10 @@ export function estimateScaledRoundContexts({
       effectiveMagicNumber: result.effectiveMagicNumber,
       realScoresUsed,
       contributions,
+      eligibleCount,
+      rawK: formula.k,
+      kGuarded: unstable,
+      diagnostics,
     });
 
     // Advance every player to the next round.

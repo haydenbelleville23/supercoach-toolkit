@@ -2,10 +2,13 @@ import { getPlayers } from "@/lib/players";
 import type { Player } from "@/types/player";
 
 import { isPlaceholderId } from "./placeholders";
+import { SEASON_YEAR } from "@/lib/season/seasonYear";
+
 import {
   CURRENT_SEASON_FULL_GAMES,
   PRE_DEBUT_ROOKIE_SCORE,
   PRIOR_SEASON_SHRINK_GAMES,
+  priorShrinkTarget,
 } from "./projectionConfig";
 
 /**
@@ -45,6 +48,8 @@ export interface ProjectionOptions {
   matchup?: (player: Player, round: number) => number | null;
   /** Last season's pool average to shrink toward (default: from the loaded players). */
   poolAverage?: number | null;
+  /** The season being projected, for its shrinkage target (default: the season shown). */
+  season?: number;
 }
 
 /**
@@ -81,19 +86,25 @@ export function priorSeasonPoolAverage(players: readonly Pick<Player, "previousG
 }
 
 /**
- * Last season's average shrunk toward the pool average by last season's
- * games: w = g / (g + PRIOR_SEASON_SHRINK_GAMES). Null for a player who
- * didn't play last season. Without a pool average, last season's average.
+ * Last season's average shrunk by last season's games, w = g / (g +
+ * PRIOR_SEASON_SHRINK_GAMES), toward the season's target
+ * (PRIOR_SEASON_SHRINK_TARGET): the pool average (2026) or a fixed score
+ * (2027: 50). Null for a player who didn't play last season. With the pool
+ * target and no pool average, last season's average.
  */
 export function priorSeasonProjection(
   player: Pick<Player, "previousGames" | "previousAverage">,
   poolAverage: number | null,
+  /** The season being projected (default: the season shown). */
+  season: number = SEASON_YEAR,
 ): number | null {
   const g = player.previousGames;
   if (!(g > 0 && player.previousAverage > 0)) return null;
-  if (poolAverage === null) return player.previousAverage;
+  const target = priorShrinkTarget(season);
+  const toward = target === "pool" ? poolAverage : target;
+  if (toward === null) return player.previousAverage;
   const w = g / (g + PRIOR_SEASON_SHRINK_GAMES);
-  return w * player.previousAverage + (1 - w) * poolAverage;
+  return w * player.previousAverage + (1 - w) * toward;
 }
 
 function currentScores(player: Player, completedRound: number): number[] {
@@ -148,13 +159,13 @@ export function projectScore(
   player: Player,
   round: number,
   completedRound: number,
-  { method = "seasonAverageRookie50", matchup, poolAverage }: ProjectionOptions = {},
+  { method = "seasonAverageRookie50", matchup, poolAverage, season = SEASON_YEAR }: ProjectionOptions = {},
 ): number | null {
   if (isPlaceholderId(player.id)) return null;
 
   const scores = currentScores(player, completedRound);
   const pool = poolAverage === undefined ? loadedPoolAverage() : poolAverage;
-  const prior = priorSeasonProjection(player, pool);
+  const prior = priorSeasonProjection(player, pool, season);
   const adjust = () => (method === "seasonAverageRookie50Matchup" ? (matchup?.(player, round) ?? 0) : 0);
 
   if (scores.length === 0) {

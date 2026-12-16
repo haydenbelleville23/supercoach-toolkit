@@ -45,7 +45,7 @@ import {
   type PriceRange,
 } from "@/lib/cashcows/priceRange";
 import { useMatchupSetting } from "@/lib/fixtureDifficulty/useMatchupSetting";
-import { formatChange, formatMoney } from "@/lib/format";
+import { formatChangeCompact, formatMoneyCompact } from "@/lib/format";
 import { useLiveRoundContext } from "@/lib/liveMatch/useLiveRoundContext";
 import { isPlaceholderId, placeholderToPlayer } from "@/lib/planner/placeholders";
 import { useMyTeam } from "@/lib/planner/useMyTeam";
@@ -97,7 +97,8 @@ const futureRounds = Array.from(
   (_, index) => CURRENT_COMPLETED_ROUND + index + 1,
 );
 
-const formatGain = formatChange;
+// Compact from seven digits ("$241.5M"), so a value never overlaps the next cell.
+const formatGain = formatChangeCompact;
 
 function getGainColour(value: number | null): string {
   if (value === null) return "text-slate-400";
@@ -506,7 +507,7 @@ function CashCows() {
       // Pinned next to the player from the sm breakpoint up.
       pinFrom: "sm",
       sortValue: SORT_VALUES.price,
-      cell: (row) => formatMoney(row.player.price),
+      cell: (row) => formatMoneyCompact(row.player.price),
     },
     {
       id: "breakeven",
@@ -582,7 +583,7 @@ function CashCows() {
           return (
             <div>
               <div className={`text-xs font-semibold ${getGainColour(projectedRound.price - row.player.price)}`}>
-                {formatMoney(projectedRound.price)}
+                {formatMoneyCompact(projectedRound.price)}
               </div>
 
               <input

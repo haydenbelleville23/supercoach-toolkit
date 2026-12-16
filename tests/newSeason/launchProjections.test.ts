@@ -11,7 +11,7 @@ import {
   usesLastSeason,
   type ProjectionMethod,
 } from "@/lib/planner/projectScore";
-import { CURRENT_SEASON_FULL_GAMES, PRIOR_SEASON_SHRINK_GAMES } from "@/lib/planner/projectionConfig";
+import { CURRENT_SEASON_FULL_GAMES, PRIOR_SEASON_SHRINK_GAMES, PRIOR_SEASON_SHRINK_TARGET } from "@/lib/planner/projectionConfig";
 import { calculateScaledPlayerPrice } from "@/lib/priceEngine/calculateScaledPlayerPrice";
 import { calculateScaledRoundPrices } from "@/lib/priceEngine/calculateScaledRoundPrices";
 import { estimateScaledRoundContexts } from "@/lib/priceEngine/estimateScaledRoundContexts";
@@ -35,20 +35,43 @@ function player(id: number, prevGames: number, prevAvg: number, scores: (number 
   };
 }
 
+describe("the prior-season fallback in 2027 (shrunk toward 50)", () => {
+  it("pulls a returning player with few games toward 50, not the pool", () => {
+    // 1 game at 24: w = 1/9, so about 47 (toward the pool of ~72 it would be about 67).
+    const oneGame = priorSeasonProjection(player(1, 1, 24), POOL, 2027)!;
+    expect(oneGame).toBeCloseTo((1 / 9) * 24 + (8 / 9) * 50, 9);
+    expect(oneGame).toBeCloseTo(47.1, 1);
+    expect(projectScore(player(1, 1, 24), 1, -1, { method: "seasonAverageRookie50Matchup", poolAverage: POOL, season: 2027, matchup: () => 3 })).toBeCloseTo(oneGame + 3, 9);
+    expect(priorSeasonProjection(player(1, 1, 24), POOL, 2026)!).toBeGreaterThan(60);
+  });
+
+  it("keeps a regular close to his own average", () => {
+    const regular = priorSeasonProjection(player(2, 20, 100), POOL, 2027)!;
+    expect(regular).toBeCloseTo((20 / 28) * 100 + (8 / 28) * 50, 9);
+    expect(regular).toBeGreaterThan(85);
+    expect(priorSeasonProjection(player(3, 24, 100), POOL, 2027)!).toBeGreaterThan(87);
+  });
+
+  it("is a named per-season setting: 2026 the pool average, 2027 50", () => {
+    expect(PRIOR_SEASON_SHRINK_TARGET).toEqual({ 2026: "pool", 2027: 50 });
+  });
+});
+
 describe("the prior-season fallback", () => {
   it("shrinks last season's average toward the pool by w = g / (g + 8), in all three methods", () => {
+    // Pinned to 2026, whose target is the pool average (PRIOR_SEASON_SHRINK_TARGET).
     const p = player(1, 22, 110);
     const w = 22 / (22 + PRIOR_SEASON_SHRINK_GAMES);
     const expected = w * 110 + (1 - w) * POOL;
     expect(PRIOR_SEASON_SHRINK_GAMES).toBe(8);
-    expect(priorSeasonProjection(p, POOL)).toBeCloseTo(expected, 9);
+    expect(priorSeasonProjection(p, POOL, 2026)).toBeCloseTo(expected, 9);
     for (const method of METHODS) {
-      expect(projectScore(p, 1, -1, { method, poolAverage: POOL, matchup: () => 0 })).toBeCloseTo(expected, 9);
+      expect(projectScore(p, 1, -1, { method, poolAverage: POOL, season: 2026, matchup: () => 0 })).toBeCloseTo(expected, 9);
     }
     // The matchup method still adds the opponent to it.
-    expect(projectScore(p, 1, -1, { method: "seasonAverageRookie50Matchup", poolAverage: POOL, matchup: () => 4 })).toBeCloseTo(expected + 4, 9);
+    expect(projectScore(p, 1, -1, { method: "seasonAverageRookie50Matchup", poolAverage: POOL, season: 2026, matchup: () => 4 })).toBeCloseTo(expected + 4, 9);
     // Few games last season: pulled harder toward the pool.
-    expect(priorSeasonProjection(player(2, 2, 110), POOL)).toBeCloseTo((2 / 10) * 110 + (8 / 10) * POOL, 9);
+    expect(priorSeasonProjection(player(2, 2, 110), POOL, 2026)).toBeCloseTo((2 / 10) * 110 + (8 / 10) * POOL, 9);
     expect(projectionBasis(p, -1)).toBe("lastSeason");
   });
 
@@ -125,10 +148,11 @@ describe("the anchor total from the latest snapshot", () => {
   });
 
   it("drives the first projected price changes (after the third game) on launch day, synthetic data", () => {
-    // 20 returning players at $500k (2 teams, all play every round from Round 0),
-    // and 2 debutants who aren't assumed to play. Nothing has been played yet.
+    // 60 returning players at $470k (2 teams, all play every round from Round 0;
+    // enough for the k guard's 50), and 2 debutants who aren't assumed to play.
+    // Nothing has been played yet.
     const players = [
-      ...Array.from({ length: 20 }, (_, i) => player(100 + i, 20, 60 + i * 2, [], 500_000, i % 2 ? "CAR" : "RIC")),
+      ...Array.from({ length: 60 }, (_, i) => player(100 + i, 20, 60 + (i % 20) * 2, [], 470_000, i % 2 ? "CAR" : "RIC")),
       player(200, 0, 0, [], 230_000),
       player(201, 0, 0, [], 230_000),
     ];
@@ -141,7 +165,7 @@ describe("the anchor total from the latest snapshot", () => {
       teamHasGame: () => true,
       fallbackScore: (p: Player) => priorSeasonProjection(p, pool),
     };
-    const dataTotal = 20 * 500_000 + 2 * 230_000;
+    const dataTotal = 60 * 470_000 + 2 * 230_000;
     const snapshotTotal = dataTotal + 300_000; // a player in the snapshot but not the data
 
     const withSnapshot = estimateScaledRoundContexts({ ...base, anchorTotal: snapshotTotal });
@@ -155,6 +179,8 @@ describe("the anchor total from the latest snapshot", () => {
 
     // Round 2 is everyone's third game: the first price changes.
     const r2 = withSnapshot.get(2)!;
+    expect(r2.kGuarded).toBe(false);
+    expect(r2.eligibleCount).toBe(60);
     const inputs = players.map((p) => {
       const returning = p.previousGames > 0;
       return {

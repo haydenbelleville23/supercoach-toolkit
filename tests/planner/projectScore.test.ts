@@ -62,9 +62,10 @@ describe("projectScore", () => {
 
   it("gives anyone else with no games yet last season's average, shrunk toward the pool", () => {
     // w = 18 / (18 + 8); pool 70.
-    expect(projectScore(synthetic(18, [], 110.86), 11, 10, { poolAverage: 70 })).toBeCloseTo((18 / 26) * 110.86 + (8 / 26) * 70, 9);
+    // Pinned to 2026, whose target is the pool average (PRIOR_SEASON_SHRINK_TARGET).
+    expect(projectScore(synthetic(18, [], 110.86), 11, 10, { poolAverage: 70, season: 2026 })).toBeCloseTo((18 / 26) * 110.86 + (8 / 26) * 70, 9);
     // Preseason: nothing completed, so every player uses last season.
-    expect(projectScore(synthetic(22, [], 88), 0, -1, { poolAverage: 70 })).toBeCloseTo((22 / 30) * 88 + (8 / 30) * 70, 9);
+    expect(projectScore(synthetic(22, [], 88), 0, -1, { poolAverage: 70, season: 2026 })).toBeCloseTo((22 / 30) * 88 + (8 / 30) * 70, 9);
     // Played last season but no average on record: the fixed 50.
     expect(projectScore(synthetic(3, [], 0), 11, 10)).toBe(PRE_DEBUT_ROOKIE_SCORE);
   });

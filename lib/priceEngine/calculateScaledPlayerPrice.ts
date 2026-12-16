@@ -75,7 +75,10 @@ function scaledPrice(
     poolShare -= oldPrice;
   }
 
-  const k = poolRawSum === 0 ? 1 : poolShare / poolRawSum;
+  // A guarded round (too few re-priced players, or k out of range) uses
+  // its guarded k as it is: swapping one player into a small pool is what
+  // made k explode.
+  const k = context.kGuarded ? context.k : poolRawSum === 0 ? 1 : poolShare / poolRawSum;
   const price = eligible
     ? Math.max(floor, roundPriceToNearest100(k * raw))
     : oldPrice;
@@ -99,8 +102,10 @@ const MAX_SCORE = 600;
  * The $99,100 floor is ignored here, so a player at the floor still gets
  * the score the formula needs to hold his price (not -200).
  *
- * Returns null if the player's price cannot change this round (fewer than
- * two previous scores).
+ * Returns null, shown as a dash, if the player's price cannot change this
+ * round (fewer than two previous scores), or if the search hits its limits
+ * (-200 or 600): no sensible score holds or breaks the price. A genuine
+ * negative breakeven (a cash cow who rises even on a low score) is kept.
  */
 export function calculateScaledBreakEven(
   input: Omit<ScaledPlayerPriceInput, "score">,
@@ -112,12 +117,9 @@ export function calculateScaledBreakEven(
   const holds = (score: number) =>
     scaledPrice({ ...input, score }, -Infinity).price >= input.oldPrice;
 
-  if (holds(MIN_SCORE)) {
-    return MIN_SCORE;
-  }
-
-  if (!holds(MAX_SCORE)) {
-    return MAX_SCORE;
+  // At the search limits there's no sensible breakeven: a dash.
+  if (holds(MIN_SCORE) || !holds(MAX_SCORE)) {
+    return null;
   }
 
   // Price rises with score, so binary search for the first score that holds.

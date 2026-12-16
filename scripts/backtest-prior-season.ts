@@ -5,11 +5,16 @@
  *
  *   node scripts/backtest-prior-season.ts
  *
- * Methods (a player with no 2025 games gets 50 in all three):
- *   flat50   every player 50
- *   prevAvg  2025 average
- *   shrunk   2025 average shrunk toward the 2025 pool average,
- *            w = prevGames / (prevGames + 8) (lib/planner/projectionConfig.ts)
+ * Methods (a player with no 2025 games gets 50 in all of them):
+ *   flat50      every player 50
+ *   prevAvg     2025 average
+ *   shrunk      2025 average shrunk toward the 2025 pool average,
+ *               w = prevGames / (prevGames + 8) (2026's target in
+ *               lib/planner/projectionConfig.ts)
+ *   shrunk50    the same, shrunk toward 50 (2027's target)
+ *
+ * It can only score players who played in 2026: a player who didn't play
+ * in Rounds 3-6 has no score or price to compare with.
  *
  * Score error: |projected - actual| over the games played in Rounds 3-6.
  * Price error: each player's price simulated from his real starting price
@@ -50,14 +55,14 @@ for (const p of players) {
 }
 const POOL = points / games;
 
-type Method = "flat50" | "prevAvg" | "shrunk";
-const METHODS: Method[] = ["flat50", "prevAvg", "shrunk"];
+type Method = "flat50" | "prevAvg" | "shrunk" | "shrunk50";
+const METHODS: Method[] = ["flat50", "prevAvg", "shrunk", "shrunk50"];
 
 function project(p: Player, method: Method): number {
   if (method === "flat50" || !hasPrior(p)) return ROOKIE;
   if (method === "prevAvg") return p.previousAverage;
   const w = p.previousGames / (p.previousGames + SHRINK_GAMES);
-  return w * p.previousAverage + (1 - w) * POOL;
+  return w * p.previousAverage + (1 - w) * (method === "shrunk50" ? ROOKIE : POOL);
 }
 
 const round100 = (v: number) => Math.round(v / 100) * 100;
@@ -81,6 +86,8 @@ function simulate(p: Player, score: number): Map<number, number> | null {
 }
 
 interface Totals {
+  /** Players with at least one scored game in Rounds 3-6. */
+  playersScored: number;
   scoreAbs: number;
   scoreBias: number;
   scoreN: number;
@@ -90,9 +97,12 @@ interface Totals {
 }
 
 function evaluate(group: Player[], method: Method): Totals {
-  const t: Totals = { scoreAbs: 0, scoreBias: 0, scoreN: 0, priceAbs: 0, priceBias: 0, priceN: 0 };
+  const t: Totals = { playersScored: 0, scoreAbs: 0, scoreBias: 0, scoreN: 0, priceAbs: 0, priceBias: 0, priceN: 0 };
   for (const p of group) {
     const projected = project(p, method);
+    if (ROUNDS.some((round) => p.history.some((h) => h.round === round && h.games > 0 && h.score !== null))) {
+      t.playersScored += 1;
+    }
     for (const round of ROUNDS) {
       const row = p.history.find((h) => h.round === round);
       if (row && row.games > 0 && row.score !== null) {
@@ -121,11 +131,11 @@ const money = (v: number) => `$${Math.round(v).toLocaleString("en-AU")}`.padStar
 function report(label: string, group: Player[]) {
   console.log("");
   console.log(`${label} (${group.length} players)`);
-  console.log("method     score MAE  score bias   price MAE  price bias   (scores n, prices n)");
+  console.log("method     score MAE  score bias   price MAE  price bias   (players scored, scores n, prices n)");
   for (const method of METHODS) {
     const t = evaluate(group, method);
     console.log(
-      `${method.padEnd(9)} ${fmt(t.scoreAbs / t.scoreN)}  ${fmt(t.scoreBias / t.scoreN)}  ${money(t.priceAbs / t.priceN)}  ${money(t.priceBias / t.priceN)}   (${t.scoreN}, ${t.priceN})`,
+      `${method.padEnd(9)} ${fmt(t.scoreAbs / t.scoreN)}  ${fmt(t.scoreBias / t.scoreN)}  ${money(t.priceAbs / t.priceN)}  ${money(t.priceBias / t.priceN)}   (${t.playersScored}, ${t.scoreN}, ${t.priceN})`,
     );
   }
 }
@@ -135,6 +145,8 @@ console.log(`2025 pool average (games-weighted): ${POOL.toFixed(2)}; shrink game
 
 const returning = players.filter(hasPrior);
 const noHistory = players.filter((p) => !hasPrior(p));
+report("Everyone", players);
+report("Returning players with 5 or fewer 2025 games", returning.filter((p) => p.previousGames <= 5));
 report("Returning players (2025 games)", returning);
 report("By 2025 games: 1-7", returning.filter((p) => p.previousGames < 8));
 report("By 2025 games: 8-15", returning.filter((p) => p.previousGames >= 8 && p.previousGames < 16));

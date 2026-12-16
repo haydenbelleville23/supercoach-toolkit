@@ -3,6 +3,7 @@ import AvailabilitySampleNotice from "@/components/ui/AvailabilitySampleNotice";
 import { CURRENT_COMPLETED_ROUND } from "@/data/season";
 import { availabilityFor } from "@/lib/availability";
 import { formatMoney } from "@/lib/format";
+import { seasonStatLabels } from "@/lib/projector/seasonStatLabels";
 import type { Player } from "@/types/player";
 
 function Chip({ label, value }: { label: string; value: string }) {
@@ -24,6 +25,7 @@ function Chip({ label, value }: { label: string; value: string }) {
 export default function PlayerStatChips({ player }: { player: Player }) {
   const availability = availabilityFor(player, CURRENT_COMPLETED_ROUND + 1);
   const showBadge = !!availability && availability.status !== "available";
+  const stats = seasonStatLabels(player);
 
   return (
     <>
@@ -41,9 +43,10 @@ export default function PlayerStatChips({ player }: { player: Player }) {
       <Chip label="Price" value={formatMoney(player.price)} />
       {/* No breakeven yet (a player built from the season's list alone): a dash. */}
       <Chip label="BE" value={player.breakeven === null ? "-" : player.breakeven.toString()} />
-      <Chip label="Avg" value={player.average.toFixed(1)} />
-      <Chip label="3RA" value={player.average3.toFixed(1)} />
-      <Chip label="5RA" value={player.average5.toFixed(1)} />
+      {/* No games this season: last season's average ("2026 avg") and dashes, never 0.0. */}
+      <Chip label={stats.average.label} value={stats.average.value} />
+      <Chip label="3RA" value={stats.average3} />
+      <Chip label="5RA" value={stats.average5} />
       <Chip label="Gms" value={player.games.toString()} />
       {player.ownership !== null && (
         <Chip label="Own" value={`${player.ownership.toFixed(1)}%`} />
