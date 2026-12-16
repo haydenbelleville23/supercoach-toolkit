@@ -26,6 +26,39 @@ export interface PositionDifficultyOptions {
 
 const isGroup = (p: string): p is PositionGroup => (POSITION_GROUPS as readonly string[]).includes(p);
 
+/** An included player's games (up to asOfRound), season average and position groups. */
+export interface IncludedPlayer {
+  games: Player["history"];
+  average: number;
+  groups: PositionGroup[];
+}
+
+/**
+ * The inclusion rule, shared by the calculation and the player list
+ * (npm run docs:fixture-players), so the two can never disagree: his games
+ * up to asOfRound with a score, at least minGames of them, a season average
+ * above minSeasonAvg, and at least one position group. Null if he doesn't
+ * count.
+ */
+export function includedPlayer(
+  player: Pick<Player, "history" | "positions">,
+  asOfRound: number,
+  { minSeasonAvg = MIN_SEASON_AVG, minGames = MIN_GAMES }: Pick<PositionDifficultyOptions, "minSeasonAvg" | "minGames"> = {},
+): IncludedPlayer | null {
+  const games = player.history.filter(
+    (h) => h.round <= asOfRound && h.games > 0 && typeof h.score === "number",
+  );
+  if (games.length < minGames) return null;
+
+  const average = games.reduce((t, h) => t + (h.score as number), 0) / games.length;
+  if (!(average > minSeasonAvg)) return null;
+
+  const groups = [...new Set(player.positions.filter(isGroup))];
+  if (groups.length === 0) return null;
+
+  return { games, average, groups };
+}
+
 /**
  * How much more (or less) good players score against each team, by
  * position group, using only rounds up to `asOfRound`.
@@ -51,16 +84,9 @@ export function computePositionDifficulty(
   const sums = new Map<string, Partial<Record<PositionGroup, { total: number; n: number }>>>();
 
   for (const player of players) {
-    const games = player.history.filter(
-      (h) => h.round <= asOfRound && h.games > 0 && typeof h.score === "number",
-    );
-    if (games.length < minGames) continue;
-
-    const average = games.reduce((t, h) => t + (h.score as number), 0) / games.length;
-    if (!(average > minSeasonAvg)) continue;
-
-    const groups = [...new Set(player.positions.filter(isGroup))];
-    if (groups.length === 0) continue;
+    const included = includedPlayer(player, asOfRound, { minSeasonAvg, minGames });
+    if (!included) continue;
+    const { games, average, groups } = included;
 
     for (const game of games) {
       if (!game.opponent) continue;

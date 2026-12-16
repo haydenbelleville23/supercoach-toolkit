@@ -31,7 +31,7 @@ export const CASH_COW_COLUMNS: Record<CashCowColumnId, CashCowColumnLabel> = {
   price: { header: "Price", info: "Current price." },
   breakeven: {
     header: "BE",
-    info: "Breakeven: the score needed next round to hold the current price.",
+    info: "Breakeven: the score needed next round to hold the current price. Before Round 1, the score needed in his third game, when his price first changes, if his earlier games match his projected score.",
   },
   projectedAverage: {
     header: "Proj",

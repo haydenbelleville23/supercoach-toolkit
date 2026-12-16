@@ -1,5 +1,5 @@
 import { CURRENT_COMPLETED_ROUND } from "@/data/season";
-import { getTeamFixture } from "@/lib/fixtures";
+import { getFixtures, getTeamFixture, roundHasFixtures } from "@/lib/fixtures";
 import { createSeasonRows } from "@/lib/priceEngine/createSeasonRows";
 import { currentMatchup } from "@/lib/fixtureDifficulty/current";
 import { isPreDebutRookie, projectionBasis, usesLastSeason } from "@/lib/planner/projectScore";
@@ -17,7 +17,17 @@ export function buildPlayerRows(
   edits: ScoreEdits = {},
   { matchup = false }: { matchup?: boolean } = {},
 ): SeasonProjectionRow[] {
-  const rows = createSeasonRows();
+  // Only rounds with fixtures: a round no team plays (e.g. no Opening
+  // Round) isn't shown, so "BYE" only marks a club without a game in a
+  // round others play. A round he actually played in always stays. With no
+  // fixtures loaded at all, every round stays (and is marked, not a bye).
+  const anyFixtures = getFixtures().length > 0;
+  const rows = createSeasonRows().filter(
+    (row) =>
+      !anyFixtures ||
+      roundHasFixtures(row.round) ||
+      player.history.some((item) => item.round === row.round && item.games > 0),
+  );
   // Shown only where it was added: Projected mode, switch on, not a debutant.
   const showMatchup =
     matchup && mode === "projected" && !isPreDebutRookie(player, CURRENT_COMPLETED_ROUND);
@@ -86,6 +96,7 @@ export function buildPlayerRows(
         score: null,
         opponent: null,
         homeAway: null,
+        ...(anyFixtures ? {} : { noFixtures: true }),
       };
     }
 

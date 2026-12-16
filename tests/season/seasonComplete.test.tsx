@@ -19,7 +19,6 @@ import MyTeamPage from "@/app/my-team/page";
 import ProjectorPage from "@/app/projector/page";
 import TradePlannerPage from "@/app/trade-planner/page";
 import { IS_SEASON_COMPLETE, SEASON_YEAR } from "@/data/season";
-import { homeBannerText } from "@/lib/season/homeBanner";
 
 const DORMANT = { updatedAt: null, status: "DORMANT", fixtures: [], players: [] };
 
@@ -88,22 +87,13 @@ describe("a completed season", () => {
     expect(screen.queryByText(/next round starts/)).toBeNull();
   });
 
-  it("the home page says the season is complete and links to the results", () => {
+  it("the home page has no season banner (the blue boxes are gone)", () => {
     render(<Home />);
-    const banner = screen.getByText(`The ${SEASON_YEAR} season is complete. See how it finished in the results archive.`).closest("p")!;
-    expect(within(banner).getByRole("link", { name: "See the results" })).toHaveAttribute("href", "/live/results");
+    expect(screen.queryByText(/season is complete\. See how it finished/)).toBeNull();
   });
 
   it("My Team has no wording about future rounds or debug settings", () => {
     render(<MyTeamPage />);
     expect(document.body.textContent).not.toMatch(/DEBUG_|next round starts|No rounds left/);
-  });
-
-  it("the banner text: complete, live (none), and the earlier states unchanged", () => {
-    expect(homeBannerText({ season: 2026, playersState: "live", hasFixtures: true, seasonComplete: true })).toMatch(/season is complete/);
-    expect(homeBannerText({ season: 2026, playersState: "live", hasFixtures: true })).toBeNull();
-    expect(homeBannerText({ season: 2027, playersState: "none", hasFixtures: false })).toBe(
-      "Fixtures are coming. Prices and players open when AFL SuperCoach launches.",
-    );
   });
 });

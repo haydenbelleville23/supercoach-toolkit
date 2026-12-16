@@ -7,7 +7,7 @@ import { useDeferredValue, useMemo, useState } from "react";
 import LastSeasonTag from "@/components/ui/LastSeasonTag";
 import RiseValue from "@/components/cashcows/RiseValue";
 import PriceRangeControl from "@/components/cashcows/PriceRangeControl";
-import BeforeRound1Note from "@/components/season/BeforeRound1Note";
+import SamplePlayersLabel from "@/components/season/SamplePlayersLabel";
 import PreseasonPage, { SeasonCompletePage } from "@/components/season/PreseasonNotice";
 import Header from "@/components/layout/Header";
 import LiveIndicator from "@/components/layout/LiveIndicator";
@@ -124,11 +124,27 @@ type TableRow = {
 
 type RiseKey = "rise1" | "rise3" | "rise5";
 
+/**
+ * The BE column: his published breakeven once he has two scores. Before
+ * Round 1 (preseason), a player without two scores shows the breakeven
+ * for his third game, the first round his price can change, with his
+ * earlier games at their projected scores. In season he keeps the dash
+ * until two scores, as before. Null (a dash) at the search limits or when
+ * the price can't change.
+ */
+function shownBreakeven(row: TableRow): number | null {
+  if (!row.data) return null;
+  if (hasBreakeven(row.player) && row.player.breakeven !== null) return row.player.breakeven;
+  if (PLAYERS_STATE !== "beforeRound1") return null;
+  const breakEven = row.data.firstChangeBreakEven;
+  return breakEven === null ? null : Math.ceil(breakEven);
+}
+
 /** What each sortable column sorts by (missing values sort last). */
 const SORT_VALUES: Record<string, (row: TableRow) => SortValue> = {
   player: (row) => row.player.name,
   price: (row) => row.player.price,
-  breakeven: (row) => (row.data && hasBreakeven(row.player) ? row.player.breakeven : null),
+  breakeven: (row) => shownBreakeven(row),
   projectedAverage: (row) => row.data?.projectedAverage ?? null,
   toppedOutGain: (row) => row.data?.toppedOutGain ?? null,
   toppedOutRound: (row) => row.data?.toppedOutRound ?? null,
@@ -517,8 +533,8 @@ function CashCows() {
       align: "right",
       sortValue: SORT_VALUES.breakeven,
       firstSortDirection: "asc",
-      // No breakeven until he has two scores (the price engine needs two).
-      cell: (row) => (row.data && hasBreakeven(row.player) ? row.player.breakeven : dash),
+      // Under two scores: the breakeven for his third game (see shownBreakeven).
+      cell: (row) => shownBreakeven(row) ?? dash,
       cellClassName: () => "text-slate-300",
     },
     {
@@ -765,7 +781,7 @@ function CashCows() {
           description="Compare projected cash generation, breakevens and price rises across every AFL SuperCoach player."
         />
 
-        <BeforeRound1Note className="mb-2" />
+        <SamplePlayersLabel className="mb-2" />
 
         {/* Primary row: search, which players, Filters (position, price, club, status). */}
         <div className="mt-2 flex flex-wrap items-center gap-2">

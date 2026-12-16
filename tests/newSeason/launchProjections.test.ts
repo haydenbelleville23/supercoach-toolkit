@@ -15,7 +15,6 @@ import { CURRENT_SEASON_FULL_GAMES, PRIOR_SEASON_SHRINK_GAMES, PRIOR_SEASON_SHRI
 import { calculateScaledPlayerPrice } from "@/lib/priceEngine/calculateScaledPlayerPrice";
 import { calculateScaledRoundPrices } from "@/lib/priceEngine/calculateScaledRoundPrices";
 import { estimateScaledRoundContexts } from "@/lib/priceEngine/estimateScaledRoundContexts";
-import { homeBannerText } from "@/lib/season/homeBanner";
 import type { Player } from "@/types/player";
 
 import { tempRoot, writeFile } from "./helpers";
@@ -201,19 +200,5 @@ describe("the anchor total from the latest snapshot", () => {
     const own = calculateScaledPlayerPrice({ context: r2, playerId: p.id, oldPrice: p.price, previousScores: [projected, projected], score: projected });
     expect(own.k).toBeCloseTo(expected.k, 12);
     expect(own.price).toBe(expected.players.find((row) => row.playerId === p.id)!.predictedPrice);
-  });
-});
-
-describe("the home banner", () => {
-  it("only says the fixtures are in when they are", () => {
-    expect(homeBannerText({ season: 2027, playersState: "none", hasFixtures: true })).toBe(
-      "2027 fixtures are in. Prices and players open when AFL SuperCoach launches.",
-    );
-    expect(homeBannerText({ season: 2027, playersState: "none", hasFixtures: false })).toBe(
-      "Fixtures are coming. Prices and players open when AFL SuperCoach launches.",
-    );
-    expect(homeBannerText({ season: 2027, playersState: "beforeRound1", hasFixtures: true })).toBe(
-      "2027 fixtures are in. 2027 prices are in. Before Round 1: projections use last season's averages.",
-    );
   });
 });

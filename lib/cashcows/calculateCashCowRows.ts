@@ -173,6 +173,8 @@ export function calculateCashCowRow(
   const projectedRounds =
     getProjectedRounds(calculatedRows);
 
+  const firstChangeBreakEven = getFirstChangeBreakEven(calculatedRows, player);
+
   if (projectedRounds.length === 0) {
     return null;
   }
@@ -202,6 +204,8 @@ export function calculateCashCowRow(
     toppedOutRound:
         toppedOutRound.round,
 
+    firstChangeBreakEven,
+
     rise1: rise1.value,
     rise3: rise3.value,
     rise5: rise5.value,
@@ -209,6 +213,26 @@ export function calculateCashCowRow(
 
     projectedRounds,
   };
+}
+
+/**
+ * The breakeven in the round of his third game, the first round his price
+ * can change (a price needs three scores). Games already played count;
+ * the rest are the projected rounds in order, at their projected (or
+ * overridden) scores. With two or more games played, his next game's.
+ */
+function getFirstChangeBreakEven(
+  calculatedRows: SeasonProjectionRow[],
+  player: Player,
+): number | null {
+  const played = player.history.filter(
+    (row) => row.round <= CURRENT_COMPLETED_ROUND && row.games > 0,
+  ).length;
+  const futureGames = calculatedRows.filter(
+    (row) => row.round > CURRENT_COMPLETED_ROUND && row.played && row.score !== null,
+  );
+  const thirdGame = futureGames[Math.max(0, 2 - played)];
+  return thirdGame?.breakEven ?? null;
 }
 
 function findToppedOutRound(

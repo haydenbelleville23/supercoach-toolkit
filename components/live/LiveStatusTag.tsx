@@ -17,14 +17,14 @@ export const LIVE_TAG: Record<Tagged, { label: string; name: string; icon: Lucid
   unknown: { label: "?", name: "Status unclear", icon: CircleDashed, tone: "border-dashed border-slate-500 text-slate-300" },
 };
 
-/** Popover lines: what it means, the feed's reason (as text), the source. */
+/** Popover lines: what it means and the feed's reason (as text). */
 export function liveTagDetails(info: LiveStatusInfo, sample = false): string[] {
   const tag = LIVE_TAG[info.status as Tagged];
   return [
     `${tag.name} (in-game, from the live feed)`,
     info.reason ? `Feed reason: ${info.reason}` : null,
     info.status === "unknown" ? "The live feed gave a reason but didn't mark the player on the bench." : null,
-    sample ? "Sample live data (invented)" : "Source: DFS Australia live scoring",
+    sample ? "Sample live data (invented)" : null,
   ].filter((line): line is string => !!line);
 }
 

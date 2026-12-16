@@ -40,7 +40,6 @@ import MyTeamPage from "@/app/my-team/page";
 import ProjectorPage from "@/app/projector/page";
 import TradePlannerPage from "@/app/trade-planner/page";
 import DebugBanner from "@/components/layout/DebugBanner";
-import { BEFORE_ROUND_1_TEXT, NO_SNAPSHOT_TEXT } from "@/components/season/BeforeRound1Note";
 import { CURRENT_COMPLETED_ROUND, PLAYERS_ARE_SAMPLE, PLAYERS_STATE, SEASON_YEAR } from "@/data/season";
 import { getPlayers } from "@/lib/players";
 import { getScaledRoundContexts } from "@/lib/projector/getScaledRoundContexts";
@@ -72,13 +71,12 @@ describe("dev:2027 with the sample players (as at launch)", () => {
     ["Cash Cows", CashCowsPage],
     ["Trade Planner", TradePlannerPage],
     ["My Team", MyTeamPage],
-  ] as const)("%s shows the tool with the before-Round-1 note, not the preseason notice", (tool, Page) => {
-    render(<Page />);
+  ] as const)("%s shows the tool with the sample label and no blue note, not the preseason notice", (tool, Page) => {
+    const { container } = render(<Page />);
     expect(screen.queryByRole("status", { name: `${tool} opens when AFL SuperCoach launches` })).toBeNull();
-    const note = screen.getByRole("note");
-    expect(note).toHaveTextContent(BEFORE_ROUND_1_TEXT);
-    expect(note).toHaveTextContent(NO_SNAPSHOT_TEXT);
-    expect(note).toHaveTextContent("Sample 2027 data (invented, for testing)");
+    expect(screen.getByRole("note")).toHaveTextContent("Sample 2027 data (invented, for testing)");
+    expect(screen.queryByText(/Before Round 1: projections use last season's averages/)).toBeNull();
+    expect(container.innerHTML).not.toContain("sky-500");
   });
 
   it("Cash Cows lists players with launch prices, marked as based on last season (for screen readers)", () => {
@@ -93,9 +91,26 @@ describe("dev:2027 with the sample players (as at launch)", () => {
     expect(screen.getByRole("tooltip")).toHaveTextContent("Before Round 1 this uses last season's average");
   });
 
-  it("the home page says prices are in and projections use last season", () => {
-    render(<Home />);
-    expect(screen.getByText(/2027 fixtures are in\. 2027 prices are in\. Before Round 1: projections use last season's averages\./)).toBeInTheDocument();
+  it("Cash Cows shows a 0-game rookie's breakeven for his third game, not a dash", () => {
+    const rookie = getPlayers().find((p) => p.name.startsWith("Sample Rookie") && p.games === 0 && p.previousGames === 0)!;
+    expect(rookie).toBeDefined();
+    render(<CashCowsPage />);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: rookie.name } });
+    const table = screen.getByRole("table");
+    const headers = within(table).getAllByRole("columnheader").map((h) => (h.textContent ?? "").replace(/[↕▲▼]/g, "").trim());
+    const beIndex = headers.indexOf("BE");
+    expect(beIndex).toBeGreaterThan(0);
+    const row = within(table).getAllByRole("row").find((r) => r.textContent?.includes(rookie.name))!;
+    const be = within(row).getAllByRole("cell")[beIndex].textContent ?? "";
+    expect(be).toMatch(/^-?\d+$/);
+    expect(Number(be)).toBeGreaterThan(-200);
+    expect(Number(be)).toBeLessThan(600);
+  });
+
+  it("the home page has no blue banner", () => {
+    const { container } = render(<Home />);
+    expect(screen.queryByText(/fixtures are in|prices are in|Before Round 1/)).toBeNull();
+    expect(container.innerHTML).not.toContain("sky-500");
   });
 
   it("projects the first price changes (each player's third game) from launch prices", () => {

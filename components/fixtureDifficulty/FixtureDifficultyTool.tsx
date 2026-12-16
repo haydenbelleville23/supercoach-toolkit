@@ -323,12 +323,6 @@ function SeasonNotes({ data }: { data: FixtureDifficultyData }) {
         </p>
       )}
 
-      {!data.noFixtures && data.basis.kind === "previous" && (
-        <p role="note" className="rounded-xl border border-sky-500/40 bg-sky-500/10 px-4 py-2.5 text-sm text-sky-100">
-          Based on {data.basis.season} results; updates as {data.season} scores arrive.
-        </p>
-      )}
-
       {!data.noFixtures && data.basis.kind === "none" && (
         <p role="status" className="rounded-xl border border-amber-400/50 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-100">
           No {data.basis.season} results were found, so the {data.season} fixtures are shown without difficulty values.

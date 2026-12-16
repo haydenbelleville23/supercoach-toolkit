@@ -5,10 +5,11 @@ import { notFound } from "next/navigation";
 import Header from "@/components/layout/Header";
 import GameTables from "@/components/live/GameTables";
 import TeamChip from "@/components/ui/TeamChip";
+import { resultsHref } from "@/lib/games/resultsParams";
 import { pageMetadata } from "@/lib/pageMetadata";
 import { formatKickoff, resultLine, roundLabel } from "@/lib/games/format";
 import { hasTogData } from "@/lib/games/stats";
-import { findGame, readRoundGames, SEASON_YEAR, seasonsWithGames, visibleRoundsFor } from "@/lib/games/read";
+import { findGame, readRoundGames, seasonsWithGames, visibleRoundsFor } from "@/lib/games/read";
 import type { Game, GameTeamScore } from "@/lib/games/types";
 
 type Params = Promise<{ gameId: string }>;
@@ -62,7 +63,7 @@ export default async function GamePage({ params }: { params: Params }) {
 
   const draw = game.winner === null;
   const showTog = hasTogData([...game.players.home, ...game.players.away]);
-  const backHref = `/live/results?${game.season === SEASON_YEAR ? "" : `season=${game.season}&`}round=${game.round}`;
+  const backHref = resultsHref(game.season, game.round);
 
   return (
     <main className="min-h-screen bg-slate-950 text-white">
@@ -102,7 +103,7 @@ export default async function GamePage({ params }: { params: Params }) {
           change. In Price view, BE is the score he needed that round to hold his price (green if he beat
           it), Price is what he cost going in, New price the published price after the round, and Next BE
           his breakeven for the following round. Breakevens are Footynomics estimates from our price
-          model, as shown at the time. Scores, stats and prices from SuperCoach&apos;s public site.
+          model, as shown at the time.
         </p>
       </section>
     </main>

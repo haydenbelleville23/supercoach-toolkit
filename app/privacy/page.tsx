@@ -86,9 +86,8 @@ export default function PrivacyPage() {
         <section className="space-y-3">
           <h2 className="text-xl font-semibold text-white">Data the site loads</h2>
           <p>
-            Prices and scores come from SuperCoach&apos;s public site, and live scores from DFS
-            Australia. Loading them doesn&apos;t send anything about you to those sites; your browser
-            only talks to {SITE_NAME}.
+            Loading prices and scores doesn&apos;t send anything about you to other sites; your
+            browser only talks to {SITE_NAME}.
           </p>
         </section>
       </article>
