@@ -46,6 +46,7 @@ import {
 } from "@/lib/cashcows/priceRange";
 import { useMatchupSetting } from "@/lib/fixtureDifficulty/useMatchupSetting";
 import { formatChangeCompact, formatMoneyCompact } from "@/lib/format";
+import { isListedRound } from "@/lib/fixtures";
 import { useLiveRoundContext } from "@/lib/liveMatch/useLiveRoundContext";
 import { isPlaceholderId, placeholderToPlayer } from "@/lib/planner/placeholders";
 import { useMyTeam } from "@/lib/planner/useMyTeam";
@@ -92,10 +93,11 @@ function searchKey(player: Player): string {
 
 const clubs = Array.from(new Set(players.map((player) => player.team))).sort((a, b) => a.localeCompare(b));
 
+// Round columns: only rounds with fixtures (no Round 0 without an Opening Round).
 const futureRounds = Array.from(
   { length: FINAL_ROUND - CURRENT_COMPLETED_ROUND },
   (_, index) => CURRENT_COMPLETED_ROUND + index + 1,
-);
+).filter(isListedRound);
 
 // Compact from seven digits ("$241.5M"), so a value never overlaps the next cell.
 const formatGain = formatChangeCompact;

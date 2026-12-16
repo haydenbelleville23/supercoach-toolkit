@@ -1,4 +1,5 @@
 import { CURRENT_COMPLETED_ROUND, FINAL_ROUND } from "@/data/season";
+import { isListedRound } from "@/lib/fixtures";
 
 import {
   buildPlayerRows,
@@ -112,12 +113,20 @@ export function getWindowRise(
   windowRounds: number,
   completedRound: number = CURRENT_COMPLETED_ROUND,
   finalRound: number = FINAL_ROUND,
+  /** Rounds that count: those with fixtures (a round no team plays isn't in any window). */
+  listedRound: (round: number) => boolean = isListedRound,
 ): CashCowRise {
-  const lastRound = completedRound + windowRounds;
+  // The window: the next windowRounds listed rounds.
+  const windowList: number[] = [];
+  for (let round = completedRound + 1; round <= finalRound && windowList.length < windowRounds; round += 1) {
+    if (listedRound(round)) windowList.push(round);
+  }
 
-  if (lastRound > finalRound) {
+  if (windowList.length < windowRounds) {
     return { value: null, games: 0, rounds: windowRounds };
   }
+
+  const lastRound = windowList[windowList.length - 1];
 
   // Rounds with a projected game (byes have no score, so aren't here).
   const games = projectedRounds.filter(
