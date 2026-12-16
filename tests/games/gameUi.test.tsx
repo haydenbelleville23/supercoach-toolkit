@@ -85,7 +85,7 @@ describe("formatKickoff", () => {
 describe("GameTeamTable", () => {
   const players = [
     player(1, "Nick Daicos", 120),
-    player(2, "Josh Daicos", 140),
+    player(2, "Josh Daicos", 140, { feedId: "1000002" }),
     player(3, "Scott Pendlebury", 90, { handballs: null, disposals: null, priceChange: -5_000 }),
   ];
 
@@ -96,7 +96,8 @@ describe("GameTeamTable", () => {
     expect(names[0]).toContain("Daicos");
     expect(rows[1]).toHaveTextContent("140");
     expect(rows[3]).toHaveTextContent("90");
-    expect(within(rows[1]).getByRole("link")).toHaveAttribute("href", "/projector?player=2");
+    // By feed_id (?p=), stable across seasons.
+    expect(within(rows[1]).getByRole("link")).toHaveAttribute("href", "/projector?p=1000002");
   });
 
   it("can re-sort by another column", () => {

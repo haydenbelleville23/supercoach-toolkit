@@ -2,6 +2,7 @@
 
 import DataTable, { type DataTableColumn } from "@/components/ui/DataTable";
 import PlayerCell from "@/components/ui/PlayerCell";
+import { projectorHref } from "@/lib/players/playerLink";
 import TeamChip from "@/components/ui/TeamChip";
 import { formatChange, formatMoney } from "@/lib/format";
 import { teamTotals } from "@/lib/games/stats";
@@ -27,7 +28,8 @@ const playerColumn: Column = {
       name={p.name}
       team={p.team}
       positions={p.positions}
-      href={`/projector?player=${p.id}`}
+      // By feed_id (the same in every season); none in older files: no link.
+      href={projectorHref(p) ?? undefined}
     />
   ),
 };

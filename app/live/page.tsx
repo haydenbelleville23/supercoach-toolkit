@@ -1,5 +1,6 @@
 "use client";
 
+import { projectorHref } from "@/lib/players/playerLink";
 import Image from "next/image";
 import Header from "@/components/layout/Header";
 import DataTable, { type DataTableColumn } from "@/components/ui/DataTable";
@@ -847,7 +848,7 @@ function LiveScores() {
           // players on the broadcast.
           badge={`#${livePlayer.jumperNumber}`}
           positions={player.positions}
-          href={`/projector?player=${player.id}`}
+          href={projectorHref(player) ?? undefined}
           trailing={
             <LiveStatusTag
               info={status}
@@ -900,7 +901,7 @@ function LiveScores() {
       header: "BE",
       width: 52,
       align: "right",
-      cell: ({ projection }) => projection.currentBreakEven,
+      cell: ({ projection }) => projection.currentBreakEven ?? "-",
     },
     {
       id: "price",

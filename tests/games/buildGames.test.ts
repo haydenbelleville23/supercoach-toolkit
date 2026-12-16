@@ -66,6 +66,8 @@ describe("buildRoundGames on real data", () => {
       // No engine passed here: breakevens are null.
       breakeven: null,
       nextBreakeven: null,
+      // The Projector link's key, the same in every season.
+      feedId: "992242",
     });
     expect(game.players.away).toEqual([]);
   });

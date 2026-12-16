@@ -24,9 +24,10 @@ export function validatePlayers(value: unknown): { players: Player[]; errors: st
     if (!isStrOrNull(p.championDataId)) fail("championDataId");
     for (const field of ["name", "team", "teamName"] as const) if (!isStr(p[field])) fail(field);
     if (!Array.isArray(p.positions) || !p.positions.every(isStr)) fail("positions");
-    for (const field of ["games", "average", "average3", "average5", "breakeven", "previousGames", "previousAverage"] as const) {
+    for (const field of ["games", "average", "average3", "average5", "previousGames", "previousAverage"] as const) {
       if (!isNum(p[field])) fail(field);
     }
+    if (!isNumOrNull(p.breakeven)) fail("breakeven");
     if (!isNum(p.price) || (p.price as number) <= 0) errors.push(`${where}: no price.`);
     if (!Array.isArray(p.recentScores) || !p.recentScores.every(isNum)) fail("recentScores");
     if (!isNumOrNull(p.ownership)) fail("ownership");

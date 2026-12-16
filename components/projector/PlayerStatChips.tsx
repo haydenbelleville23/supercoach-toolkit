@@ -39,7 +39,8 @@ export default function PlayerStatChips({ player }: { player: Player }) {
       )}
 
       <Chip label="Price" value={formatMoney(player.price)} />
-      <Chip label="BE" value={player.breakeven.toString()} />
+      {/* No breakeven yet (a player built from the season's list alone): a dash. */}
+      <Chip label="BE" value={player.breakeven === null ? "-" : player.breakeven.toString()} />
       <Chip label="Avg" value={player.average.toFixed(1)} />
       <Chip label="3RA" value={player.average3.toFixed(1)} />
       <Chip label="5RA" value={player.average5.toFixed(1)} />

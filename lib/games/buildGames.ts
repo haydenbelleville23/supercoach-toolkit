@@ -28,6 +28,7 @@ export interface RawPlayerDetail {
   first_name: string;
   last_name: string;
   team: { abbrev: string } | null;
+  feed_id?: string | number | null;
   positions?: { position: string }[];
   player_match_stats?: RawMatchStats[];
   player_stats?: RawRoundStats[];
@@ -133,6 +134,7 @@ function toPlayer(
     priceBefore: price !== null && priceChange !== null ? price - priceChange : null,
     breakeven: breakevens?.before(roundNumber, detail.id) ?? null,
     nextBreakeven: breakevens?.next(roundNumber, detail.id) ?? null,
+    feedId: detail.feed_id == null || detail.feed_id === "" ? null : String(detail.feed_id).replace(/^CD_I/, ""),
   };
 }
 

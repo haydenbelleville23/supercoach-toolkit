@@ -1,5 +1,6 @@
 "use client";
 
+import { projectorHref } from "@/lib/players/playerLink";
 import { useMemo } from "react";
 
 import RiseValue from "@/components/cashcows/RiseValue";
@@ -84,7 +85,7 @@ export default function WatchlistTable() {
           name={player.name}
           team={player.team}
           positions={player.positions}
-          href={`/projector?player=${player.id}`}
+          href={projectorHref(player) ?? undefined}
           leading={<WatchlistStar playerId={player.id} playerName={player.name} watchlist={watchlist} />}
           trailing={<AvailabilityBadge info={availabilityFor(player, CURRENT_COMPLETED_ROUND + 1)} />}
         />
@@ -106,7 +107,7 @@ export default function WatchlistTable() {
       align: "right",
       sortValue: (row) => row.player.breakeven,
       firstSortDirection: "asc",
-      cell: (row) => row.player.breakeven,
+      cell: (row) => row.player.breakeven ?? "-",
       cellClassName: () => "text-slate-300",
     },
     {

@@ -165,25 +165,98 @@ value, projections use the latest earlier season's.
 ## Building the season's players file
 
 `buildPlayersDataset.mjs`, `build-players-normalised.ts`, `update-weekly.mjs`
-and `build-games.ts` take `--season` (default `ACTIVE_SEASON`):
+and `build-games.ts` take `--season` (default `ACTIVE_SEASON`). Everything
+here reads local files only: **no network requests**.
 
 ```
-npm run build:players:complete -- --season 2027    # data/2027/players-complete.json (local, gitignored)
-npm run build:players:normalised -- --season 2027  # data/2027/players-normalised.json (committed)
+npm run build:players -- --season 2027              # both steps, the same flags passed to each
+npm run build:players -- --season 2027 --from-list  # ignore any details: everyone from the list
 ```
 
-The complete file is built from `players-list.json` (every listed player
-must have a detail file) and the details. The normalised file derives each
-player's price, games, averages and breakeven from the public history, the
-same way as 2026, fills last season's games and average from our 2026 data
-(by feed_id) where the public record has none, and is checked against the
-Player type before it's written. **Nothing is written** (exit 1) on a
-missing or extra player against the list, a count mismatch, a missing
-price, or stale rounds (a player not priced to the league's latest round).
-The latest snapshot's prices are compared and differences reported.
+(`build:players:complete` and `build:players:normalised` still run one step
+each.)
 
-Once `data/2027/players-normalised.json` exists, the tools open with
-2027's prices (see "What the site shows" below).
+### The list-first rule (2027 on)
+
+A season with `data/{season}/players-list.json` is built **list-first**:
+
+- **From the list:** every player, and his id, name, team, positions,
+  feed_id, and last season's games and average.
+- **From the per-player details,** when they exist: only the history (round
+  scores, per-round prices and price changes) and the price, taken from the
+  latest priced round.
+- **A listed player with no details file,** or every player when the
+  details folder is missing: built from the list alone, with 0 games, an
+  empty history, the list's price and no breakeven (shown as a dash). This
+  is automatic; `--from-list` does it for everyone, ignoring any details.
+- The build prints `List-first: built N players from the list alone, M with
+  details.`
+- Last season's games and average fall back to our 2026 data (by feed_id)
+  when neither source has them.
+
+2026 has no list and is built from its details, exactly as before.
+
+### The cross-check
+
+Where a player has both a list entry and details, the build compares team,
+positions (as a set) and price, then prints:
+
+```
+Cross-check against the list (702 players with details): team 3, positions 12, price 40. Same positions in another order: 9 (not a mismatch).
+  team: first 3 of 3 (the list's value is used):
+    Lachie Neale (1771): list COL, details BRL
+  ...
+```
+
+How to read it:
+
+- **Team.** The details still show last year's club (a trade the details
+  haven't caught up with), or the list is wrong. The list's team is used
+  either way.
+  - **If more than 5% of the compared players differ, the build stops.**
+    That usually means stale details; check a few against the real trades.
+    Re-run with `--accept-detail-mismatch` to write anyway, with the list's
+    teams.
+- **Positions.** A real position change between the two sources. The list's
+  positions are used. The same positions in another order are only counted,
+  not reported as a mismatch.
+- **Price.** The details' latest priced round differs from the list: normal
+  once rounds have been played, because the list may hold the launch price.
+  The details' price is used.
+
+The other checks still stop the build (exit 1, nothing written):
+
+- a player with neither details nor a list price;
+- the Player type (players-normalised.json is checked with the same loader
+  the site uses);
+- stale rounds (a player with details not priced to the league's latest
+  round).
+
+The latest snapshot's prices are compared too, and differences are
+reported.
+
+### Offline launch build
+
+Before the per-player details exist, `npm run build:players -- --season
+2027` builds `data/2027/players-normalised.json` from the list alone (791
+players, about 0.26MB). It's small enough to commit; the raw
+`players-complete.json` stays gitignored.
+
+Once that file exists, the tools open with 2027's prices (see "What the
+site shows" below). Fixture Difficulty keeps using 2026's final data, with
+2026's file loaded beside it, until 2027 completes a round.
+
+## Player links across seasons
+
+A player's id changes between seasons (only 54 of 2026's 812 ids stayed the
+same in 2027, and most were reused for other players), but his feed_id
+doesn't. Every link the site makes to the Projector uses `?p=<feed_id>`,
+resolved to the shown season's player (lib/players/playerLink.ts); the
+results archive's 2026 files carry each player's feed_id for this. Old
+`?player=<id>` links still work while the season shown is 2026; for any
+other season they're ignored (the Projector opens on its default player,
+with no error). Saved teams and watchlists are per season and keep their
+ids.
 
 ## What the site shows for a new season
 

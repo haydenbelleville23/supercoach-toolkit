@@ -1,3 +1,5 @@
+import { TEAMS } from "@/lib/teams";
+
 import type {
   Quiz,
   QuizMeta,
@@ -94,9 +96,24 @@ function parseOutcome(
     name: asString(outcome.name, `${where}.name`),
     archetype: asString(outcome.archetype, `${where}.archetype`),
     tier,
-    club: asString(outcome.club, `${where}.club`),
+    ...parseClub(outcome, where),
     description: asString(outcome.description, `${where}.description`),
   };
+}
+
+/**
+ * An outcome's club: a clubCode from lib/teams.ts, shown by its name there
+ * (one spelling site-wide). An outcome with no club (the Ruck Heathen)
+ * has no clubCode and gives its own "club" text instead.
+ */
+function parseClub(outcome: Record<string, unknown>, where: string): { clubCode: string | null; club: string } {
+  if (outcome.clubCode === undefined) {
+    return { clubCode: null, club: asString(outcome.club, `${where}.club`) };
+  }
+  const code = asString(outcome.clubCode, `${where}.clubCode`);
+  const team = TEAMS[code];
+  if (!team) fail(`${where}.clubCode "${code}" is not a club in lib/teams.ts`);
+  return { clubCode: code, club: team.name };
 }
 
 function parseOption(

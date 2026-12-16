@@ -79,25 +79,36 @@ describe("season-aware builders on synthetic 2027 inputs", () => {
     }
   });
 
-  it("refuse when a listed player has no detail file (nothing written)", () => {
+  it("build a listed player with no detail file from the list alone (list-first)", () => {
     rmSync(path.join(root, "data/2027/player-details/2.json"));
-    const result = run(root, "scripts/buildPlayersDataset.mjs", "--season", "2027");
-    expect(result.status).toBe(1);
-    expect(result.stderr).toMatch(/1 listed player\(s\) have no detail file: 2/);
-    expect(existsSync(path.join(root, "data/2027/players-complete.json"))).toBe(false);
+    const list = JSON.parse(readFileSync(path.join(root, "data/2027/players-list.json"), "utf8"));
+    list.players[1] = { ...list.players[1], firstName: "Ann", lastName: "Bee", team: "CAR", positions: ["MID"], price: 150_000 };
+    writeFile(root, "data/2027/players-list.json", list);
+
+    const complete = run(root, "scripts/buildPlayersDataset.mjs", "--season", "2027");
+    expect(complete.status, complete.stderr).toBe(0);
+    expect(complete.stdout).toMatch(/1 of 3 listed player\(s\) have no detail file/);
+
+    const normalised = run(root, "scripts/build-players-normalised.ts", "--season", "2027");
+    expect(normalised.status, normalised.stderr).toBe(0);
+    expect(normalised.stdout).toMatch(/built 1 players from the list alone, 2 with details/);
+    const players = JSON.parse(readFileSync(path.join(root, "data/2027/players-normalised.json"), "utf8"));
+    expect(validatePlayers(players).errors).toEqual([]);
+    expect(players.find((p: { id: number }) => p.id === 2)).toMatchObject({
+      name: "Ann Bee", team: "CAR", positions: ["MID"], price: 150_000, games: 0, history: [], breakeven: null,
+    });
   });
 
-  it("fail loudly on a count mismatch against the list", () => {
+  it("refuse a listed player with neither details nor a list price", () => {
     expect(run(root, "scripts/buildPlayersDataset.mjs", "--season", "2027").status).toBe(0);
     const list = JSON.parse(readFileSync(path.join(root, "data/2027/players-list.json"), "utf8"));
-    list.players.push({ id: 4, feedId: "5004" });
+    list.players.push({ id: 4, firstName: "No", lastName: "Price", feedId: "5004", price: null });
     list.count = 4;
     writeFile(root, "data/2027/players-list.json", list);
 
     const result = run(root, "scripts/build-players-normalised.ts", "--season", "2027");
     expect(result.status).toBe(1);
-    expect(result.stderr).toMatch(/Count mismatch: 3 built, 4 in players-list\.json/);
-    expect(result.stderr).toMatch(/Missing listed players: 4/);
+    expect(result.stderr).toMatch(/1 player\(s\) have neither details nor a list price: No Price \(4\)/);
     expect(existsSync(path.join(root, "data/2027/players-normalised.json"))).toBe(false);
   });
 

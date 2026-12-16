@@ -77,8 +77,10 @@ describe("ACTIVE_SEASON = 2027 in production, before the fixtures are committed"
     expect(screen.getAllByRole("heading", { name: "Fixture Difficulty" }).length).toBeGreaterThan(0);
   });
 
-  it("projections use 2026's baseMN until 2027's base-mn.json has a value", () => {
-    expect(getBaseMagicNumber(2027)).toBeNull();
+  it("projections use 2027's own baseMN from its base-mn.json (2026's while it has none)", () => {
+    // data/2027/base-mn.json holds the launch-price estimate since the 2027 launch data.
+    const file = JSON.parse(readFileSync("data/2027/base-mn.json", "utf8"));
+    expect(getBaseMagicNumber(2027)).toBe(file.baseMagicNumber ?? null);
     expect(getScaledRoundContexts()).toBeInstanceOf(Map);
   });
 

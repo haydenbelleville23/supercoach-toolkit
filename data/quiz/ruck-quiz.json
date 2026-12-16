@@ -16,7 +16,7 @@
       "name": "Max Gawn",
       "archetype": "The GOAT",
       "tier": 1,
-      "club": "Melbourne",
+      "clubCode": "MEL",
       "description": "Undisputed ruck royalty and a generational skip. You clunk defensive intercept marks in the hole, gut-run from arc to arc until your lungs burn, and put an entire club on your shoulders while keeping everyone laughing."
     },
     {
@@ -24,7 +24,7 @@
       "name": "Luke Jackson",
       "archetype": "The Unicorn",
       "tier": 1,
-      "club": "Fremantle",
+      "clubCode": "FRE",
       "description": "A 199cm midfielder trapped in a ruckman's body. You gather your own taps at ground level, snap goals out of congestion like a crumber, and break every traditional big-man rule in the book."
     },
     {
@@ -32,7 +32,7 @@
       "name": "Brodie Grundy",
       "archetype": "The Fourth Midfielder",
       "tier": 1,
-      "club": "Sydney Swans",
+      "clubCode": "SYD",
       "description": "The blueprint for the modern clearance beast. You treat every stoppage like a personal turf war, racking up contested possessions, tackles, and follow-up handballs as an extra on-baller."
     },
     {
@@ -40,7 +40,7 @@
       "name": "Tim English",
       "archetype": "The Smooth Operator",
       "tier": 2,
-      "club": "Western Bulldogs",
+      "clubCode": "WBD",
       "description": "Silk over brute force. You hate wrestling in phone-booth stoppages, preferring to drift into space, take uncontested marks on the wing, and hit lace-out targets by foot like a 208cm rover."
     },
     {
@@ -48,7 +48,7 @@
       "name": "Tristan Xerri",
       "archetype": "The Relentless Bruiser",
       "tier": 2,
-      "club": "North Melbourne",
+      "clubCode": "NTH",
       "description": "Pure stoppage violence and second-effort mania. You never lose a physical wrestle, bury opponents in bone-rattling tackles after the tap, and thrive in the nastiest trench warfare."
     },
     {
@@ -56,7 +56,7 @@
       "name": "Darcy Cameron",
       "archetype": "The Swiss-Army Knife",
       "tier": 2,
-      "club": "Collingwood",
+      "clubCode": "COL",
       "description": "The ultimate utility tall who refuses to lose a one-on-one. Whether floating back to pluck a contested pack mark or sneaking forward to snag a clutch set-shot, you fix whatever is broken."
     },
     {
@@ -64,7 +64,7 @@
       "name": "Bailey J. Williams",
       "archetype": "The Athletic Hustler",
       "tier": 3,
-      "club": "West Coast Eagles",
+      "clubCode": "WCE",
       "description": "Undersized by ruck standards, oversized in vertical leap. You launch yourself early at every centre bounce, out-hustle heavier opponents around the ground, and make up for every centimetre with pure mongrel."
     },
     {
@@ -72,7 +72,7 @@
       "name": "Marc Pittonet",
       "archetype": "The Pure Tap Specialist",
       "tier": 3,
-      "club": "Carlton",
+      "clubCode": "CAR",
       "description": "A zero-nonsense traditionalist built for the centre square. You don't care about uncontested marks on the flank\u2014you just want to body-check your opponent and silver-service hitouts to advantage down your mids' throats."
     },
     {
@@ -80,7 +80,7 @@
       "name": "Sean Darcy",
       "archetype": "Shrek",
       "tier": 3,
-      "club": "Fremantle",
+      "clubCode": "FRE",
       "description": "An absolute swamp-dwelling unit who clears out the square by sheer mass. Once you plant your frame under the drop of the ball, nobody in the league is shifting you off your line."
     },
     {
@@ -88,7 +88,7 @@
       "name": "Lloyd Meek",
       "archetype": "The Blue-Collar Enforcer",
       "tier": 3,
-      "club": "Hawthorn",
+      "clubCode": "HAW",
       "description": "Bided your time in the twos and emerged as a full-contact battering ram. You love burying opponents into the turf at stoppages and bringing relentless, blue-collar physicality to every contest."
     },
     {
@@ -96,7 +96,7 @@
       "name": "Mason Cox",
       "archetype": "The American Pie",
       "tier": 3,
-      "club": "Fremantle",
+      "clubCode": "FRE",
       "description": "211cm of pure theatre, tinted prescription sunnies, and unshakeable self-belief. According to Sam McClure, you're a top-three ruckman in the competition\u2014and when the big stage calls, you can still tear a final apart."
     },
     {

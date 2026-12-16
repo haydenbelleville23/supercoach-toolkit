@@ -5,6 +5,13 @@
  *
  *   node scripts/build-players-normalised.ts                 # ACTIVE_SEASON
  *   node scripts/build-players-normalised.ts --season 2027
+ *   node scripts/build-players-normalised.ts --season 2027 --from-list
+ *   ... --accept-detail-mismatch    (write despite >5% team mismatches)
+ *
+ * A season with players-list.json is built list-first: the list gives
+ * every player's identity, team and positions; details (when present) only
+ * add history and the latest price. Players without details are built from
+ * the list alone (automatic; --from-list ignores all details). No network.
  *
  * Run after buildPlayersDataset.mjs (npm run build:players runs both).
  * Everything comes from public data: each player's price, games and
@@ -60,7 +67,7 @@ registerHooks({
 });
 
 const { ACTIVE_SEASON } = await import("../lib/season/seasonYear");
-const { buildNormalisedPlayers } = await import("../lib/newSeason/buildNormalised");
+const { buildNormalisedPlayers, formatCrossCheck } = await import("../lib/newSeason/buildNormalised");
 const { listSnapshots } = await import("../lib/newSeason/snapshot");
 
 const seasonIndex = process.argv.indexOf("--season");
@@ -70,6 +77,9 @@ if (!Number.isInteger(SEASON) || SEASON < 2020 || SEASON > 2100) {
   console.error(`--season must be a season year such as 2027 (got "${process.argv[seasonIndex + 1]}").`);
   process.exit(1);
 }
+
+const FROM_LIST = process.argv.includes("--from-list");
+const ACCEPT_DETAIL_MISMATCH = process.argv.includes("--accept-detail-mismatch");
 
 const dir = (season: number) => path.resolve(`data/${season}`);
 const INPUT_FILE = path.join(dir(SEASON), "players-complete.json");
@@ -86,24 +96,36 @@ async function main() {
   console.log(`Building normalised player dataset (${SEASON})`);
   console.log("----------------------------------");
 
-  const rawPlayers = await readJson<SuperCoachPlayer[]>(INPUT_FILE);
-  if (!rawPlayers) {
+  const list = await readJson<Parameters<typeof buildNormalisedPlayers>[0]["list"]>(LIST_FILE);
+  if (FROM_LIST && !list) {
+    throw new Error(`--from-list needs ${path.relative(process.cwd(), LIST_FILE)} (npm run new-season -- players).`);
+  }
+
+  // With a list, details are optional (list-first); without one, required.
+  const rawPlayers = FROM_LIST ? [] : await readJson<SuperCoachPlayer[]>(INPUT_FILE);
+  if (!rawPlayers && !list) {
     throw new Error(`No ${path.relative(process.cwd(), INPUT_FILE)}: run \`npm run build:players -- --season ${SEASON}\`.`);
   }
-  const fixtures = await readJson<Parameters<typeof buildNormalisedPlayers>[0]["fixtures"]>(FIXTURES_FILE);
-  if (!fixtures) {
+  const fixtures = await readJson<NonNullable<Parameters<typeof buildNormalisedPlayers>[0]["fixtures"]>>(FIXTURES_FILE);
+  if (!fixtures && !list) {
     throw new Error(`No ${path.relative(process.cwd(), FIXTURES_FILE)}: get the fixtures first (npm run new-season -- fixtures).`);
   }
 
   const snapshots = listSnapshots(path.join(dir(SEASON), "snapshots"));
   const build = buildNormalisedPlayers({
-    rawPlayers,
+    rawPlayers: rawPlayers ?? [],
     fixtures,
-    list: await readJson(LIST_FILE),
+    list,
     snapshot: snapshots.at(-1)?.file ?? null,
     lastSeason: await readJson<Player[]>(LAST_SEASON_FILE),
+    fromList: FROM_LIST,
+    acceptDetailMismatch: ACCEPT_DETAIL_MISMATCH,
   });
 
+  if (list) {
+    console.log(`List-first: built ${build.fromListOnly} players from the list alone, ${build.withDetails} with details.`);
+    if (build.crossCheck) for (const line of formatCrossCheck(build.crossCheck)) console.log(line);
+  }
   for (const warning of build.warnings) console.warn(`WARNING: ${warning}`);
 
   if (build.errors.length > 0) {
@@ -117,7 +139,11 @@ async function main() {
   await writeFile(OUTPUT_FILE, output, "utf8");
 
   console.log(`Players: ${build.players.length}`);
-  console.log(`Prices as of Round ${build.round}; breakevens for Round ${build.round + 1}`);
+  console.log(
+    build.round >= 0
+      ? `Prices as of Round ${build.round}; breakevens for Round ${build.round + 1}`
+      : "Prices from the list (no rounds priced yet); no breakevens (shown as a dash).",
+  );
   if (build.filledFromLastSeason > 0) {
     console.log(`Last-season figures filled from data/${SEASON - 1} (by feed_id): ${build.filledFromLastSeason}`);
   }

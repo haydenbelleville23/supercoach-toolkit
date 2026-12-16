@@ -7,6 +7,7 @@ import {
 } from "@/data/season";
 import { getFixtures } from "@/lib/fixtures";
 import { playerRepository } from "@/lib/repository/PlayerRepository";
+import { PREVIOUS_SEASON_PLAYERS } from "@/lib/season/previousSeasonPlayers";
 import type { Player } from "@/types/player";
 
 import { matchupAdjustment, type MatchupAdjustment } from "./matchup";
@@ -32,14 +33,26 @@ export type DifficultyBasis =
   | { kind: "none"; season: number };
 
 export const DIFFICULTY_BASIS: DifficultyBasis =
-  PLAYERS_DATA_SEASON === SEASON_YEAR
-    ? { kind: "current", season: SEASON_YEAR }
-    : IS_PRESEASON && PLAYERS_DATA_SEASON === SEASON_YEAR - 1
-      ? { kind: "previous", season: PLAYERS_DATA_SEASON }
-      : { kind: "none", season: SEASON_YEAR - 1 };
+  // A preseason uses last season's final data: whether the loaded players
+  // are last season's, or this season's are in (before any game) and last
+  // season's are loaded beside them.
+  IS_PRESEASON && PLAYERS_DATA_SEASON === SEASON_YEAR - 1
+    ? { kind: "previous", season: PLAYERS_DATA_SEASON }
+    : IS_PRESEASON && PLAYERS_DATA_SEASON === SEASON_YEAR && PREVIOUS_SEASON_PLAYERS
+      ? { kind: "previous", season: SEASON_YEAR - 1 }
+      : PLAYERS_DATA_SEASON === SEASON_YEAR
+        ? { kind: "current", season: SEASON_YEAR }
+        : { kind: "none", season: SEASON_YEAR - 1 };
 
 /** The last round of data the values use (all of last season in a preseason). */
 const SOURCE_ROUND = DIFFICULTY_BASIS.kind === "previous" ? FINAL_ROUND : DIFFICULTY_AS_OF_ROUND;
+
+/** The players the values come from: last season's in a preseason, else the loaded ones. */
+function basisPlayers(): readonly Player[] {
+  return DIFFICULTY_BASIS.kind === "previous" && PLAYERS_DATA_SEASON === SEASON_YEAR
+    ? (PREVIOUS_SEASON_PLAYERS ?? [])
+    : playerRepository.getAll();
+}
 
 let positionCache: PositionDifficulty | null = null;
 let teamCache: TeamDifficulty[] | null = null;
@@ -48,13 +61,13 @@ export function currentPositionDifficulty(): PositionDifficulty {
   positionCache ??=
     DIFFICULTY_BASIS.kind === "none"
       ? new Map()
-      : computePositionDifficulty(playerRepository.getAll(), SOURCE_ROUND);
+      : computePositionDifficulty(basisPlayers(), SOURCE_ROUND);
   return positionCache;
 }
 
 export function currentTeamDifficulty(): TeamDifficulty[] {
   teamCache ??=
-    DIFFICULTY_BASIS.kind === "none" ? [] : computeTeamDifficulty(playerRepository.getAll(), SOURCE_ROUND);
+    DIFFICULTY_BASIS.kind === "none" ? [] : computeTeamDifficulty(basisPlayers(), SOURCE_ROUND);
   return teamCache;
 }
 

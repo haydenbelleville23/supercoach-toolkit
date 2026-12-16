@@ -1,5 +1,6 @@
 "use client";
 
+import { projectorHref } from "@/lib/players/playerLink";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { useDeferredValue, useMemo, useState } from "react";
 
@@ -481,7 +482,7 @@ function CashCows() {
             name={row.player.name}
             team={row.player.team}
             positions={row.player.positions}
-            href={`/projector?player=${row.player.id}`}
+            href={projectorHref(row.player) ?? undefined}
             leading={<WatchlistStar playerId={row.player.id} playerName={row.player.name} watchlist={watchlist} />}
             trailing={
               <>

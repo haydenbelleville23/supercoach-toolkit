@@ -38,6 +38,11 @@ export interface GamePlayer {
   breakeven: number | null;
   /** Breakeven for the next round, as shown straight after this one. */
   nextBreakeven: number | null;
+  /**
+   * The player's feed_id ("1022607"), the same in every season: the
+   * Projector link uses it (?p=). Null in files built before it was added.
+   */
+  feedId?: string | null;
 }
 
 export interface Game {

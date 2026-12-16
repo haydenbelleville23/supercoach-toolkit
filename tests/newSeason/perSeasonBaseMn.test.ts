@@ -19,9 +19,12 @@ describe("per-season baseMN from data/{season}/base-mn.json", () => {
     expect(BASE_MAGIC_NUMBER_2026).toBe(5412.15);
   });
 
-  it("gives 2027 none until its file has a value, and falls back to 2026 for projections", () => {
-    expect(getBaseMagicNumber(2027)).toBeNull();
-    expect(getBaseMagicNumberOrLatest(2027)).toEqual({ season: 2026, baseMagicNumber: 5412.15 });
+  it("gives 2027 its file's value (none until it has one, falling back to 2026)", () => {
+    const value = JSON.parse(readFileSync("data/2027/base-mn.json", "utf8")).baseMagicNumber ?? null;
+    expect(getBaseMagicNumber(2027)).toBe(value);
+    expect(getBaseMagicNumberOrLatest(2027)).toEqual(
+      value === null ? { season: 2026, baseMagicNumber: 5412.15 } : { season: 2027, baseMagicNumber: value },
+    );
     expect(getBaseMagicNumberOrLatest(2025)).toBeNull();
   });
 
@@ -41,6 +44,8 @@ describe("per-season baseMN from data/{season}/base-mn.json", () => {
     for (const season of seasons) {
       expect(source).toContain(`@/data/${season}/base-mn.json`);
     }
-    expect(Object.keys(BASE_MAGIC_NUMBERS)).toEqual(["2026"]);
+    // A season is listed once its file has a value.
+    const valued = seasons.filter((s) => JSON.parse(readFileSync(path.join("data", s, "base-mn.json"), "utf8")).baseMagicNumber != null);
+    expect(Object.keys(BASE_MAGIC_NUMBERS)).toEqual(valued);
   });
 });

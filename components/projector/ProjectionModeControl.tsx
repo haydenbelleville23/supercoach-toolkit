@@ -20,7 +20,7 @@ type ProjectionModeControlProps = {
  * How future scores are prefilled: a native select on phones and a
  * compact segmented control from the sm breakpoint up. Only one of them is
  * rendered (chosen by the screen width), never both hidden with CSS. The
- * Projector renders it in the browser only (it reads ?player=), so there's
+ * Projector renders it in the browser only (it reads ?p=), so there's
  * no server/client switch-over.
  */
 export default function ProjectionModeControl({ value, onChange }: ProjectionModeControlProps) {

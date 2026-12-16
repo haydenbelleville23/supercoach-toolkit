@@ -117,7 +117,7 @@ export default function EnginePage() {
 
           <PlayerStats
             price={selectedPlayer.price}
-            breakeven={selectedPlayer.breakeven}
+            breakeven={selectedPlayer.breakeven ?? 0}
             games={selectedPlayer.games}
             average={selectedPlayer.average}
             average3={selectedPlayer.average3}
