@@ -1,0 +1,6343 @@
+{
+  "version": 1,
+  "season": 2027,
+  "label": "launch",
+  "date": "2026-12-16",
+  "takenAt": "2026-12-16T07:53:38.948Z",
+  "playerCount": 791,
+  "poolTotal": 241497800,
+  "priceSource": "players-list",
+  "previousSnapshot": null,
+  "newSincePrevious": [],
+  "withoutPrice": [],
+  "players": [
+    {
+      "id": 1,
+      "feedId": "298437",
+      "name": "Callum Ah Chee",
+      "team": "ADE",
+      "price": 279000,
+      "priceRound": null
+    },
+    {
+      "id": 2,
+      "feedId": "1012807",
+      "name": "Sam Berry",
+      "team": "ADE",
+      "price": 536900,
+      "priceRound": null
+    },
+    {
+      "id": 3,
+      "feedId": "1023534",
+      "name": "Hugh Bond",
+      "team": "ADE",
+      "price": 268400,
+      "priceRound": null
+    },
+    {
+      "id": 4,
+      "feedId": "1009029",
+      "name": "James Borlase",
+      "team": "ADE",
+      "price": 335500,
+      "priceRound": null
+    },
+    {
+      "id": 5,
+      "feedId": "1018335",
+      "name": "Brayden Cook",
+      "team": "ADE",
+      "price": 395800,
+      "priceRound": null
+    },
+    {
+      "id": 6,
+      "feedId": "1044595",
+      "name": "Indy Cotton",
+      "team": "ADE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 7,
+      "feedId": "1001396",
+      "name": "Isaac Cumming",
+      "team": "ADE",
+      "price": 365800,
+      "priceRound": null
+    },
+    {
+      "id": 8,
+      "feedId": "291978",
+      "name": "Harry Cunningham",
+      "team": "ADE",
+      "price": 300700,
+      "priceRound": null
+    },
+    {
+      "id": 9,
+      "feedId": "1024023",
+      "name": "Daniel Curtin",
+      "team": "ADE",
+      "price": 386200,
+      "priceRound": null
+    },
+    {
+      "id": 10,
+      "feedId": "992242",
+      "name": "Jordan Dawson",
+      "team": "ADE",
+      "price": 614800,
+      "priceRound": null
+    },
+    {
+      "id": 11,
+      "feedId": "1015329",
+      "name": "Billy Dowling",
+      "team": "ADE",
+      "price": 274400,
+      "priceRound": null
+    },
+    {
+      "id": 12,
+      "feedId": "1022607",
+      "name": "Sid Draper",
+      "team": "ADE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 13,
+      "feedId": "1028671",
+      "name": "Charlie Edwards",
+      "team": "ADE",
+      "price": 132500,
+      "priceRound": null
+    },
+    {
+      "id": 14,
+      "feedId": "999331",
+      "name": "Darcy Fogarty",
+      "team": "ADE",
+      "price": 402700,
+      "priceRound": null
+    },
+    {
+      "id": 15,
+      "feedId": "1023273",
+      "name": "Hugo Hall-Kahan",
+      "team": "ADE",
+      "price": 408600,
+      "priceRound": null
+    },
+    {
+      "id": 16,
+      "feedId": "1004863",
+      "name": "Mitchell Hinge",
+      "team": "ADE",
+      "price": 288300,
+      "priceRound": null
+    },
+    {
+      "id": 17,
+      "feedId": "1013974",
+      "name": "Mark Keane",
+      "team": "ADE",
+      "price": 385900,
+      "priceRound": null
+    },
+    {
+      "id": 18,
+      "feedId": "993946",
+      "name": "Ben Keays",
+      "team": "ADE",
+      "price": 385600,
+      "priceRound": null
+    },
+    {
+      "id": 19,
+      "feedId": "1037420",
+      "name": "Toby Krasna",
+      "team": "ADE",
+      "price": 145000,
+      "priceRound": null
+    },
+    {
+      "id": 20,
+      "feedId": "1037545",
+      "name": "Xavier Ladbrook",
+      "team": "ADE",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 21,
+      "feedId": "293222",
+      "name": "Rory Laird",
+      "team": "ADE",
+      "price": 477900,
+      "priceRound": null
+    },
+    {
+      "id": 22,
+      "feedId": "1033053",
+      "name": "Archie Ludowyke",
+      "team": "ADE",
+      "price": 132500,
+      "priceRound": null
+    },
+    {
+      "id": 23,
+      "feedId": "1031792",
+      "name": "Finnbar Maley",
+      "team": "ADE",
+      "price": 205400,
+      "priceRound": null
+    },
+    {
+      "id": 24,
+      "feedId": "1031747",
+      "name": "Mitchell Marsh",
+      "team": "ADE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 25,
+      "feedId": "1021200",
+      "name": "Lachlan McAndrew",
+      "team": "ADE",
+      "price": 494200,
+      "priceRound": null
+    },
+    {
+      "id": 26,
+      "feedId": "1015370",
+      "name": "Max Michalanney",
+      "team": "ADE",
+      "price": 341100,
+      "priceRound": null
+    },
+    {
+      "id": 27,
+      "feedId": "990882",
+      "name": "Wayne Milera",
+      "team": "ADE",
+      "price": 549400,
+      "priceRound": null
+    },
+    {
+      "id": 28,
+      "feedId": "1008230",
+      "name": "Nick Murray",
+      "team": "ADE",
+      "price": 385000,
+      "priceRound": null
+    },
+    {
+      "id": 29,
+      "feedId": "1020950",
+      "name": "Toby Murray",
+      "team": "ADE",
+      "price": 253600,
+      "priceRound": null
+    },
+    {
+      "id": 30,
+      "feedId": "1021031",
+      "name": "Luke Nankervis",
+      "team": "ADE",
+      "price": 357200,
+      "priceRound": null
+    },
+    {
+      "id": 31,
+      "feedId": "296420",
+      "name": "Alex Neal-Bullen",
+      "team": "ADE",
+      "price": 403100,
+      "priceRound": null
+    },
+    {
+      "id": 32,
+      "feedId": "297523",
+      "name": "Reilly O'Brien",
+      "team": "ADE",
+      "price": 427900,
+      "priceRound": null
+    },
+    {
+      "id": 33,
+      "feedId": "1006013",
+      "name": "James Peatling",
+      "team": "ADE",
+      "price": 439400,
+      "priceRound": null
+    },
+    {
+      "id": 34,
+      "feedId": "1017051",
+      "name": "Josh Rachele",
+      "team": "ADE",
+      "price": 412200,
+      "priceRound": null
+    },
+    {
+      "id": 35,
+      "feedId": "1001195",
+      "name": "Izak Rankine",
+      "team": "ADE",
+      "price": 591600,
+      "priceRound": null
+    },
+    {
+      "id": 36,
+      "feedId": "1027893",
+      "name": "Oscar Ryan",
+      "team": "ADE",
+      "price": 194400,
+      "priceRound": null
+    },
+    {
+      "id": 37,
+      "feedId": "1017109",
+      "name": "Jake Soligo",
+      "team": "ADE",
+      "price": 373800,
+      "priceRound": null
+    },
+    {
+      "id": 38,
+      "feedId": "1040547",
+      "name": "Sam Tassone",
+      "team": "ADE",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 39,
+      "feedId": "1017065",
+      "name": "Zac Taylor",
+      "team": "ADE",
+      "price": 318700,
+      "priceRound": null
+    },
+    {
+      "id": 40,
+      "feedId": "1037538",
+      "name": "Cody Templeton",
+      "team": "ADE",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 41,
+      "feedId": "1008384",
+      "name": "Riley Thilthorpe",
+      "team": "ADE",
+      "price": 431200,
+      "priceRound": null
+    },
+    {
+      "id": 42,
+      "feedId": "1030423",
+      "name": "Kobe Williams",
+      "team": "ADE",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 43,
+      "feedId": "1011981",
+      "name": "Josh Worrell",
+      "team": "ADE",
+      "price": 511000,
+      "priceRound": null
+    },
+    {
+      "id": 44,
+      "feedId": "1004385",
+      "name": "Oscar Allen",
+      "team": "BRL",
+      "price": 296200,
+      "priceRound": null
+    },
+    {
+      "id": 45,
+      "feedId": "996059",
+      "name": "Harris Andrews",
+      "team": "BRL",
+      "price": 469600,
+      "priceRound": null
+    },
+    {
+      "id": 46,
+      "feedId": "1029326",
+      "name": "Daniel Annable",
+      "team": "BRL",
+      "price": 136600,
+      "priceRound": null
+    },
+    {
+      "id": 47,
+      "feedId": "1005053",
+      "name": "Noah Answerth",
+      "team": "BRL",
+      "price": 282000,
+      "priceRound": null
+    },
+    {
+      "id": 48,
+      "feedId": "1028560",
+      "name": "Levi Ashcroft",
+      "team": "BRL",
+      "price": 412900,
+      "priceRound": null
+    },
+    {
+      "id": 49,
+      "feedId": "1023517",
+      "name": "Will Ashcroft",
+      "team": "BRL",
+      "price": 585500,
+      "priceRound": null
+    },
+    {
+      "id": 50,
+      "feedId": "1002312",
+      "name": "Zac Bailey",
+      "team": "BRL",
+      "price": 541600,
+      "priceRound": null
+    },
+    {
+      "id": 51,
+      "feedId": "998133",
+      "name": "Jarrod Berry",
+      "team": "BRL",
+      "price": 408900,
+      "priceRound": null
+    },
+    {
+      "id": 52,
+      "feedId": "1028105",
+      "name": "Shadeau Brain",
+      "team": "BRL",
+      "price": 150500,
+      "priceRound": null
+    },
+    {
+      "id": 53,
+      "feedId": "990609",
+      "name": "Charlie Cameron",
+      "team": "BRL",
+      "price": 401600,
+      "priceRound": null
+    },
+    {
+      "id": 54,
+      "feedId": "1036780",
+      "name": "Cody Curtin",
+      "team": "BRL",
+      "price": 131400,
+      "priceRound": null
+    },
+    {
+      "id": 55,
+      "feedId": "1000932",
+      "name": "Tom Doedee",
+      "team": "BRL",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 56,
+      "feedId": "1005577",
+      "name": "Sam Draper",
+      "team": "BRL",
+      "price": 395000,
+      "priceRound": null
+    },
+    {
+      "id": 57,
+      "feedId": "993834",
+      "name": "Josh Dunkley",
+      "team": "BRL",
+      "price": 511100,
+      "priceRound": null
+    },
+    {
+      "id": 58,
+      "feedId": "1020610",
+      "name": "Joshua Edwards",
+      "team": "BRL",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 59,
+      "feedId": "1031518",
+      "name": "Kodah Edwards",
+      "team": "BRL",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 60,
+      "feedId": "1037376",
+      "name": "Koby Evans",
+      "team": "BRL",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 61,
+      "feedId": "1023708",
+      "name": "Jaspa Fletcher",
+      "team": "BRL",
+      "price": 409100,
+      "priceRound": null
+    },
+    {
+      "id": 62,
+      "feedId": "298211",
+      "name": "Darcy Fort",
+      "team": "BRL",
+      "price": 379500,
+      "priceRound": null
+    },
+    {
+      "id": 63,
+      "feedId": "1034411",
+      "name": "Ty Gallop",
+      "team": "BRL",
+      "price": 319600,
+      "priceRound": null
+    },
+    {
+      "id": 64,
+      "feedId": "296269",
+      "name": "Darcy Gardiner",
+      "team": "BRL",
+      "price": 261400,
+      "priceRound": null
+    },
+    {
+      "id": 65,
+      "feedId": "1040584",
+      "name": "Tai Hayes",
+      "team": "BRL",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 66,
+      "feedId": "993953",
+      "name": "Eric Hipwood",
+      "team": "BRL",
+      "price": 307600,
+      "priceRound": null
+    },
+    {
+      "id": 67,
+      "feedId": "291548",
+      "name": "Ryan Lester",
+      "team": "BRL",
+      "price": 401000,
+      "priceRound": null
+    },
+    {
+      "id": 68,
+      "feedId": "1027985",
+      "name": "Luke Lloyd",
+      "team": "BRL",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 69,
+      "feedId": "1014026",
+      "name": "Kai Lohmann",
+      "team": "BRL",
+      "price": 379300,
+      "priceRound": null
+    },
+    {
+      "id": 70,
+      "feedId": "293581",
+      "name": "Lincoln McCarthy",
+      "team": "BRL",
+      "price": 318900,
+      "priceRound": null
+    },
+    {
+      "id": 71,
+      "feedId": "1000978",
+      "name": "Hugh McCluggage",
+      "team": "BRL",
+      "price": 397100,
+      "priceRound": null
+    },
+    {
+      "id": 72,
+      "feedId": "997846",
+      "name": "Conor McKenna",
+      "team": "BRL",
+      "price": 306600,
+      "priceRound": null
+    },
+    {
+      "id": 73,
+      "feedId": "1028019",
+      "name": "Logan Morris",
+      "team": "BRL",
+      "price": 431200,
+      "priceRound": null
+    },
+    {
+      "id": 74,
+      "feedId": "1044596",
+      "name": "Ben Murphy",
+      "team": "BRL",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 75,
+      "feedId": "1037605",
+      "name": "Kai Parker",
+      "team": "BRL",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 76,
+      "feedId": "1002347",
+      "name": "Jack Payne",
+      "team": "BRL",
+      "price": 254200,
+      "priceRound": null
+    },
+    {
+      "id": 77,
+      "feedId": "1037578",
+      "name": "Jackson Phillips",
+      "team": "BRL",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 78,
+      "feedId": "1002235",
+      "name": "Cam Rayner",
+      "team": "BRL",
+      "price": 396600,
+      "priceRound": null
+    },
+    {
+      "id": 79,
+      "feedId": "1009317",
+      "name": "Bruce Reville",
+      "team": "BRL",
+      "price": 348500,
+      "priceRound": null
+    },
+    {
+      "id": 80,
+      "feedId": "1016189",
+      "name": "Henry Smith",
+      "team": "BRL",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 81,
+      "feedId": "1037556",
+      "name": "Archie Spencer",
+      "team": "BRL",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 82,
+      "feedId": "1024187",
+      "name": "Reece Torrent",
+      "team": "BRL",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 83,
+      "feedId": "1021108",
+      "name": "James Tunstill",
+      "team": "BRL",
+      "price": 270600,
+      "priceRound": null
+    },
+    {
+      "id": 84,
+      "feedId": "1031550",
+      "name": "Archie van Dyk",
+      "team": "BRL",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 85,
+      "feedId": "1017067",
+      "name": "Darcy Wilmot",
+      "team": "BRL",
+      "price": 491400,
+      "priceRound": null
+    },
+    {
+      "id": 86,
+      "feedId": "1032650",
+      "name": "Zane Zakostelsky",
+      "team": "BRL",
+      "price": 189400,
+      "priceRound": null
+    },
+    {
+      "id": 87,
+      "feedId": "261224",
+      "name": "Dayne Zorko",
+      "team": "BRL",
+      "price": 541500,
+      "priceRound": null
+    },
+    {
+      "id": 88,
+      "feedId": "296294",
+      "name": "Blake Acres",
+      "team": "CAR",
+      "price": 442300,
+      "priceRound": null
+    },
+    {
+      "id": 89,
+      "feedId": "998130",
+      "name": "Ben Ainsworth",
+      "team": "CAR",
+      "price": 380800,
+      "priceRound": null
+    },
+    {
+      "id": 90,
+      "feedId": "1008091",
+      "name": "Joel Amartey",
+      "team": "CAR",
+      "price": 298500,
+      "priceRound": null
+    },
+    {
+      "id": 91,
+      "feedId": "1036426",
+      "name": "Talor Byrne",
+      "team": "CAR",
+      "price": 307100,
+      "priceRound": null
+    },
+    {
+      "id": 92,
+      "feedId": "1027964",
+      "name": "Matthew Carroll",
+      "team": "CAR",
+      "price": 337900,
+      "priceRound": null
+    },
+    {
+      "id": 93,
+      "feedId": "1002239",
+      "name": "Adam Cerra",
+      "team": "CAR",
+      "price": 429900,
+      "priceRound": null
+    },
+    {
+      "id": 94,
+      "feedId": "1017057",
+      "name": "Campbell Chesser",
+      "team": "CAR",
+      "price": 242200,
+      "priceRound": null
+    },
+    {
+      "id": 95,
+      "feedId": "1008154",
+      "name": "Matthew Cottrell",
+      "team": "CAR",
+      "price": 346900,
+      "priceRound": null
+    },
+    {
+      "id": 96,
+      "feedId": "1021353",
+      "name": "Lachlan Cowan",
+      "team": "CAR",
+      "price": 367900,
+      "priceRound": null
+    },
+    {
+      "id": 97,
+      "feedId": "990704",
+      "name": "Patrick Cripps",
+      "team": "CAR",
+      "price": 547400,
+      "priceRound": null
+    },
+    {
+      "id": 98,
+      "feedId": "1033084",
+      "name": "Harry Dean",
+      "team": "CAR",
+      "price": 328000,
+      "priceRound": null
+    },
+    {
+      "id": 99,
+      "feedId": "1016140",
+      "name": "Wade Derksen",
+      "team": "CAR",
+      "price": 323800,
+      "priceRound": null
+    },
+    {
+      "id": 100,
+      "feedId": "1017255",
+      "name": "Francis Evans",
+      "team": "CAR",
+      "price": 409700,
+      "priceRound": null
+    },
+    {
+      "id": 101,
+      "feedId": "998103",
+      "name": "Oliver Florent",
+      "team": "CAR",
+      "price": 493300,
+      "priceRound": null
+    },
+    {
+      "id": 102,
+      "feedId": "295265",
+      "name": "Nick Haynes",
+      "team": "CAR",
+      "price": 425500,
+      "priceRound": null
+    },
+    {
+      "id": 103,
+      "feedId": "997100",
+      "name": "Will Hayward",
+      "team": "CAR",
+      "price": 390500,
+      "priceRound": null
+    },
+    {
+      "id": 104,
+      "feedId": "1031631",
+      "name": "Ethan Herbert",
+      "team": "CAR",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 105,
+      "feedId": "294036",
+      "name": "George Hewett",
+      "team": "CAR",
+      "price": 557100,
+      "priceRound": null
+    },
+    {
+      "id": 106,
+      "feedId": "1023495",
+      "name": "Oliver Hollands",
+      "team": "CAR",
+      "price": 380500,
+      "priceRound": null
+    },
+    {
+      "id": 107,
+      "feedId": "1033066",
+      "name": "Jack Ison",
+      "team": "CAR",
+      "price": 281600,
+      "priceRound": null
+    },
+    {
+      "id": 108,
+      "feedId": "1009241",
+      "name": "Brodie Kemp",
+      "team": "CAR",
+      "price": 362700,
+      "priceRound": null
+    },
+    {
+      "id": 109,
+      "feedId": "1044005",
+      "name": "Jai Leach",
+      "team": "CAR",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 110,
+      "feedId": "1032108",
+      "name": "Cooper Lord",
+      "team": "CAR",
+      "price": 421500,
+      "priceRound": null
+    },
+    {
+      "id": 111,
+      "feedId": "297255",
+      "name": "Mitch McGovern",
+      "team": "CAR",
+      "price": 355300,
+      "priceRound": null
+    },
+    {
+      "id": 112,
+      "feedId": "1000953",
+      "name": "Harry McKay",
+      "team": "CAR",
+      "price": 397800,
+      "priceRound": null
+    },
+    {
+      "id": 113,
+      "feedId": "1020097",
+      "name": "Ashton Moir",
+      "team": "CAR",
+      "price": 177800,
+      "priceRound": null
+    },
+    {
+      "id": 114,
+      "feedId": "1035129",
+      "name": "Rob Monahan",
+      "team": "CAR",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 115,
+      "feedId": "1017700",
+      "name": "Jesse Motlop",
+      "team": "CAR",
+      "price": 197300,
+      "priceRound": null
+    },
+    {
+      "id": 116,
+      "feedId": "297907",
+      "name": "Nic Newman",
+      "team": "CAR",
+      "price": 452100,
+      "priceRound": null
+    },
+    {
+      "id": 117,
+      "feedId": "1028526",
+      "name": "Harry O'Farrell",
+      "team": "CAR",
+      "price": 185000,
+      "priceRound": null
+    },
+    {
+      "id": 118,
+      "feedId": "1012873",
+      "name": "Wil Parker",
+      "team": "CAR",
+      "price": 187300,
+      "priceRound": null
+    },
+    {
+      "id": 119,
+      "feedId": "298290",
+      "name": "Marc Pittonet",
+      "team": "CAR",
+      "price": 454200,
+      "priceRound": null
+    },
+    {
+      "id": 120,
+      "feedId": "1034617",
+      "name": "Marcus Prasad",
+      "team": "CAR",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 121,
+      "feedId": "1023346",
+      "name": "Liam Reidy",
+      "team": "CAR",
+      "price": 283800,
+      "priceRound": null
+    },
+    {
+      "id": 122,
+      "feedId": "1028515",
+      "name": "Jagga Smith",
+      "team": "CAR",
+      "price": 484000,
+      "priceRound": null
+    },
+    {
+      "id": 123,
+      "feedId": "1038416",
+      "name": "Harvey Spawton-Guy",
+      "team": "CAR",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 124,
+      "feedId": "1030409",
+      "name": "Cody Walker",
+      "team": "CAR",
+      "price": 194500,
+      "priceRound": null
+    },
+    {
+      "id": 125,
+      "feedId": "1006094",
+      "name": "Sam Walsh",
+      "team": "CAR",
+      "price": 559100,
+      "priceRound": null
+    },
+    {
+      "id": 126,
+      "feedId": "1037558",
+      "name": "Jackson Watkins",
+      "team": "CAR",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 127,
+      "feedId": "993832",
+      "name": "Jacob Weitering",
+      "team": "CAR",
+      "price": 428800,
+      "priceRound": null
+    },
+    {
+      "id": 128,
+      "feedId": "294305",
+      "name": "Lachie Whitfield",
+      "team": "CAR",
+      "price": 568700,
+      "priceRound": null
+    },
+    {
+      "id": 129,
+      "feedId": "1027678",
+      "name": "Billy Wilson",
+      "team": "CAR",
+      "price": 421100,
+      "priceRound": null
+    },
+    {
+      "id": 130,
+      "feedId": "1022915",
+      "name": "Edward Allan",
+      "team": "COL",
+      "price": 382800,
+      "priceRound": null
+    },
+    {
+      "id": 131,
+      "feedId": "1023744",
+      "name": "Angus Anderson",
+      "team": "COL",
+      "price": 316800,
+      "priceRound": null
+    },
+    {
+      "id": 132,
+      "feedId": "1009392",
+      "name": "Jack Buller",
+      "team": "COL",
+      "price": 192700,
+      "priceRound": null
+    },
+    {
+      "id": 133,
+      "feedId": "990291",
+      "name": "Darcy Cameron",
+      "team": "COL",
+      "price": 518800,
+      "priceRound": null
+    },
+    {
+      "id": 134,
+      "feedId": "293871",
+      "name": "Jack Crisp",
+      "team": "COL",
+      "price": 458300,
+      "priceRound": null
+    },
+    {
+      "id": 135,
+      "feedId": "1005054",
+      "name": "Josh Daicos",
+      "team": "COL",
+      "price": 527200,
+      "priceRound": null
+    },
+    {
+      "id": 136,
+      "feedId": "1023261",
+      "name": "Nick Daicos",
+      "team": "COL",
+      "price": 659600,
+      "priceRound": null
+    },
+    {
+      "id": 137,
+      "feedId": "994185",
+      "name": "Jordan De Goey",
+      "team": "COL",
+      "price": 475900,
+      "priceRound": null
+    },
+    {
+      "id": 138,
+      "feedId": "1027673",
+      "name": "Harry DeMattia",
+      "team": "COL",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 139,
+      "feedId": "293801",
+      "name": "Jamie Elliott",
+      "team": "COL",
+      "price": 334300,
+      "priceRound": null
+    },
+    {
+      "id": 140,
+      "feedId": "991773",
+      "name": "Billy Frampton",
+      "team": "COL",
+      "price": 345000,
+      "priceRound": null
+    },
+    {
+      "id": 141,
+      "feedId": "1037608",
+      "name": "Sam Gayfer",
+      "team": "COL",
+      "price": 154000,
+      "priceRound": null
+    },
+    {
+      "id": 142,
+      "feedId": "1015332",
+      "name": "Harvey Harrison",
+      "team": "COL",
+      "price": 252000,
+      "priceRound": null
+    },
+    {
+      "id": 143,
+      "feedId": "1032922",
+      "name": "William Hayes",
+      "team": "COL",
+      "price": 209200,
+      "priceRound": null
+    },
+    {
+      "id": 144,
+      "feedId": "296324",
+      "name": "Jesse Hogan",
+      "team": "COL",
+      "price": 308000,
+      "priceRound": null
+    },
+    {
+      "id": 145,
+      "feedId": "994295",
+      "name": "Dan Houston",
+      "team": "COL",
+      "price": 465500,
+      "priceRound": null
+    },
+    {
+      "id": 146,
+      "feedId": "291313",
+      "name": "Jeremy Howe",
+      "team": "COL",
+      "price": 448900,
+      "priceRound": null
+    },
+    {
+      "id": 147,
+      "feedId": "1032017",
+      "name": "Tew Jiath",
+      "team": "COL",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 148,
+      "feedId": "1037577",
+      "name": "Gus Kennedy",
+      "team": "COL",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 149,
+      "feedId": "1037553",
+      "name": "Jordan Knapp",
+      "team": "COL",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 150,
+      "feedId": "1038270",
+      "name": "Koby LeCras",
+      "team": "COL",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 151,
+      "feedId": "1003130",
+      "name": "Patrick Lipinski",
+      "team": "COL",
+      "price": 428700,
+      "priceRound": null
+    },
+    {
+      "id": 152,
+      "feedId": "1017124",
+      "name": "Ned Long",
+      "team": "COL",
+      "price": 382000,
+      "priceRound": null
+    },
+    {
+      "id": 153,
+      "feedId": "992010",
+      "name": "Brayden Maynard",
+      "team": "COL",
+      "price": 444300,
+      "priceRound": null
+    },
+    {
+      "id": 154,
+      "feedId": "1030442",
+      "name": "Zac McCarthy",
+      "team": "COL",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 155,
+      "feedId": "1004757",
+      "name": "Beau McCreery",
+      "team": "COL",
+      "price": 366900,
+      "priceRound": null
+    },
+    {
+      "id": 156,
+      "feedId": "1013278",
+      "name": "Reef McInnes",
+      "team": "COL",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 157,
+      "feedId": "297504",
+      "name": "Daniel McStay",
+      "team": "COL",
+      "price": 377600,
+      "priceRound": null
+    },
+    {
+      "id": 158,
+      "feedId": "294596",
+      "name": "Tim Membrey",
+      "team": "COL",
+      "price": 351600,
+      "priceRound": null
+    },
+    {
+      "id": 159,
+      "feedId": "298288",
+      "name": "Darcy Moore",
+      "team": "COL",
+      "price": 217200,
+      "priceRound": null
+    },
+    {
+      "id": 160,
+      "feedId": "293535",
+      "name": "Lachie Neale",
+      "team": "COL",
+      "price": 607400,
+      "priceRound": null
+    },
+    {
+      "id": 161,
+      "feedId": "998205",
+      "name": "Harry Perryman",
+      "team": "COL",
+      "price": 348600,
+      "priceRound": null
+    },
+    {
+      "id": 162,
+      "feedId": "1042013",
+      "name": "Tyan Prindable",
+      "team": "COL",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 163,
+      "feedId": "1017745",
+      "name": "Liam Puncher",
+      "team": "COL",
+      "price": 176700,
+      "priceRound": null
+    },
+    {
+      "id": 164,
+      "feedId": "1008089",
+      "name": "Isaac Quaynor",
+      "team": "COL",
+      "price": 417700,
+      "priceRound": null
+    },
+    {
+      "id": 165,
+      "feedId": "1027903",
+      "name": "Flynn Riley",
+      "team": "COL",
+      "price": 176700,
+      "priceRound": null
+    },
+    {
+      "id": 166,
+      "feedId": "1033835",
+      "name": "Jai Saxena",
+      "team": "COL",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 167,
+      "feedId": "1000860",
+      "name": "Lachie Schultz",
+      "team": "COL",
+      "price": 417500,
+      "priceRound": null
+    },
+    {
+      "id": 168,
+      "feedId": "1042540",
+      "name": "Sonny Smiler",
+      "team": "COL",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 169,
+      "feedId": "1027501",
+      "name": "Roan Steele",
+      "team": "COL",
+      "price": 328200,
+      "priceRound": null
+    },
+    {
+      "id": 170,
+      "feedId": "1022844",
+      "name": "Oscar Steene",
+      "team": "COL",
+      "price": 275400,
+      "priceRound": null
+    },
+    {
+      "id": 171,
+      "feedId": "1037021",
+      "name": "Sam Swadling",
+      "team": "COL",
+      "price": 390700,
+      "priceRound": null
+    },
+    {
+      "id": 172,
+      "feedId": "1027382",
+      "name": "Charlie West",
+      "team": "COL",
+      "price": 211200,
+      "priceRound": null
+    },
+    {
+      "id": 173,
+      "feedId": "1032777",
+      "name": "Jaxon Artemis",
+      "team": "ESS",
+      "price": 255100,
+      "priceRound": null
+    },
+    {
+      "id": 174,
+      "feedId": "998180",
+      "name": "Bailey Banfield",
+      "team": "ESS",
+      "price": 230700,
+      "priceRound": null
+    },
+    {
+      "id": 175,
+      "feedId": "1028196",
+      "name": "Lachlan Blakiston",
+      "team": "ESS",
+      "price": 279700,
+      "priceRound": null
+    },
+    {
+      "id": 176,
+      "feedId": "1044339",
+      "name": "Cillian Bourke",
+      "team": "ESS",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 177,
+      "feedId": "998260",
+      "name": "Jack Bowes",
+      "team": "ESS",
+      "price": 360700,
+      "priceRound": null
+    },
+    {
+      "id": 178,
+      "feedId": "1011954",
+      "name": "Nick Bryan",
+      "team": "ESS",
+      "price": 380100,
+      "priceRound": null
+    },
+    {
+      "id": 179,
+      "feedId": "1027899",
+      "name": "Nate Caddy",
+      "team": "ESS",
+      "price": 313500,
+      "priceRound": null
+    },
+    {
+      "id": 180,
+      "feedId": "1006103",
+      "name": "Jye Caldwell",
+      "team": "ESS",
+      "price": 418300,
+      "priceRound": null
+    },
+    {
+      "id": 181,
+      "feedId": "1027284",
+      "name": "Angus Clarke",
+      "team": "ESS",
+      "price": 255900,
+      "priceRound": null
+    },
+    {
+      "id": 182,
+      "feedId": "1006059",
+      "name": "Keidean Coleman",
+      "team": "ESS",
+      "price": 401800,
+      "priceRound": null
+    },
+    {
+      "id": 183,
+      "feedId": "1041672",
+      "name": "Harvie Cooke",
+      "team": "ESS",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 184,
+      "feedId": "1029265",
+      "name": "Archer Day-Wicks",
+      "team": "ESS",
+      "price": 269500,
+      "priceRound": null
+    },
+    {
+      "id": 185,
+      "feedId": "1027884",
+      "name": "Boston Dowling",
+      "team": "ESS",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 186,
+      "feedId": "1037576",
+      "name": "Ethan Drever",
+      "team": "ESS",
+      "price": 199000,
+      "priceRound": null
+    },
+    {
+      "id": 187,
+      "feedId": "1015810",
+      "name": "Sam Durham",
+      "team": "ESS",
+      "price": 463500,
+      "priceRound": null
+    },
+    {
+      "id": 188,
+      "feedId": "1006096",
+      "name": "Xavier Duursma",
+      "team": "ESS",
+      "price": 359200,
+      "priceRound": null
+    },
+    {
+      "id": 189,
+      "feedId": "1030308",
+      "name": "Hussien El Achkar",
+      "team": "ESS",
+      "price": 236800,
+      "priceRound": null
+    },
+    {
+      "id": 190,
+      "feedId": "1041636",
+      "name": "Archie Elliott",
+      "team": "ESS",
+      "price": 131500,
+      "priceRound": null
+    },
+    {
+      "id": 191,
+      "feedId": "1034305",
+      "name": "Jacob Farrow",
+      "team": "ESS",
+      "price": 387000,
+      "priceRound": null
+    },
+    {
+      "id": 192,
+      "feedId": "993799",
+      "name": "Brayden Fiorini",
+      "team": "ESS",
+      "price": 420500,
+      "priceRound": null
+    },
+    {
+      "id": 193,
+      "feedId": "1023487",
+      "name": "Lewis Hayes",
+      "team": "ESS",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 194,
+      "feedId": "1028519",
+      "name": "Zak Johnson",
+      "team": "ESS",
+      "price": 259800,
+      "priceRound": null
+    },
+    {
+      "id": 195,
+      "feedId": "1011755",
+      "name": "Harrison Jones",
+      "team": "ESS",
+      "price": 217900,
+      "priceRound": null
+    },
+    {
+      "id": 196,
+      "feedId": "1037429",
+      "name": "Blake Justice",
+      "team": "ESS",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 197,
+      "feedId": "1028554",
+      "name": "Isaac Kako",
+      "team": "ESS",
+      "price": 255500,
+      "priceRound": null
+    },
+    {
+      "id": 198,
+      "feedId": "1036584",
+      "name": "Max Kondogiannis",
+      "team": "ESS",
+      "price": 226800,
+      "priceRound": null
+    },
+    {
+      "id": 199,
+      "feedId": "997254",
+      "name": "Nathan Kreuger",
+      "team": "ESS",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 200,
+      "feedId": "298630",
+      "name": "Kyle Langford",
+      "team": "ESS",
+      "price": 369900,
+      "priceRound": null
+    },
+    {
+      "id": 201,
+      "feedId": "1012013",
+      "name": "Nic Martin",
+      "team": "ESS",
+      "price": 431800,
+      "priceRound": null
+    },
+    {
+      "id": 202,
+      "feedId": "1029084",
+      "name": "Archer May",
+      "team": "ESS",
+      "price": 236900,
+      "priceRound": null
+    },
+    {
+      "id": 203,
+      "feedId": "998102",
+      "name": "Andrew McGrath",
+      "team": "ESS",
+      "price": 442000,
+      "priceRound": null
+    },
+    {
+      "id": 204,
+      "feedId": "1002143",
+      "name": "Ben McKay",
+      "team": "ESS",
+      "price": 270600,
+      "priceRound": null
+    },
+    {
+      "id": 205,
+      "feedId": "1018987",
+      "name": "Jayden Nguyen",
+      "team": "ESS",
+      "price": 188200,
+      "priceRound": null
+    },
+    {
+      "id": 206,
+      "feedId": "993817",
+      "name": "Darcy Parish",
+      "team": "ESS",
+      "price": 464200,
+      "priceRound": null
+    },
+    {
+      "id": 207,
+      "feedId": "1015873",
+      "name": "Archie Perkins",
+      "team": "ESS",
+      "price": 326100,
+      "priceRound": null
+    },
+    {
+      "id": 208,
+      "feedId": "1037590",
+      "name": "Jack Pickett",
+      "team": "ESS",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 209,
+      "feedId": "1009386",
+      "name": "Jaxon Prior",
+      "team": "ESS",
+      "price": 386300,
+      "priceRound": null
+    },
+    {
+      "id": 210,
+      "feedId": "997078",
+      "name": "Mason Redman",
+      "team": "ESS",
+      "price": 440700,
+      "priceRound": null
+    },
+    {
+      "id": 211,
+      "feedId": "1012817",
+      "name": "Zach Reid",
+      "team": "ESS",
+      "price": 364900,
+      "priceRound": null
+    },
+    {
+      "id": 212,
+      "feedId": "1023515",
+      "name": "Archie Roberts",
+      "team": "ESS",
+      "price": 540100,
+      "priceRound": null
+    },
+    {
+      "id": 213,
+      "feedId": "1043261",
+      "name": "Sullivan Robey",
+      "team": "ESS",
+      "price": 339800,
+      "priceRound": null
+    },
+    {
+      "id": 214,
+      "feedId": "1031819",
+      "name": "Tyler Sellers",
+      "team": "ESS",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 215,
+      "feedId": "998215",
+      "name": "Will Setterfield",
+      "team": "ESS",
+      "price": 493400,
+      "priceRound": null
+    },
+    {
+      "id": 216,
+      "feedId": "1027168",
+      "name": "Dyson Sharp",
+      "team": "ESS",
+      "price": 385400,
+      "priceRound": null
+    },
+    {
+      "id": 217,
+      "feedId": "1032023",
+      "name": "Rhys Unwin",
+      "team": "ESS",
+      "price": 196600,
+      "priceRound": null
+    },
+    {
+      "id": 218,
+      "feedId": "1027966",
+      "name": "Vigo Visentini",
+      "team": "ESS",
+      "price": 288600,
+      "priceRound": null
+    },
+    {
+      "id": 219,
+      "feedId": "298289",
+      "name": "Peter Wright",
+      "team": "ESS",
+      "price": 435300,
+      "priceRound": null
+    },
+    {
+      "id": 220,
+      "feedId": "1020594",
+      "name": "Jye Amiss",
+      "team": "FRE",
+      "price": 394800,
+      "priceRound": null
+    },
+    {
+      "id": 221,
+      "feedId": "1015822",
+      "name": "Dominic Bedendo",
+      "team": "FRE",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 222,
+      "feedId": "993993",
+      "name": "Shai Bolton",
+      "team": "FRE",
+      "price": 523800,
+      "priceRound": null
+    },
+    {
+      "id": 223,
+      "feedId": "1002232",
+      "name": "Andrew Brayshaw",
+      "team": "FRE",
+      "price": 548300,
+      "priceRound": null
+    },
+    {
+      "id": 224,
+      "feedId": "1023047",
+      "name": "Jaren Carr",
+      "team": "FRE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 225,
+      "feedId": "1013224",
+      "name": "Heath Chapman",
+      "team": "FRE",
+      "price": 381200,
+      "priceRound": null
+    },
+    {
+      "id": 226,
+      "feedId": "1006152",
+      "name": "Jordan Clark",
+      "team": "FRE",
+      "price": 514200,
+      "priceRound": null
+    },
+    {
+      "id": 227,
+      "feedId": "997033",
+      "name": "Brennan Cox",
+      "team": "FRE",
+      "price": 333800,
+      "priceRound": null
+    },
+    {
+      "id": 228,
+      "feedId": "998647",
+      "name": "Mason Cox",
+      "team": "FRE",
+      "price": 264700,
+      "priceRound": null
+    },
+    {
+      "id": 229,
+      "feedId": "998145",
+      "name": "Sean Darcy",
+      "team": "FRE",
+      "price": 237100,
+      "priceRound": null
+    },
+    {
+      "id": 230,
+      "feedId": "1022927",
+      "name": "Hugh Davies",
+      "team": "FRE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 231,
+      "feedId": "1041723",
+      "name": "George Dimer",
+      "team": "FRE",
+      "price": 127000,
+      "priceRound": null
+    },
+    {
+      "id": 232,
+      "feedId": "1020668",
+      "name": "Joshua Draper",
+      "team": "FRE",
+      "price": 157500,
+      "priceRound": null
+    },
+    {
+      "id": 233,
+      "feedId": "1011558",
+      "name": "Isaiah Dudley",
+      "team": "FRE",
+      "price": 319300,
+      "priceRound": null
+    },
+    {
+      "id": 234,
+      "feedId": "1020250",
+      "name": "Neil Erasmus",
+      "team": "FRE",
+      "price": 387200,
+      "priceRound": null
+    },
+    {
+      "id": 235,
+      "feedId": "999321",
+      "name": "Michael Frederick",
+      "team": "FRE",
+      "price": 353400,
+      "priceRound": null
+    },
+    {
+      "id": 236,
+      "feedId": "1009399",
+      "name": "Luke Jackson",
+      "team": "FRE",
+      "price": 649200,
+      "priceRound": null
+    },
+    {
+      "id": 237,
+      "feedId": "1016825",
+      "name": "Matthew Johnson",
+      "team": "FRE",
+      "price": 394500,
+      "priceRound": null
+    },
+    {
+      "id": 238,
+      "feedId": "1016493",
+      "name": "Kane Johnston",
+      "team": "FRE",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 239,
+      "feedId": "1032862",
+      "name": "Leon Kickett",
+      "team": "FRE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 240,
+      "feedId": "992472",
+      "name": "Oscar McDonald",
+      "team": "FRE",
+      "price": 367700,
+      "priceRound": null
+    },
+    {
+      "id": 241,
+      "feedId": "1017703",
+      "name": "Judd McVee",
+      "team": "FRE",
+      "price": 326000,
+      "priceRound": null
+    },
+    {
+      "id": 242,
+      "feedId": "1046418",
+      "name": "Jake Medved",
+      "team": "FRE",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 243,
+      "feedId": "1027844",
+      "name": "Tobyn Murray",
+      "team": "FRE",
+      "price": 143600,
+      "priceRound": null
+    },
+    {
+      "id": 244,
+      "feedId": "1027155",
+      "name": "Charlie Nicholls",
+      "team": "FRE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 245,
+      "feedId": "294613",
+      "name": "Jaeger O'Meara",
+      "team": "FRE",
+      "price": 314700,
+      "priceRound": null
+    },
+    {
+      "id": 246,
+      "feedId": "298409",
+      "name": "Alex Pearce",
+      "team": "FRE",
+      "price": 255100,
+      "priceRound": null
+    },
+    {
+      "id": 247,
+      "feedId": "1028513",
+      "name": "Murphy Reid",
+      "team": "FRE",
+      "price": 484600,
+      "priceRound": null
+    },
+    {
+      "id": 248,
+      "feedId": "1028228",
+      "name": "Aiden Riddle",
+      "team": "FRE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 249,
+      "feedId": "998659",
+      "name": "Luke Ryan",
+      "team": "FRE",
+      "price": 492700,
+      "priceRound": null
+    },
+    {
+      "id": 250,
+      "feedId": "1040573",
+      "name": "Christopher Scerri",
+      "team": "FRE",
+      "price": 255200,
+      "priceRound": null
+    },
+    {
+      "id": 251,
+      "feedId": "1009420",
+      "name": "Caleb Serong",
+      "team": "FRE",
+      "price": 562100,
+      "priceRound": null
+    },
+    {
+      "id": 252,
+      "feedId": "1009380",
+      "name": "Jeremy Sharp",
+      "team": "FRE",
+      "price": 212600,
+      "priceRound": null
+    },
+    {
+      "id": 253,
+      "feedId": "1027656",
+      "name": "Cooper Simpson",
+      "team": "FRE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 254,
+      "feedId": "1030311",
+      "name": "Adam Sweid",
+      "team": "FRE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 255,
+      "feedId": "1012819",
+      "name": "Josh Treacy",
+      "team": "FRE",
+      "price": 521700,
+      "priceRound": null
+    },
+    {
+      "id": 256,
+      "feedId": "1017754",
+      "name": "Patrick Voss",
+      "team": "FRE",
+      "price": 361900,
+      "priceRound": null
+    },
+    {
+      "id": 257,
+      "feedId": "993940",
+      "name": "Corey Wagner",
+      "team": "FRE",
+      "price": 381400,
+      "priceRound": null
+    },
+    {
+      "id": 258,
+      "feedId": "1009410",
+      "name": "Brandon Walker",
+      "team": "FRE",
+      "price": 146900,
+      "priceRound": null
+    },
+    {
+      "id": 259,
+      "feedId": "1033719",
+      "name": "Toby Whan",
+      "team": "FRE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 260,
+      "feedId": "1021015",
+      "name": "Karl Worner",
+      "team": "FRE",
+      "price": 461900,
+      "priceRound": null
+    },
+    {
+      "id": 261,
+      "feedId": "1041329",
+      "name": "Finlay Yeo",
+      "team": "FRE",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 262,
+      "feedId": "1009256",
+      "name": "Hayden Young",
+      "team": "FRE",
+      "price": 434600,
+      "priceRound": null
+    },
+    {
+      "id": 263,
+      "feedId": "1015515",
+      "name": "Oscar Adams",
+      "team": "GCS",
+      "price": 249700,
+      "priceRound": null
+    },
+    {
+      "id": 264,
+      "feedId": "1032398",
+      "name": "Beau Addinsall",
+      "team": "GCS",
+      "price": 305500,
+      "priceRound": null
+    },
+    {
+      "id": 265,
+      "feedId": "1009199",
+      "name": "Noah Anderson",
+      "team": "GCS",
+      "price": 580800,
+      "priceRound": null
+    },
+    {
+      "id": 266,
+      "feedId": "1017396",
+      "name": "Mac Andrew",
+      "team": "GCS",
+      "price": 474900,
+      "priceRound": null
+    },
+    {
+      "id": 267,
+      "feedId": "1008882",
+      "name": "Charlie Ballard",
+      "team": "GCS",
+      "price": 250500,
+      "priceRound": null
+    },
+    {
+      "id": 268,
+      "feedId": "1010708",
+      "name": "Sam Butler",
+      "team": "GCS",
+      "price": 280900,
+      "priceRound": null
+    },
+    {
+      "id": 269,
+      "feedId": "1013257",
+      "name": "Sam Clohesy",
+      "team": "GCS",
+      "price": 369900,
+      "priceRound": null
+    },
+    {
+      "id": 270,
+      "feedId": "295446",
+      "name": "Sam Collins",
+      "team": "GCS",
+      "price": 413100,
+      "priceRound": null
+    },
+    {
+      "id": 271,
+      "feedId": "1033555",
+      "name": "Koby Coulson",
+      "team": "GCS",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 272,
+      "feedId": "1013268",
+      "name": "Alex Davies",
+      "team": "GCS",
+      "price": 322200,
+      "priceRound": null
+    },
+    {
+      "id": 273,
+      "feedId": "1038801",
+      "name": "Zak Evans",
+      "team": "GCS",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 274,
+      "feedId": "999715",
+      "name": "Jy Farrar",
+      "team": "GCS",
+      "price": 193700,
+      "priceRound": null
+    },
+    {
+      "id": 275,
+      "feedId": "1026960",
+      "name": "Will Graham",
+      "team": "GCS",
+      "price": 296300,
+      "priceRound": null
+    },
+    {
+      "id": 276,
+      "feedId": "1029304",
+      "name": "Lachlan Gulbin",
+      "team": "GCS",
+      "price": 259000,
+      "priceRound": null
+    },
+    {
+      "id": 277,
+      "feedId": "1005199",
+      "name": "Elliott Himmelberg",
+      "team": "GCS",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 278,
+      "feedId": "1023500",
+      "name": "Bailey Humphrey",
+      "team": "GCS",
+      "price": 379300,
+      "priceRound": null
+    },
+    {
+      "id": 279,
+      "feedId": "1005992",
+      "name": "Joel Jeffrey",
+      "team": "GCS",
+      "price": 420400,
+      "priceRound": null
+    },
+    {
+      "id": 280,
+      "feedId": "1011950",
+      "name": "Ben Jepson",
+      "team": "GCS",
+      "price": 199700,
+      "priceRound": null
+    },
+    {
+      "id": 281,
+      "feedId": "281078",
+      "name": "Liam Jones",
+      "team": "GCS",
+      "price": 164300,
+      "priceRound": null
+    },
+    {
+      "id": 282,
+      "feedId": "1027701",
+      "name": "Max Knobel",
+      "team": "GCS",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 283,
+      "feedId": "1017493",
+      "name": "Caleb Lewis",
+      "team": "GCS",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 284,
+      "feedId": "1029301",
+      "name": "Leonardo Lombard",
+      "team": "GCS",
+      "price": 343500,
+      "priceRound": null
+    },
+    {
+      "id": 285,
+      "feedId": "993917",
+      "name": "Ben Long",
+      "team": "GCS",
+      "price": 298400,
+      "priceRound": null
+    },
+    {
+      "id": 286,
+      "feedId": "298272",
+      "name": "Touk Miller",
+      "team": "GCS",
+      "price": 529400,
+      "priceRound": null
+    },
+    {
+      "id": 287,
+      "feedId": "1021013",
+      "name": "Ned Moyle",
+      "team": "GCS",
+      "price": 475200,
+      "priceRound": null
+    },
+    {
+      "id": 288,
+      "feedId": "1029307",
+      "name": "Jai Murray",
+      "team": "GCS",
+      "price": 280400,
+      "priceRound": null
+    },
+    {
+      "id": 289,
+      "feedId": "1000072",
+      "name": "John Noble",
+      "team": "GCS",
+      "price": 557200,
+      "priceRound": null
+    },
+    {
+      "id": 290,
+      "feedId": "1033568",
+      "name": "Dylan Patterson",
+      "team": "GCS",
+      "price": 158100,
+      "priceRound": null
+    },
+    {
+      "id": 291,
+      "feedId": "260257",
+      "name": "Scott Pendlebury",
+      "team": "GCS",
+      "price": 462800,
+      "priceRound": null
+    },
+    {
+      "id": 292,
+      "feedId": "298210",
+      "name": "Christian Petracca",
+      "team": "GCS",
+      "price": 509100,
+      "priceRound": null
+    },
+    {
+      "id": 293,
+      "feedId": "1007881",
+      "name": "Wil Powell",
+      "team": "GCS",
+      "price": 432300,
+      "priceRound": null
+    },
+    {
+      "id": 294,
+      "feedId": "1027033",
+      "name": "Ethan Read",
+      "team": "GCS",
+      "price": 233700,
+      "priceRound": null
+    },
+    {
+      "id": 295,
+      "feedId": "1000981",
+      "name": "Daniel Rioli",
+      "team": "GCS",
+      "price": 443900,
+      "priceRound": null
+    },
+    {
+      "id": 296,
+      "feedId": "1018123",
+      "name": "Jake Rogers",
+      "team": "GCS",
+      "price": 265000,
+      "priceRound": null
+    },
+    {
+      "id": 297,
+      "feedId": "1009208",
+      "name": "Matt Rowell",
+      "team": "GCS",
+      "price": 574300,
+      "priceRound": null
+    },
+    {
+      "id": 298,
+      "feedId": "1031492",
+      "name": "Aidan Schubert",
+      "team": "GCS",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 299,
+      "feedId": "1038007",
+      "name": "Leo Steed",
+      "team": "GCS",
+      "price": 163000,
+      "priceRound": null
+    },
+    {
+      "id": 300,
+      "feedId": "1030438",
+      "name": "Avery Thomas",
+      "team": "GCS",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 301,
+      "feedId": "1009301",
+      "name": "Jamarra Ugle-Hagan",
+      "team": "GCS",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 302,
+      "feedId": "1017665",
+      "name": "Bodhi Uwland",
+      "team": "GCS",
+      "price": 546600,
+      "priceRound": null
+    },
+    {
+      "id": 303,
+      "feedId": "1029297",
+      "name": "Zeke Uwland",
+      "team": "GCS",
+      "price": 295900,
+      "priceRound": null
+    },
+    {
+      "id": 304,
+      "feedId": "1023736",
+      "name": "Jed Walter",
+      "team": "GCS",
+      "price": 280100,
+      "priceRound": null
+    },
+    {
+      "id": 305,
+      "feedId": "298524",
+      "name": "Lachie Weller",
+      "team": "GCS",
+      "price": 357400,
+      "priceRound": null
+    },
+    {
+      "id": 306,
+      "feedId": "291975",
+      "name": "Jarrod Witts",
+      "team": "GCS",
+      "price": 399300,
+      "priceRound": null
+    },
+    {
+      "id": 307,
+      "feedId": "994386",
+      "name": "Tom Atkins",
+      "team": "GEE",
+      "price": 445100,
+      "priceRound": null
+    },
+    {
+      "id": 308,
+      "feedId": "1026983",
+      "name": "Harley Barker",
+      "team": "GEE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 309,
+      "feedId": "296733",
+      "name": "Mark Blicavs",
+      "team": "GEE",
+      "price": 361400,
+      "priceRound": null
+    },
+    {
+      "id": 310,
+      "feedId": "1012805",
+      "name": "Tanner Bruhn",
+      "team": "GEE",
+      "price": 457200,
+      "priceRound": null
+    },
+    {
+      "id": 311,
+      "feedId": "1039509",
+      "name": "Cillian Burke",
+      "team": "GEE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 312,
+      "feedId": "293845",
+      "name": "Jeremy Cameron",
+      "team": "GEE",
+      "price": 411500,
+      "priceRound": null
+    },
+    {
+      "id": 313,
+      "feedId": "1023537",
+      "name": "Jhye Clark",
+      "team": "GEE",
+      "price": 376700,
+      "priceRound": null
+    },
+    {
+      "id": 314,
+      "feedId": "999326",
+      "name": "Brad Close",
+      "team": "GEE",
+      "price": 276800,
+      "priceRound": null
+    },
+    {
+      "id": 315,
+      "feedId": "1017063",
+      "name": "Toby Conway",
+      "team": "GEE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 316,
+      "feedId": "270917",
+      "name": "Patrick Dangerfield",
+      "team": "GEE",
+      "price": 364400,
+      "priceRound": null
+    },
+    {
+      "id": 317,
+      "feedId": "1009229",
+      "name": "Sam De Koning",
+      "team": "GEE",
+      "price": 376100,
+      "priceRound": null
+    },
+    {
+      "id": 318,
+      "feedId": "1025034",
+      "name": "Oliver Dempsey",
+      "team": "GEE",
+      "price": 484500,
+      "priceRound": null
+    },
+    {
+      "id": 319,
+      "feedId": "1037602",
+      "name": "Max Downes",
+      "team": "GEE",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 320,
+      "feedId": "1033039",
+      "name": "Nicholas Driscoll",
+      "team": "GEE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 321,
+      "feedId": "1024304",
+      "name": "Mitchell Edwards",
+      "team": "GEE",
+      "price": 308000,
+      "priceRound": null
+    },
+    {
+      "id": 322,
+      "feedId": "295344",
+      "name": "Toby Greene",
+      "team": "GEE",
+      "price": 450100,
+      "priceRound": null
+    },
+    {
+      "id": 323,
+      "feedId": "1004870",
+      "name": "Zach Guthrie",
+      "team": "GEE",
+      "price": 387700,
+      "priceRound": null
+    },
+    {
+      "id": 324,
+      "feedId": "1000937",
+      "name": "Jack Henry",
+      "team": "GEE",
+      "price": 310400,
+      "priceRound": null
+    },
+    {
+      "id": 325,
+      "feedId": "1012860",
+      "name": "Oliver Henry",
+      "team": "GEE",
+      "price": 345600,
+      "priceRound": null
+    },
+    {
+      "id": 326,
+      "feedId": "1037603",
+      "name": "Lachlan Hicks",
+      "team": "GEE",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 327,
+      "feedId": "1032114",
+      "name": "Lennox Hofmann",
+      "team": "GEE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 328,
+      "feedId": "1038922",
+      "name": "Hunter Holmes",
+      "team": "GEE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 329,
+      "feedId": "1015889",
+      "name": "Max Holmes",
+      "team": "GEE",
+      "price": 634100,
+      "priceRound": null
+    },
+    {
+      "id": 330,
+      "feedId": "1013464",
+      "name": "Lawson Humphries",
+      "team": "GEE",
+      "price": 462800,
+      "priceRound": null
+    },
+    {
+      "id": 331,
+      "feedId": "1035998",
+      "name": "Anthony Long",
+      "team": "GEE",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 332,
+      "feedId": "993878",
+      "name": "Shaun Mannagh",
+      "team": "GEE",
+      "price": 439800,
+      "priceRound": null
+    },
+    {
+      "id": 333,
+      "feedId": "992468",
+      "name": "Rowan Marshall",
+      "team": "GEE",
+      "price": 499600,
+      "priceRound": null
+    },
+    {
+      "id": 334,
+      "feedId": "296190",
+      "name": "Jack Martin",
+      "team": "GEE",
+      "price": 312600,
+      "priceRound": null
+    },
+    {
+      "id": 335,
+      "feedId": "1033087",
+      "name": "Jesse Mellor",
+      "team": "GEE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 336,
+      "feedId": "1004938",
+      "name": "Gryan Miers",
+      "team": "GEE",
+      "price": 421500,
+      "priceRound": null
+    },
+    {
+      "id": 337,
+      "feedId": "1027006",
+      "name": "Jacob Molier",
+      "team": "GEE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 338,
+      "feedId": "1024982",
+      "name": "Oisin Mullin",
+      "team": "GEE",
+      "price": 336100,
+      "priceRound": null
+    },
+    {
+      "id": 339,
+      "feedId": "1016433",
+      "name": "Shannon Neale",
+      "team": "GEE",
+      "price": 434000,
+      "priceRound": null
+    },
+    {
+      "id": 340,
+      "feedId": "1007102",
+      "name": "Mark O'Connor",
+      "team": "GEE",
+      "price": 365500,
+      "priceRound": null
+    },
+    {
+      "id": 341,
+      "feedId": "1027877",
+      "name": "Connor O'Sullivan",
+      "team": "GEE",
+      "price": 406000,
+      "priceRound": null
+    },
+    {
+      "id": 342,
+      "feedId": "1027854",
+      "name": "Joe Pike",
+      "team": "GEE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 343,
+      "feedId": "1027428",
+      "name": "Jay Polkinghorne",
+      "team": "GEE",
+      "price": 246000,
+      "priceRound": null
+    },
+    {
+      "id": 344,
+      "feedId": "1001026",
+      "name": "Jordan Ridley",
+      "team": "GEE",
+      "price": 258400,
+      "priceRound": null
+    },
+    {
+      "id": 345,
+      "feedId": "1037559",
+      "name": "Charlie Robbins",
+      "team": "GEE",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 346,
+      "feedId": "1006130",
+      "name": "Bailey Smith",
+      "team": "GEE",
+      "price": 667900,
+      "priceRound": null
+    },
+    {
+      "id": 347,
+      "feedId": "1045597",
+      "name": "Zach Stevens",
+      "team": "GEE",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 348,
+      "feedId": "291800",
+      "name": "Tom Stewart",
+      "team": "GEE",
+      "price": 510600,
+      "priceRound": null
+    },
+    {
+      "id": 349,
+      "feedId": "1020881",
+      "name": "Oliver Wiltshire",
+      "team": "GEE",
+      "price": 257900,
+      "priceRound": null
+    },
+    {
+      "id": 350,
+      "feedId": "1002222",
+      "name": "James Worpel",
+      "team": "GEE",
+      "price": 413600,
+      "priceRound": null
+    },
+    {
+      "id": 351,
+      "feedId": "1008691",
+      "name": "Leek Aleer",
+      "team": "GWS",
+      "price": 286100,
+      "priceRound": null
+    },
+    {
+      "id": 352,
+      "feedId": "1032619",
+      "name": "Cody Angove",
+      "team": "GWS",
+      "price": 204900,
+      "priceRound": null
+    },
+    {
+      "id": 353,
+      "feedId": "1015777",
+      "name": "Ryan Angwin",
+      "team": "GWS",
+      "price": 376300,
+      "priceRound": null
+    },
+    {
+      "id": 354,
+      "feedId": "1009253",
+      "name": "Lachie Ash",
+      "team": "GWS",
+      "price": 571100,
+      "priceRound": null
+    },
+    {
+      "id": 355,
+      "feedId": "1008139",
+      "name": "Toby Bedford",
+      "team": "GWS",
+      "price": 374800,
+      "priceRound": null
+    },
+    {
+      "id": 356,
+      "feedId": "1002291",
+      "name": "James Bell",
+      "team": "GWS",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 357,
+      "feedId": "1014038",
+      "name": "Callum Brown",
+      "team": "GWS",
+      "price": 310400,
+      "priceRound": null
+    },
+    {
+      "id": 358,
+      "feedId": "1009708",
+      "name": "Jack Buckley",
+      "team": "GWS",
+      "price": 311100,
+      "priceRound": null
+    },
+    {
+      "id": 359,
+      "feedId": "1019038",
+      "name": "Aaron Cadman",
+      "team": "GWS",
+      "price": 374900,
+      "priceRound": null
+    },
+    {
+      "id": 360,
+      "feedId": "1023266",
+      "name": "Finn Callaghan",
+      "team": "GWS",
+      "price": 545200,
+      "priceRound": null
+    },
+    {
+      "id": 361,
+      "feedId": "291969",
+      "name": "Stephen Coniglio",
+      "team": "GWS",
+      "price": 382300,
+      "priceRound": null
+    },
+    {
+      "id": 362,
+      "feedId": "1002251",
+      "name": "Brent Daniels",
+      "team": "GWS",
+      "price": 434600,
+      "priceRound": null
+    },
+    {
+      "id": 363,
+      "feedId": "1033070",
+      "name": "Finnegan Davis",
+      "team": "GWS",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 364,
+      "feedId": "1012144",
+      "name": "Kallan Dawson",
+      "team": "GWS",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 365,
+      "feedId": "1029030",
+      "name": "Josaia Delana",
+      "team": "GWS",
+      "price": 270600,
+      "priceRound": null
+    },
+    {
+      "id": 366,
+      "feedId": "1035920",
+      "name": "Jake Eime",
+      "team": "GWS",
+      "price": 149500,
+      "priceRound": null
+    },
+    {
+      "id": 367,
+      "feedId": "1032629",
+      "name": "Joe Fonti",
+      "team": "GWS",
+      "price": 387000,
+      "priceRound": null
+    },
+    {
+      "id": 368,
+      "feedId": "1032042",
+      "name": "Phoenix Gothard",
+      "team": "GWS",
+      "price": 368200,
+      "priceRound": null
+    },
+    {
+      "id": 369,
+      "feedId": "1009528",
+      "name": "Tom Green",
+      "team": "GWS",
+      "price": 489700,
+      "priceRound": null
+    },
+    {
+      "id": 370,
+      "feedId": "1027921",
+      "name": "Max Gruzewski",
+      "team": "GWS",
+      "price": 286800,
+      "priceRound": null
+    },
+    {
+      "id": 371,
+      "feedId": "1029046",
+      "name": "Riley Hamilton",
+      "team": "GWS",
+      "price": 203600,
+      "priceRound": null
+    },
+    {
+      "id": 372,
+      "feedId": "1028485",
+      "name": "Oliver Hannaford",
+      "team": "GWS",
+      "price": 124600,
+      "priceRound": null
+    },
+    {
+      "id": 373,
+      "feedId": "993107",
+      "name": "Harry Himmelberg",
+      "team": "GWS",
+      "price": 407900,
+      "priceRound": null
+    },
+    {
+      "id": 374,
+      "feedId": "1008083",
+      "name": "Connor Idun",
+      "team": "GWS",
+      "price": 513800,
+      "priceRound": null
+    },
+    {
+      "id": 375,
+      "feedId": "1020650",
+      "name": "Darcy Jones",
+      "team": "GWS",
+      "price": 284600,
+      "priceRound": null
+    },
+    {
+      "id": 376,
+      "feedId": "296347",
+      "name": "Josh Kelly",
+      "team": "GWS",
+      "price": 340900,
+      "priceRound": null
+    },
+    {
+      "id": 377,
+      "feedId": "298280",
+      "name": "Jayden Laverde",
+      "team": "GWS",
+      "price": 360100,
+      "priceRound": null
+    },
+    {
+      "id": 378,
+      "feedId": "1032119",
+      "name": "James Leake",
+      "team": "GWS",
+      "price": 236800,
+      "priceRound": null
+    },
+    {
+      "id": 379,
+      "feedId": "1023743",
+      "name": "Nicholas Madden",
+      "team": "GWS",
+      "price": 404900,
+      "priceRound": null
+    },
+    {
+      "id": 380,
+      "feedId": "1036600",
+      "name": "Jacob Marron",
+      "team": "GWS",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 381,
+      "feedId": "1038215",
+      "name": "Ethan Matthews",
+      "team": "GWS",
+      "price": 181000,
+      "priceRound": null
+    },
+    {
+      "id": 382,
+      "feedId": "1027971",
+      "name": "Toby McMullin",
+      "team": "GWS",
+      "price": 211200,
+      "priceRound": null
+    },
+    {
+      "id": 383,
+      "feedId": "1023446",
+      "name": "Alex Mirkov",
+      "team": "GWS",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 384,
+      "feedId": "1006135",
+      "name": "Xavier O'Halloran",
+      "team": "GWS",
+      "price": 340000,
+      "priceRound": null
+    },
+    {
+      "id": 385,
+      "feedId": "996701",
+      "name": "Clayton Oliver",
+      "team": "GWS",
+      "price": 570200,
+      "priceRound": null
+    },
+    {
+      "id": 386,
+      "feedId": "1028562",
+      "name": "Harrison Oliver",
+      "team": "GWS",
+      "price": 172300,
+      "priceRound": null
+    },
+    {
+      "id": 387,
+      "feedId": "1028539",
+      "name": "Jack Ough",
+      "team": "GWS",
+      "price": 203200,
+      "priceRound": null
+    },
+    {
+      "id": 388,
+      "feedId": "1008123",
+      "name": "Jake Riccardi",
+      "team": "GWS",
+      "price": 339300,
+      "priceRound": null
+    },
+    {
+      "id": 389,
+      "feedId": "1021122",
+      "name": "Harry Rowston",
+      "team": "GWS",
+      "price": 344200,
+      "priceRound": null
+    },
+    {
+      "id": 390,
+      "feedId": "1032161",
+      "name": "Logan Smith",
+      "team": "GWS",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 391,
+      "feedId": "1041570",
+      "name": "Andrio Sousa",
+      "team": "GWS",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 392,
+      "feedId": "1036379",
+      "name": "Oskar Taylor",
+      "team": "GWS",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 393,
+      "feedId": "1005247",
+      "name": "Sam Taylor",
+      "team": "GWS",
+      "price": 345100,
+      "priceRound": null
+    },
+    {
+      "id": 394,
+      "feedId": "1027925",
+      "name": "Harvey Thomas",
+      "team": "GWS",
+      "price": 443700,
+      "priceRound": null
+    },
+    {
+      "id": 395,
+      "feedId": "1034066",
+      "name": "Nathan Wardius",
+      "team": "GWS",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 396,
+      "feedId": "297354",
+      "name": "Karl Amon",
+      "team": "HAW",
+      "price": 427900,
+      "priceRound": null
+    },
+    {
+      "id": 397,
+      "feedId": "990290",
+      "name": "Tom Barrass",
+      "team": "HAW",
+      "price": 300800,
+      "priceRound": null
+    },
+    {
+      "id": 398,
+      "feedId": "998134",
+      "name": "Josh Battle",
+      "team": "HAW",
+      "price": 466200,
+      "priceRound": null
+    },
+    {
+      "id": 399,
+      "feedId": "1029417",
+      "name": "Max Beattie",
+      "team": "HAW",
+      "price": 150200,
+      "priceRound": null
+    },
+    {
+      "id": 400,
+      "feedId": "1034648",
+      "name": "Keenan Boi",
+      "team": "HAW",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 401,
+      "feedId": "994077",
+      "name": "Mabior Chol",
+      "team": "HAW",
+      "price": 338700,
+      "priceRound": null
+    },
+    {
+      "id": 402,
+      "feedId": "1005144",
+      "name": "Massimo D'Ambrosio",
+      "team": "HAW",
+      "price": 424700,
+      "priceRound": null
+    },
+    {
+      "id": 403,
+      "feedId": "1033042",
+      "name": "Jack Dalton",
+      "team": "HAW",
+      "price": 231500,
+      "priceRound": null
+    },
+    {
+      "id": 404,
+      "feedId": "1008550",
+      "name": "Will Day",
+      "team": "HAW",
+      "price": 477400,
+      "priceRound": null
+    },
+    {
+      "id": 405,
+      "feedId": "1032100",
+      "name": "Calsher Dear",
+      "team": "HAW",
+      "price": 235900,
+      "priceRound": null
+    },
+    {
+      "id": 406,
+      "feedId": "1012857",
+      "name": "Jack Ginnivan",
+      "team": "HAW",
+      "price": 439000,
+      "priceRound": null
+    },
+    {
+      "id": 407,
+      "feedId": "1017118",
+      "name": "Josh Goater",
+      "team": "HAW",
+      "price": 274100,
+      "priceRound": null
+    },
+    {
+      "id": 408,
+      "feedId": "1033071",
+      "name": "Oliver Greeves",
+      "team": "HAW",
+      "price": 194400,
+      "priceRound": null
+    },
+    {
+      "id": 409,
+      "feedId": "291351",
+      "name": "Jack Gunston",
+      "team": "HAW",
+      "price": 433300,
+      "priceRound": null
+    },
+    {
+      "id": 410,
+      "feedId": "993794",
+      "name": "Blake Hardwick",
+      "team": "HAW",
+      "price": 460000,
+      "priceRound": null
+    },
+    {
+      "id": 411,
+      "feedId": "1039500",
+      "name": "Matt Hill",
+      "team": "HAW",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 412,
+      "feedId": "1038142",
+      "name": "Cooper Hodge",
+      "team": "HAW",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 413,
+      "feedId": "296254",
+      "name": "Jarman Impey",
+      "team": "HAW",
+      "price": 481700,
+      "priceRound": null
+    },
+    {
+      "id": 414,
+      "feedId": "1006144",
+      "name": "Ben King",
+      "team": "HAW",
+      "price": 323400,
+      "priceRound": null
+    },
+    {
+      "id": 415,
+      "feedId": "1027145",
+      "name": "Matthew LeRay",
+      "team": "HAW",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 416,
+      "feedId": "1000887",
+      "name": "Mitch Lewis",
+      "team": "HAW",
+      "price": 381000,
+      "priceRound": null
+    },
+    {
+      "id": 417,
+      "feedId": "1029261",
+      "name": "Bailey Macdonald",
+      "team": "HAW",
+      "price": 304600,
+      "priceRound": null
+    },
+    {
+      "id": 418,
+      "feedId": "1017094",
+      "name": "Connor Macdonald",
+      "team": "HAW",
+      "price": 468600,
+      "priceRound": null
+    },
+    {
+      "id": 419,
+      "feedId": "1037564",
+      "name": "Albert Macgowan",
+      "team": "HAW",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 420,
+      "feedId": "1023482",
+      "name": "Cam Mackenzie",
+      "team": "HAW",
+      "price": 418100,
+      "priceRound": null
+    },
+    {
+      "id": 421,
+      "feedId": "1022410",
+      "name": "William McCabe",
+      "team": "HAW",
+      "price": 140200,
+      "priceRound": null
+    },
+    {
+      "id": 422,
+      "feedId": "1000980",
+      "name": "Lloyd Meek",
+      "team": "HAW",
+      "price": 447500,
+      "priceRound": null
+    },
+    {
+      "id": 423,
+      "feedId": "992016",
+      "name": "Zach Merrett",
+      "team": "HAW",
+      "price": 598000,
+      "priceRound": null
+    },
+    {
+      "id": 424,
+      "feedId": "1006314",
+      "name": "Dylan Moore",
+      "team": "HAW",
+      "price": 402600,
+      "priceRound": null
+    },
+    {
+      "id": 425,
+      "feedId": "1000963",
+      "name": "Harry Morrison",
+      "team": "HAW",
+      "price": 389100,
+      "priceRound": null
+    },
+    {
+      "id": 426,
+      "feedId": "1028643",
+      "name": "Noah Mraz",
+      "team": "HAW",
+      "price": 372200,
+      "priceRound": null
+    },
+    {
+      "id": 427,
+      "feedId": "1032408",
+      "name": "Cameron Nairn",
+      "team": "HAW",
+      "price": 186600,
+      "priceRound": null
+    },
+    {
+      "id": 428,
+      "feedId": "1007124",
+      "name": "Conor Nash",
+      "team": "HAW",
+      "price": 436200,
+      "priceRound": null
+    },
+    {
+      "id": 429,
+      "feedId": "1020895",
+      "name": "Jai Newcombe",
+      "team": "HAW",
+      "price": 563400,
+      "priceRound": null
+    },
+    {
+      "id": 430,
+      "feedId": "1001024",
+      "name": "Ned Reeves",
+      "team": "HAW",
+      "price": 369900,
+      "priceRound": null
+    },
+    {
+      "id": 431,
+      "feedId": "998114",
+      "name": "Jack Scrimshaw",
+      "team": "HAW",
+      "price": 307300,
+      "priceRound": null
+    },
+    {
+      "id": 432,
+      "feedId": "297566",
+      "name": "James Sicily",
+      "team": "HAW",
+      "price": 513800,
+      "priceRound": null
+    },
+    {
+      "id": 433,
+      "feedId": "1038289",
+      "name": "Benji Van Rooyen",
+      "team": "HAW",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 434,
+      "feedId": "1017110",
+      "name": "Josh Ward",
+      "team": "HAW",
+      "price": 476800,
+      "priceRound": null
+    },
+    {
+      "id": 435,
+      "feedId": "1023473",
+      "name": "Nick Watson",
+      "team": "HAW",
+      "price": 464300,
+      "priceRound": null
+    },
+    {
+      "id": 436,
+      "feedId": "1027935",
+      "name": "Josh Weddle",
+      "team": "HAW",
+      "price": 386800,
+      "priceRound": null
+    },
+    {
+      "id": 437,
+      "feedId": "1023174",
+      "name": "Jed Adams",
+      "team": "MEL",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 438,
+      "feedId": "1005152",
+      "name": "Oscar Berry",
+      "team": "MEL",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 439,
+      "feedId": "1012825",
+      "name": "Jake Bowey",
+      "team": "MEL",
+      "price": 565000,
+      "priceRound": null
+    },
+    {
+      "id": 440,
+      "feedId": "1041714",
+      "name": "Lochie Burrows",
+      "team": "MEL",
+      "price": 140500,
+      "priceRound": null
+    },
+    {
+      "id": 441,
+      "feedId": "1005330",
+      "name": "Kade Chandler",
+      "team": "MEL",
+      "price": 436000,
+      "priceRound": null
+    },
+    {
+      "id": 442,
+      "feedId": "1015301",
+      "name": "Lukas Cooke",
+      "team": "MEL",
+      "price": 120100,
+      "priceRound": null
+    },
+    {
+      "id": 443,
+      "feedId": "1020887",
+      "name": "Paddy Cross",
+      "team": "MEL",
+      "price": 259000,
+      "priceRound": null
+    },
+    {
+      "id": 444,
+      "feedId": "1020802",
+      "name": "Jai Culley",
+      "team": "MEL",
+      "price": 298200,
+      "priceRound": null
+    },
+    {
+      "id": 445,
+      "feedId": "1023494",
+      "name": "Zane Duursma",
+      "team": "MEL",
+      "price": 220500,
+      "priceRound": null
+    },
+    {
+      "id": 446,
+      "feedId": "1017073",
+      "name": "Joel Fitzgerald",
+      "team": "MEL",
+      "price": 378800,
+      "priceRound": null
+    },
+    {
+      "id": 447,
+      "feedId": "1045792",
+      "name": "Ben Forster",
+      "team": "MEL",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 448,
+      "feedId": "1001438",
+      "name": "Bayley Fritsch",
+      "team": "MEL",
+      "price": 407300,
+      "priceRound": null
+    },
+    {
+      "id": 449,
+      "feedId": "290528",
+      "name": "Max Gawn",
+      "team": "MEL",
+      "price": 707000,
+      "priceRound": null
+    },
+    {
+      "id": 450,
+      "feedId": "1032336",
+      "name": "Mitchell Harris",
+      "team": "MEL",
+      "price": 176500,
+      "priceRound": null
+    },
+    {
+      "id": 451,
+      "feedId": "1015886",
+      "name": "Max Heath",
+      "team": "MEL",
+      "price": 255600,
+      "priceRound": null
+    },
+    {
+      "id": 452,
+      "feedId": "1017122",
+      "name": "Blake Howes",
+      "team": "MEL",
+      "price": 353400,
+      "priceRound": null
+    },
+    {
+      "id": 453,
+      "feedId": "1023486",
+      "name": "Matthew Jefferson",
+      "team": "MEL",
+      "price": 258800,
+      "priceRound": null
+    },
+    {
+      "id": 454,
+      "feedId": "998390",
+      "name": "Changkuoth Jiath",
+      "team": "MEL",
+      "price": 358200,
+      "priceRound": null
+    },
+    {
+      "id": 455,
+      "feedId": "1024337",
+      "name": "Luker Kentfield",
+      "team": "MEL",
+      "price": 125000,
+      "priceRound": null
+    },
+    {
+      "id": 456,
+      "feedId": "298264",
+      "name": "Ed Langdon",
+      "team": "MEL",
+      "price": 438100,
+      "priceRound": null
+    },
+    {
+      "id": 457,
+      "feedId": "1028546",
+      "name": "Harvey Langford",
+      "team": "MEL",
+      "price": 361300,
+      "priceRound": null
+    },
+    {
+      "id": 458,
+      "feedId": "1012826",
+      "name": "Bailey Laurie",
+      "team": "MEL",
+      "price": 284700,
+      "priceRound": null
+    },
+    {
+      "id": 459,
+      "feedId": "298281",
+      "name": "Jake Lever",
+      "team": "MEL",
+      "price": 395600,
+      "priceRound": null
+    },
+    {
+      "id": 460,
+      "feedId": "1028531",
+      "name": "Xavier Lindsay",
+      "team": "MEL",
+      "price": 304000,
+      "priceRound": null
+    },
+    {
+      "id": 461,
+      "feedId": "1029130",
+      "name": "Max Mapley",
+      "team": "MEL",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 462,
+      "feedId": "1034214",
+      "name": "Thomas Matthews",
+      "team": "MEL",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 463,
+      "feedId": "1029405",
+      "name": "Will McLachlan",
+      "team": "MEL",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 464,
+      "feedId": "1029211",
+      "name": "Ricky Mentha",
+      "team": "MEL",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 465,
+      "feedId": "291849",
+      "name": "Brody Mihocek",
+      "team": "MEL",
+      "price": 254000,
+      "priceRound": null
+    },
+    {
+      "id": 466,
+      "feedId": "1008893",
+      "name": "Harrison Petty",
+      "team": "MEL",
+      "price": 398400,
+      "priceRound": null
+    },
+    {
+      "id": 467,
+      "feedId": "1008541",
+      "name": "Kysaiah Pickett",
+      "team": "MEL",
+      "price": 538200,
+      "priceRound": null
+    },
+    {
+      "id": 468,
+      "feedId": "1022677",
+      "name": "Latrelle Pickett",
+      "team": "MEL",
+      "price": 208100,
+      "priceRound": null
+    },
+    {
+      "id": 469,
+      "feedId": "1022473",
+      "name": "Bodie Ryan",
+      "team": "MEL",
+      "price": 168700,
+      "priceRound": null
+    },
+    {
+      "id": 470,
+      "feedId": "296359",
+      "name": "Christian Salem",
+      "team": "MEL",
+      "price": 325200,
+      "priceRound": null
+    },
+    {
+      "id": 471,
+      "feedId": "1007099",
+      "name": "Harry Sharp",
+      "team": "MEL",
+      "price": 349500,
+      "priceRound": null
+    },
+    {
+      "id": 472,
+      "feedId": "999391",
+      "name": "Tom Sparrow",
+      "team": "MEL",
+      "price": 491700,
+      "priceRound": null
+    },
+    {
+      "id": 473,
+      "feedId": "296205",
+      "name": "Jack Steele",
+      "team": "MEL",
+      "price": 521700,
+      "priceRound": null
+    },
+    {
+      "id": 474,
+      "feedId": "1041575",
+      "name": "Kaie Sullivan",
+      "team": "MEL",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 475,
+      "feedId": "1033072",
+      "name": "Xavier Taylor",
+      "team": "MEL",
+      "price": 139100,
+      "priceRound": null
+    },
+    {
+      "id": 476,
+      "feedId": "1023640",
+      "name": "Koltyn Tholstrup",
+      "team": "MEL",
+      "price": 405200,
+      "priceRound": null
+    },
+    {
+      "id": 477,
+      "feedId": "1020959",
+      "name": "Daniel Turner",
+      "team": "MEL",
+      "price": 395800,
+      "priceRound": null
+    },
+    {
+      "id": 478,
+      "feedId": "1017720",
+      "name": "Jacob van Rooyen",
+      "team": "MEL",
+      "price": 386500,
+      "priceRound": null
+    },
+    {
+      "id": 479,
+      "feedId": "1027821",
+      "name": "Caleb Windsor",
+      "team": "MEL",
+      "price": 330500,
+      "priceRound": null
+    },
+    {
+      "id": 480,
+      "feedId": "1020968",
+      "name": "Jackson Archer",
+      "team": "NTH",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 481,
+      "feedId": "1020930",
+      "name": "Zac Banch",
+      "team": "NTH",
+      "price": 278200,
+      "priceRound": null
+    },
+    {
+      "id": 482,
+      "feedId": "1006028",
+      "name": "Nick Blakey",
+      "team": "NTH",
+      "price": 544400,
+      "priceRound": null
+    },
+    {
+      "id": 483,
+      "feedId": "1015883",
+      "name": "Tom Blamires",
+      "team": "NTH",
+      "price": 339100,
+      "priceRound": null
+    },
+    {
+      "id": 484,
+      "feedId": "1048139",
+      "name": "Lachy Brewer",
+      "team": "NTH",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 485,
+      "feedId": "1015781",
+      "name": "Charlie Comben",
+      "team": "NTH",
+      "price": 367200,
+      "priceRound": null
+    },
+    {
+      "id": 486,
+      "feedId": "294508",
+      "name": "Aidan Corr",
+      "team": "NTH",
+      "price": 297100,
+      "priceRound": null
+    },
+    {
+      "id": 487,
+      "feedId": "1002947",
+      "name": "Paul Curtis",
+      "team": "NTH",
+      "price": 401100,
+      "priceRound": null
+    },
+    {
+      "id": 488,
+      "feedId": "295136",
+      "name": "Caleb Daniel",
+      "team": "NTH",
+      "price": 518300,
+      "priceRound": null
+    },
+    {
+      "id": 489,
+      "feedId": "290838",
+      "name": "Jack Darling",
+      "team": "NTH",
+      "price": 366200,
+      "priceRound": null
+    },
+    {
+      "id": 490,
+      "feedId": "1002267",
+      "name": "Luke Davies-Uniacke",
+      "team": "NTH",
+      "price": 585500,
+      "priceRound": null
+    },
+    {
+      "id": 491,
+      "feedId": "1028551",
+      "name": "Wil Dawson",
+      "team": "NTH",
+      "price": 198800,
+      "priceRound": null
+    },
+    {
+      "id": 492,
+      "feedId": "1033060",
+      "name": "Lachy Dovaston",
+      "team": "NTH",
+      "price": 191300,
+      "priceRound": null
+    },
+    {
+      "id": 493,
+      "feedId": "1038274",
+      "name": "George Gale",
+      "team": "NTH",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 494,
+      "feedId": "1031506",
+      "name": "Taylor Goad",
+      "team": "NTH",
+      "price": 120100,
+      "priceRound": null
+    },
+    {
+      "id": 495,
+      "feedId": "1041713",
+      "name": "Oliver Griffin",
+      "team": "NTH",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 496,
+      "feedId": "1023625",
+      "name": "Riley Hardeman",
+      "team": "NTH",
+      "price": 232900,
+      "priceRound": null
+    },
+    {
+      "id": 497,
+      "feedId": "1003520",
+      "name": "Darragh Joyce",
+      "team": "NTH",
+      "price": 208700,
+      "priceRound": null
+    },
+    {
+      "id": 498,
+      "feedId": "1023530",
+      "name": "Jacob Konstanty",
+      "team": "NTH",
+      "price": 257300,
+      "priceRound": null
+    },
+    {
+      "id": 499,
+      "feedId": "1001017",
+      "name": "Nick Larkey",
+      "team": "NTH",
+      "price": 365900,
+      "priceRound": null
+    },
+    {
+      "id": 500,
+      "feedId": "997933",
+      "name": "Griffin Logue",
+      "team": "NTH",
+      "price": 301600,
+      "priceRound": null
+    },
+    {
+      "id": 501,
+      "feedId": "1043914",
+      "name": "Seb Marsic",
+      "team": "NTH",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 502,
+      "feedId": "1038261",
+      "name": "Aidan McCartney",
+      "team": "NTH",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 503,
+      "feedId": "296355",
+      "name": "Luke McDonald",
+      "team": "NTH",
+      "price": 371800,
+      "priceRound": null
+    },
+    {
+      "id": 504,
+      "feedId": "1024272",
+      "name": "Colby McKercher",
+      "team": "NTH",
+      "price": 439300,
+      "priceRound": null
+    },
+    {
+      "id": 505,
+      "feedId": "1036403",
+      "name": "Hugo Mikunda",
+      "team": "NTH",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 506,
+      "feedId": "1028495",
+      "name": "Finn O'Sullivan",
+      "team": "NTH",
+      "price": 400800,
+      "priceRound": null
+    },
+    {
+      "id": 507,
+      "feedId": "290778",
+      "name": "Luke Parker",
+      "team": "NTH",
+      "price": 555300,
+      "priceRound": null
+    },
+    {
+      "id": 508,
+      "feedId": "1002138",
+      "name": "Toby Pink",
+      "team": "NTH",
+      "price": 259700,
+      "priceRound": null
+    },
+    {
+      "id": 509,
+      "feedId": "1011659",
+      "name": "Tom Powell",
+      "team": "NTH",
+      "price": 373400,
+      "priceRound": null
+    },
+    {
+      "id": 510,
+      "feedId": "1012386",
+      "name": "Samson Ryan",
+      "team": "NTH",
+      "price": 217000,
+      "priceRound": null
+    },
+    {
+      "id": 511,
+      "feedId": "1023518",
+      "name": "Harry Sheezel",
+      "team": "NTH",
+      "price": 667400,
+      "priceRound": null
+    },
+    {
+      "id": 512,
+      "feedId": "993998",
+      "name": "Jy Simpkin",
+      "team": "NTH",
+      "price": 460200,
+      "priceRound": null
+    },
+    {
+      "id": 513,
+      "feedId": "1002282",
+      "name": "Charlie Spargo",
+      "team": "NTH",
+      "price": 283900,
+      "priceRound": null
+    },
+    {
+      "id": 514,
+      "feedId": "1004848",
+      "name": "Dylan Stephens",
+      "team": "NTH",
+      "price": 416300,
+      "priceRound": null
+    },
+    {
+      "id": 515,
+      "feedId": "1031989",
+      "name": "River Stevens",
+      "team": "NTH",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 516,
+      "feedId": "1031718",
+      "name": "Blake Thredgold",
+      "team": "NTH",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 517,
+      "feedId": "1031988",
+      "name": "Cooper Trembath",
+      "team": "NTH",
+      "price": 351200,
+      "priceRound": null
+    },
+    {
+      "id": 518,
+      "feedId": "1023785",
+      "name": "Elijah Tsatas",
+      "team": "NTH",
+      "price": 410000,
+      "priceRound": null
+    },
+    {
+      "id": 519,
+      "feedId": "1023477",
+      "name": "George Wardlaw",
+      "team": "NTH",
+      "price": 459700,
+      "priceRound": null
+    },
+    {
+      "id": 520,
+      "feedId": "1028547",
+      "name": "Matt Whitlock",
+      "team": "NTH",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 521,
+      "feedId": "1004965",
+      "name": "Tristan Xerri",
+      "team": "NTH",
+      "price": 613500,
+      "priceRound": null
+    },
+    {
+      "id": 522,
+      "feedId": "998484",
+      "name": "Cameron Zurhaar",
+      "team": "NTH",
+      "price": 392800,
+      "priceRound": null
+    },
+    {
+      "id": 523,
+      "feedId": "294469",
+      "name": "Aliir Aliir",
+      "team": "PTA",
+      "price": 445700,
+      "priceRound": null
+    },
+    {
+      "id": 524,
+      "feedId": "1041574",
+      "name": "Wil Antrobus",
+      "team": "PTA",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 525,
+      "feedId": "1033049",
+      "name": "Xavier Bamert",
+      "team": "PTA",
+      "price": 257300,
+      "priceRound": null
+    },
+    {
+      "id": 526,
+      "feedId": "1009191",
+      "name": "Miles Bergman",
+      "team": "PTA",
+      "price": 400700,
+      "priceRound": null
+    },
+    {
+      "id": 527,
+      "feedId": "1028529",
+      "name": "Joe Berry",
+      "team": "PTA",
+      "price": 318300,
+      "priceRound": null
+    },
+    {
+      "id": 528,
+      "feedId": "1013462",
+      "name": "Jase Burgoyne",
+      "team": "PTA",
+      "price": 498900,
+      "priceRound": null
+    },
+    {
+      "id": 529,
+      "feedId": "991930",
+      "name": "Darcy Byrne-Jones",
+      "team": "PTA",
+      "price": 451800,
+      "priceRound": null
+    },
+    {
+      "id": 530,
+      "feedId": "1031466",
+      "name": "Douglas Cochrane",
+      "team": "PTA",
+      "price": 203500,
+      "priceRound": null
+    },
+    {
+      "id": 531,
+      "feedId": "1022371",
+      "name": "Tom Cochrane",
+      "team": "PTA",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 532,
+      "feedId": "1000972",
+      "name": "Willem Drew",
+      "team": "PTA",
+      "price": 458000,
+      "priceRound": null
+    },
+    {
+      "id": 533,
+      "feedId": "1008510",
+      "name": "Corey Durdin",
+      "team": "PTA",
+      "price": 307300,
+      "priceRound": null
+    },
+    {
+      "id": 534,
+      "feedId": "1019938",
+      "name": "Logan Evans",
+      "team": "PTA",
+      "price": 417900,
+      "priceRound": null
+    },
+    {
+      "id": 535,
+      "feedId": "1002253",
+      "name": "Kane Farrell",
+      "team": "PTA",
+      "price": 477400,
+      "priceRound": null
+    },
+    {
+      "id": 536,
+      "feedId": "1010174",
+      "name": "Mitch Georgiades",
+      "team": "PTA",
+      "price": 388100,
+      "priceRound": null
+    },
+    {
+      "id": 537,
+      "feedId": "1011640",
+      "name": "Jason Horne-Francis",
+      "team": "PTA",
+      "price": 557700,
+      "priceRound": null
+    },
+    {
+      "id": 538,
+      "feedId": "1011583",
+      "name": "Lachie Jones",
+      "team": "PTA",
+      "price": 329600,
+      "priceRound": null
+    },
+    {
+      "id": 539,
+      "feedId": "1015323",
+      "name": "Isaac Keeler",
+      "team": "PTA",
+      "price": 152700,
+      "priceRound": null
+    },
+    {
+      "id": 540,
+      "feedId": "1040300",
+      "name": "Josh Lai",
+      "team": "PTA",
+      "price": 317600,
+      "priceRound": null
+    },
+    {
+      "id": 541,
+      "feedId": "1004095",
+      "name": "Jack Lukosius",
+      "team": "PTA",
+      "price": 369900,
+      "priceRound": null
+    },
+    {
+      "id": 542,
+      "feedId": "1027887",
+      "name": "Ewan Mackinlay",
+      "team": "PTA",
+      "price": 292300,
+      "priceRound": null
+    },
+    {
+      "id": 543,
+      "feedId": "1037540",
+      "name": "Wil Malady",
+      "team": "PTA",
+      "price": 118000,
+      "priceRound": null
+    },
+    {
+      "id": 544,
+      "feedId": "1004998",
+      "name": "Todd Marshall",
+      "team": "PTA",
+      "price": 269500,
+      "priceRound": null
+    },
+    {
+      "id": 545,
+      "feedId": "1028563",
+      "name": "Christian Moraes",
+      "team": "PTA",
+      "price": 280700,
+      "priceRound": null
+    },
+    {
+      "id": 546,
+      "feedId": "1032329",
+      "name": "Balyn O'Brien",
+      "team": "PTA",
+      "price": 145800,
+      "priceRound": null
+    },
+    {
+      "id": 547,
+      "feedId": "1031603",
+      "name": "Gabriel Patterson",
+      "team": "PTA",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 548,
+      "feedId": "1012218",
+      "name": "Luke Pedlar",
+      "team": "PTA",
+      "price": 244600,
+      "priceRound": null
+    },
+    {
+      "id": 549,
+      "feedId": "993979",
+      "name": "Sam Powell-Pepper",
+      "team": "PTA",
+      "price": 268200,
+      "priceRound": null
+    },
+    {
+      "id": 550,
+      "feedId": "1027311",
+      "name": "Harrison Ramm",
+      "team": "PTA",
+      "price": 169000,
+      "priceRound": null
+    },
+    {
+      "id": 551,
+      "feedId": "1002220",
+      "name": "Esava Ratugolea",
+      "team": "PTA",
+      "price": 356100,
+      "priceRound": null
+    },
+    {
+      "id": 552,
+      "feedId": "1008239",
+      "name": "Joe Richards",
+      "team": "PTA",
+      "price": 458600,
+      "priceRound": null
+    },
+    {
+      "id": 553,
+      "feedId": "1001299",
+      "name": "Connor Rozee",
+      "team": "PTA",
+      "price": 464000,
+      "priceRound": null
+    },
+    {
+      "id": 554,
+      "feedId": "1017078",
+      "name": "Josh Sinn",
+      "team": "PTA",
+      "price": 164000,
+      "priceRound": null
+    },
+    {
+      "id": 555,
+      "feedId": "1041621",
+      "name": "Clancy Snell",
+      "team": "PTA",
+      "price": 122500,
+      "priceRound": null
+    },
+    {
+      "id": 556,
+      "feedId": "992330",
+      "name": "Jordon Sweet",
+      "team": "PTA",
+      "price": 552200,
+      "priceRound": null
+    },
+    {
+      "id": 557,
+      "feedId": "1019944",
+      "name": "Alex Van Wyk",
+      "team": "PTA",
+      "price": 199700,
+      "priceRound": null
+    },
+    {
+      "id": 558,
+      "feedId": "1017128",
+      "name": "Dante Visentini",
+      "team": "PTA",
+      "price": 292600,
+      "priceRound": null
+    },
+    {
+      "id": 559,
+      "feedId": "1012002",
+      "name": "Jack Watkins",
+      "team": "PTA",
+      "price": 243500,
+      "priceRound": null
+    },
+    {
+      "id": 560,
+      "feedId": "1004530",
+      "name": "Jacob Wehr",
+      "team": "PTA",
+      "price": 260200,
+      "priceRound": null
+    },
+    {
+      "id": 561,
+      "feedId": "1031553",
+      "name": "Angus White",
+      "team": "PTA",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 562,
+      "feedId": "1032053",
+      "name": "Jack Whitlock",
+      "team": "PTA",
+      "price": 279200,
+      "priceRound": null
+    },
+    {
+      "id": 563,
+      "feedId": "294318",
+      "name": "Ollie Wines",
+      "team": "PTA",
+      "price": 445800,
+      "priceRound": null
+    },
+    {
+      "id": 564,
+      "feedId": "1029603",
+      "name": "Mitch Zadow",
+      "team": "PTA",
+      "price": 206100,
+      "priceRound": null
+    },
+    {
+      "id": 565,
+      "feedId": "1004034",
+      "name": "Brandon Zerk-Thatcher",
+      "team": "PTA",
+      "price": 164500,
+      "priceRound": null
+    },
+    {
+      "id": 566,
+      "feedId": "1028537",
+      "name": "Jasper Alger",
+      "team": "RIC",
+      "price": 289900,
+      "priceRound": null
+    },
+    {
+      "id": 567,
+      "feedId": "1033488",
+      "name": "Kye Annand",
+      "team": "RIC",
+      "price": 321800,
+      "priceRound": null
+    },
+    {
+      "id": 568,
+      "feedId": "1028525",
+      "name": "Harry Armstrong",
+      "team": "RIC",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 569,
+      "feedId": "1002245",
+      "name": "Noah Balta",
+      "team": "RIC",
+      "price": 362200,
+      "priceRound": null
+    },
+    {
+      "id": 570,
+      "feedId": "1013197",
+      "name": "Sam Banks",
+      "team": "RIC",
+      "price": 335000,
+      "priceRound": null
+    },
+    {
+      "id": 571,
+      "feedId": "1049694",
+      "name": "Evan Boyle",
+      "team": "RIC",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 572,
+      "feedId": "1008436",
+      "name": "Kieren Briggs",
+      "team": "RIC",
+      "price": 459200,
+      "priceRound": null
+    },
+    {
+      "id": 573,
+      "feedId": "1017086",
+      "name": "Tom Brown",
+      "team": "RIC",
+      "price": 350900,
+      "priceRound": null
+    },
+    {
+      "id": 574,
+      "feedId": "1033059",
+      "name": "Tom Burton",
+      "team": "RIC",
+      "price": 174000,
+      "priceRound": null
+    },
+    {
+      "id": 575,
+      "feedId": "1037557",
+      "name": "Arki Butler",
+      "team": "RIC",
+      "price": 190000,
+      "priceRound": null
+    },
+    {
+      "id": 576,
+      "feedId": "1023275",
+      "name": "Seth Campbell",
+      "team": "RIC",
+      "price": 375700,
+      "priceRound": null
+    },
+    {
+      "id": 577,
+      "feedId": "1048567",
+      "name": "Patrick Carr",
+      "team": "RIC",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 578,
+      "feedId": "1017043",
+      "name": "Judson Clarke",
+      "team": "RIC",
+      "price": 167500,
+      "priceRound": null
+    },
+    {
+      "id": 579,
+      "feedId": "1027099",
+      "name": "Sam Cumming",
+      "team": "RIC",
+      "price": 349400,
+      "priceRound": null
+    },
+    {
+      "id": 580,
+      "feedId": "1028498",
+      "name": "Jonty Faull",
+      "team": "RIC",
+      "price": 193300,
+      "priceRound": null
+    },
+    {
+      "id": 581,
+      "feedId": "1031592",
+      "name": "Harry Franz",
+      "team": "RIC",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 582,
+      "feedId": "1017059",
+      "name": "Josh Gibcus",
+      "team": "RIC",
+      "price": 154600,
+      "priceRound": null
+    },
+    {
+      "id": 583,
+      "feedId": "1036103",
+      "name": "Campbell Gray",
+      "team": "RIC",
+      "price": 236900,
+      "priceRound": null
+    },
+    {
+      "id": 584,
+      "feedId": "1023056",
+      "name": "Steely Green",
+      "team": "RIC",
+      "price": 272500,
+      "priceRound": null
+    },
+    {
+      "id": 585,
+      "feedId": "1036579",
+      "name": "Sam Grlj",
+      "team": "RIC",
+      "price": 299000,
+      "priceRound": null
+    },
+    {
+      "id": 586,
+      "feedId": "993903",
+      "name": "Jacob Hopper",
+      "team": "RIC",
+      "price": 366300,
+      "priceRound": null
+    },
+    {
+      "id": 587,
+      "feedId": "1032106",
+      "name": "Taj Hotton",
+      "team": "RIC",
+      "price": 334600,
+      "priceRound": null
+    },
+    {
+      "id": 588,
+      "feedId": "1028491",
+      "name": "Sam Lalor",
+      "team": "RIC",
+      "price": 400800,
+      "priceRound": null
+    },
+    {
+      "id": 589,
+      "feedId": "1008747",
+      "name": "Mykelti Lefau",
+      "team": "RIC",
+      "price": 296300,
+      "priceRound": null
+    },
+    {
+      "id": 590,
+      "feedId": "293813",
+      "name": "Tom Lynch",
+      "team": "RIC",
+      "price": 303300,
+      "priceRound": null
+    },
+    {
+      "id": 591,
+      "feedId": "1008478",
+      "name": "Rhyan Mansell",
+      "team": "RIC",
+      "price": 275800,
+      "priceRound": null
+    },
+    {
+      "id": 592,
+      "feedId": "1042839",
+      "name": "Cameron Maynard",
+      "team": "RIC",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 593,
+      "feedId": "1019916",
+      "name": "Kane McAuliffe",
+      "team": "RIC",
+      "price": 406900,
+      "priceRound": null
+    },
+    {
+      "id": 594,
+      "feedId": "1002403",
+      "name": "Ben Miller",
+      "team": "RIC",
+      "price": 406000,
+      "priceRound": null
+    },
+    {
+      "id": 595,
+      "feedId": "298174",
+      "name": "Toby Nankervis",
+      "team": "RIC",
+      "price": 578900,
+      "priceRound": null
+    },
+    {
+      "id": 596,
+      "feedId": "1013220",
+      "name": "Nathan O'Driscoll",
+      "team": "RIC",
+      "price": 366200,
+      "priceRound": null
+    },
+    {
+      "id": 597,
+      "feedId": "1027367",
+      "name": "Zane Peucker",
+      "team": "RIC",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 598,
+      "feedId": "1011985",
+      "name": "Hugo Ralphsmith",
+      "team": "RIC",
+      "price": 336000,
+      "priceRound": null
+    },
+    {
+      "id": 599,
+      "feedId": "1032081",
+      "name": "Patrick Retschko",
+      "team": "RIC",
+      "price": 386800,
+      "priceRound": null
+    },
+    {
+      "id": 600,
+      "feedId": "1009551",
+      "name": "Maurice Rioli",
+      "team": "RIC",
+      "price": 237400,
+      "priceRound": null
+    },
+    {
+      "id": 601,
+      "feedId": "1026974",
+      "name": "Noah Roberts-Thomson",
+      "team": "RIC",
+      "price": 149500,
+      "priceRound": null
+    },
+    {
+      "id": 602,
+      "feedId": "1006133",
+      "name": "Jack Ross",
+      "team": "RIC",
+      "price": 529500,
+      "priceRound": null
+    },
+    {
+      "id": 603,
+      "feedId": "992049",
+      "name": "Jayden Short",
+      "team": "RIC",
+      "price": 481400,
+      "priceRound": null
+    },
+    {
+      "id": 604,
+      "feedId": "1018996",
+      "name": "Tom Sims",
+      "team": "RIC",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 605,
+      "feedId": "1028572",
+      "name": "Josh Smillie",
+      "team": "RIC",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 606,
+      "feedId": "998172",
+      "name": "Tim Taranto",
+      "team": "RIC",
+      "price": 576400,
+      "priceRound": null
+    },
+    {
+      "id": 607,
+      "feedId": "1028521",
+      "name": "Luke Trainor",
+      "team": "RIC",
+      "price": 276600,
+      "priceRound": null
+    },
+    {
+      "id": 608,
+      "feedId": "1037616",
+      "name": "Harry Van Hattum",
+      "team": "RIC",
+      "price": 172000,
+      "priceRound": null
+    },
+    {
+      "id": 609,
+      "feedId": "294674",
+      "name": "Nick Vlastuin",
+      "team": "RIC",
+      "price": 403300,
+      "priceRound": null
+    },
+    {
+      "id": 610,
+      "feedId": "1037575",
+      "name": "Noah Williams",
+      "team": "RIC",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 611,
+      "feedId": "1039730",
+      "name": "Eamonn Armstrong",
+      "team": "STK",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 612,
+      "feedId": "1036769",
+      "name": "Charlie Banfield",
+      "team": "STK",
+      "price": 211300,
+      "priceRound": null
+    },
+    {
+      "id": 613,
+      "feedId": "1028545",
+      "name": "James Barrat",
+      "team": "STK",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 614,
+      "feedId": "1029148",
+      "name": "Hugh Boxshall",
+      "team": "STK",
+      "price": 350100,
+      "priceRound": null
+    },
+    {
+      "id": 615,
+      "feedId": "1037570",
+      "name": "Tyson Bradley",
+      "team": "STK",
+      "price": 136000,
+      "priceRound": null
+    },
+    {
+      "id": 616,
+      "feedId": "992374",
+      "name": "Dan Butler",
+      "team": "STK",
+      "price": 221400,
+      "priceRound": null
+    },
+    {
+      "id": 617,
+      "feedId": "1011994",
+      "name": "Ryan Byrnes",
+      "team": "STK",
+      "price": 353800,
+      "priceRound": null
+    },
+    {
+      "id": 618,
+      "feedId": "1023784",
+      "name": "Anthony Caminiti",
+      "team": "STK",
+      "price": 232800,
+      "priceRound": null
+    },
+    {
+      "id": 619,
+      "feedId": "1002264",
+      "name": "Hunter Clark",
+      "team": "STK",
+      "price": 305300,
+      "priceRound": null
+    },
+    {
+      "id": 620,
+      "feedId": "1017959",
+      "name": "Lance Collard",
+      "team": "STK",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 621,
+      "feedId": "1004912",
+      "name": "Tom De Koning",
+      "team": "STK",
+      "price": 390400,
+      "priceRound": null
+    },
+    {
+      "id": 622,
+      "feedId": "1027011",
+      "name": "Alex Dodson",
+      "team": "STK",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 623,
+      "feedId": "1033048",
+      "name": "Kye Fincher",
+      "team": "STK",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 624,
+      "feedId": "1009260",
+      "name": "Sam Flanders",
+      "team": "STK",
+      "price": 502500,
+      "priceRound": null
+    },
+    {
+      "id": 625,
+      "feedId": "1027790",
+      "name": "Hugo Garcia",
+      "team": "STK",
+      "price": 512800,
+      "priceRound": null
+    },
+    {
+      "id": 626,
+      "feedId": "1020855",
+      "name": "Max Hall",
+      "team": "STK",
+      "price": 554600,
+      "priceRound": null
+    },
+    {
+      "id": 627,
+      "feedId": "1027872",
+      "name": "Angus Hastie",
+      "team": "STK",
+      "price": 223600,
+      "priceRound": null
+    },
+    {
+      "id": 628,
+      "feedId": "1005988",
+      "name": "Liam Henry",
+      "team": "STK",
+      "price": 245000,
+      "priceRound": null
+    },
+    {
+      "id": 629,
+      "feedId": "1002227",
+      "name": "Jack Higgins",
+      "team": "STK",
+      "price": 351700,
+      "priceRound": null
+    },
+    {
+      "id": 630,
+      "feedId": "295584",
+      "name": "Bradley Hill",
+      "team": "STK",
+      "price": 545200,
+      "priceRound": null
+    },
+    {
+      "id": 631,
+      "feedId": "1037615",
+      "name": "Lewis Houndsome",
+      "team": "STK",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 632,
+      "feedId": "1006143",
+      "name": "Max King",
+      "team": "STK",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 633,
+      "feedId": "1024047",
+      "name": "Campbell Lake",
+      "team": "STK",
+      "price": 296500,
+      "priceRound": null
+    },
+    {
+      "id": 634,
+      "feedId": "295467",
+      "name": "Jack Macrae",
+      "team": "STK",
+      "price": 419200,
+      "priceRound": null
+    },
+    {
+      "id": 635,
+      "feedId": "1028520",
+      "name": "Sam Marshall",
+      "team": "STK",
+      "price": 245400,
+      "priceRound": null
+    },
+    {
+      "id": 636,
+      "feedId": "1044597",
+      "name": "Kobe McDonald",
+      "team": "STK",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 637,
+      "feedId": "1035198",
+      "name": "Liam O'Connell",
+      "team": "STK",
+      "price": 271000,
+      "priceRound": null
+    },
+    {
+      "id": 638,
+      "feedId": "1023272",
+      "name": "Mitch Owens",
+      "team": "STK",
+      "price": 389600,
+      "priceRound": null
+    },
+    {
+      "id": 639,
+      "feedId": "1020137",
+      "name": "Mattaes Phillipou",
+      "team": "STK",
+      "price": 367100,
+      "priceRound": null
+    },
+    {
+      "id": 640,
+      "feedId": "1027965",
+      "name": "Max Ramsden",
+      "team": "STK",
+      "price": 156500,
+      "priceRound": null
+    },
+    {
+      "id": 641,
+      "feedId": "1004364",
+      "name": "Liam Ryan",
+      "team": "STK",
+      "price": 268300,
+      "priceRound": null
+    },
+    {
+      "id": 642,
+      "feedId": "1018018",
+      "name": "Cooper Sharman",
+      "team": "STK",
+      "price": 343100,
+      "priceRound": null
+    },
+    {
+      "id": 643,
+      "feedId": "1001028",
+      "name": "Jack Silvagni",
+      "team": "STK",
+      "price": 398000,
+      "priceRound": null
+    },
+    {
+      "id": 644,
+      "feedId": "994389",
+      "name": "Jack Sinclair",
+      "team": "STK",
+      "price": 585300,
+      "priceRound": null
+    },
+    {
+      "id": 645,
+      "feedId": "1008312",
+      "name": "Liam Stocker",
+      "team": "STK",
+      "price": 315300,
+      "priceRound": null
+    },
+    {
+      "id": 646,
+      "feedId": "293884",
+      "name": "Jake Stringer",
+      "team": "STK",
+      "price": 383400,
+      "priceRound": null
+    },
+    {
+      "id": 647,
+      "feedId": "1030433",
+      "name": "Alix Tauru",
+      "team": "STK",
+      "price": 211000,
+      "priceRound": null
+    },
+    {
+      "id": 648,
+      "feedId": "1041710",
+      "name": "Gus Teixeira",
+      "team": "STK",
+      "price": 158500,
+      "priceRound": null
+    },
+    {
+      "id": 649,
+      "feedId": "1028538",
+      "name": "Tobie Travaglia",
+      "team": "STK",
+      "price": 247800,
+      "priceRound": null
+    },
+    {
+      "id": 650,
+      "feedId": "1015507",
+      "name": "Nasiah Wanganeen-Milera",
+      "team": "STK",
+      "price": 616500,
+      "priceRound": null
+    },
+    {
+      "id": 651,
+      "feedId": "296422",
+      "name": "Callum Wilkie",
+      "team": "STK",
+      "price": 547600,
+      "priceRound": null
+    },
+    {
+      "id": 652,
+      "feedId": "1027875",
+      "name": "Darcy Wilson",
+      "team": "STK",
+      "price": 463100,
+      "priceRound": null
+    },
+    {
+      "id": 653,
+      "feedId": "1023270",
+      "name": "Marcus Windhager",
+      "team": "STK",
+      "price": 431900,
+      "priceRound": null
+    },
+    {
+      "id": 654,
+      "feedId": "295340",
+      "name": "Mason Wood",
+      "team": "STK",
+      "price": 416600,
+      "priceRound": null
+    },
+    {
+      "id": 655,
+      "feedId": "1027659",
+      "name": "Riak Andrew",
+      "team": "SYD",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 656,
+      "feedId": "1008224",
+      "name": "Riley Bice",
+      "team": "SYD",
+      "price": 433400,
+      "priceRound": null
+    },
+    {
+      "id": 657,
+      "feedId": "1027406",
+      "name": "Ned Bowman",
+      "team": "SYD",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 658,
+      "feedId": "1013133",
+      "name": "Braeden Campbell",
+      "team": "SYD",
+      "price": 380200,
+      "priceRound": null
+    },
+    {
+      "id": 659,
+      "feedId": "1033013",
+      "name": "Noah Chamberlain",
+      "team": "SYD",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 660,
+      "feedId": "1024057",
+      "name": "Caiden Cleary",
+      "team": "SYD",
+      "price": 299400,
+      "priceRound": null
+    },
+    {
+      "id": 661,
+      "feedId": "1007053",
+      "name": "Billy Cootee",
+      "team": "SYD",
+      "price": 287100,
+      "priceRound": null
+    },
+    {
+      "id": 662,
+      "feedId": "996731",
+      "name": "Charlie Curnow",
+      "team": "SYD",
+      "price": 403300,
+      "priceRound": null
+    },
+    {
+      "id": 663,
+      "feedId": "1029589",
+      "name": "Jesse Dattoli",
+      "team": "SYD",
+      "price": 328500,
+      "priceRound": null
+    },
+    {
+      "id": 664,
+      "feedId": "1017757",
+      "name": "William Edwards",
+      "team": "SYD",
+      "price": 293400,
+      "priceRound": null
+    },
+    {
+      "id": 665,
+      "feedId": "1027901",
+      "name": "William Green",
+      "team": "SYD",
+      "price": 242200,
+      "priceRound": null
+    },
+    {
+      "id": 666,
+      "feedId": "293957",
+      "name": "Brodie Grundy",
+      "team": "SYD",
+      "price": 662100,
+      "priceRound": null
+    },
+    {
+      "id": 667,
+      "feedId": "1013128",
+      "name": "Errol Gulden",
+      "team": "SYD",
+      "price": 644000,
+      "priceRound": null
+    },
+    {
+      "id": 668,
+      "feedId": "295222",
+      "name": "Joel Hamling",
+      "team": "SYD",
+      "price": 287700,
+      "priceRound": null
+    },
+    {
+      "id": 669,
+      "feedId": "1027687",
+      "name": "Tom Hanily",
+      "team": "SYD",
+      "price": 231500,
+      "priceRound": null
+    },
+    {
+      "id": 670,
+      "feedId": "298539",
+      "name": "Isaac Heeney",
+      "team": "SYD",
+      "price": 648800,
+      "priceRound": null
+    },
+    {
+      "id": 671,
+      "feedId": "1033612",
+      "name": "Liam Hetherton",
+      "team": "SYD",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 672,
+      "feedId": "1013409",
+      "name": "James Jordon",
+      "team": "SYD",
+      "price": 351900,
+      "priceRound": null
+    },
+    {
+      "id": 673,
+      "feedId": "1029015",
+      "name": "Max King",
+      "team": "SYD",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 674,
+      "feedId": "1021103",
+      "name": "Mitch Knevitt",
+      "team": "SYD",
+      "price": 208700,
+      "priceRound": null
+    },
+    {
+      "id": 675,
+      "feedId": "1037405",
+      "name": "Harry Kyle",
+      "team": "SYD",
+      "price": 248500,
+      "priceRound": null
+    },
+    {
+      "id": 676,
+      "feedId": "997142",
+      "name": "Peter Ladhams",
+      "team": "SYD",
+      "price": 280200,
+      "priceRound": null
+    },
+    {
+      "id": 677,
+      "feedId": "295342",
+      "name": "Jake Lloyd",
+      "team": "SYD",
+      "price": 395400,
+      "priceRound": null
+    },
+    {
+      "id": 678,
+      "feedId": "1008198",
+      "name": "Tom McCartin",
+      "team": "SYD",
+      "price": 447800,
+      "priceRound": null
+    },
+    {
+      "id": 679,
+      "feedId": "1013230",
+      "name": "Logan McDonald",
+      "team": "SYD",
+      "price": 362600,
+      "priceRound": null
+    },
+    {
+      "id": 680,
+      "feedId": "1038264",
+      "name": "Mason McGroder",
+      "team": "SYD",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 681,
+      "feedId": "1011936",
+      "name": "Justin McInerney",
+      "team": "SYD",
+      "price": 485100,
+      "priceRound": null
+    },
+    {
+      "id": 682,
+      "feedId": "1003203",
+      "name": "Hayden McLean",
+      "team": "SYD",
+      "price": 296500,
+      "priceRound": null
+    },
+    {
+      "id": 683,
+      "feedId": "996743",
+      "name": "Lewis Melican",
+      "team": "SYD",
+      "price": 326300,
+      "priceRound": null
+    },
+    {
+      "id": 684,
+      "feedId": "993905",
+      "name": "Callum Mills",
+      "team": "SYD",
+      "price": 539100,
+      "priceRound": null
+    },
+    {
+      "id": 685,
+      "feedId": "1034661",
+      "name": "Caylen Murray",
+      "team": "SYD",
+      "price": 167500,
+      "priceRound": null
+    },
+    {
+      "id": 686,
+      "feedId": "996765",
+      "name": "Tom Papley",
+      "team": "SYD",
+      "price": 398200,
+      "priceRound": null
+    },
+    {
+      "id": 687,
+      "feedId": "1032354",
+      "name": "Jevan Phillipou",
+      "team": "SYD",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 688,
+      "feedId": "1012210",
+      "name": "Matt Roberts",
+      "team": "SYD",
+      "price": 392300,
+      "priceRound": null
+    },
+    {
+      "id": 689,
+      "feedId": "1005986",
+      "name": "Malcolm Rosas",
+      "team": "SYD",
+      "price": 263700,
+      "priceRound": null
+    },
+    {
+      "id": 690,
+      "feedId": "1006126",
+      "name": "James Rowbottom",
+      "team": "SYD",
+      "price": 403100,
+      "priceRound": null
+    },
+    {
+      "id": 691,
+      "feedId": "1017091",
+      "name": "Jai Serong",
+      "team": "SYD",
+      "price": 422200,
+      "priceRound": null
+    },
+    {
+      "id": 692,
+      "feedId": "1020339",
+      "name": "Angus Sheldrick",
+      "team": "SYD",
+      "price": 375200,
+      "priceRound": null
+    },
+    {
+      "id": 693,
+      "feedId": "1024685",
+      "name": "Patrick Snell",
+      "team": "SYD",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 694,
+      "feedId": "1012014",
+      "name": "Chad Warner",
+      "team": "SYD",
+      "price": 547400,
+      "priceRound": null
+    },
+    {
+      "id": 695,
+      "feedId": "1018424",
+      "name": "Corey Warner",
+      "team": "SYD",
+      "price": 177600,
+      "priceRound": null
+    },
+    {
+      "id": 696,
+      "feedId": "1006232",
+      "name": "Sam Wicks",
+      "team": "SYD",
+      "price": 342300,
+      "priceRound": null
+    },
+    {
+      "id": 697,
+      "feedId": "1027717",
+      "name": "Brady Wright",
+      "team": "SYD",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 698,
+      "feedId": "297373",
+      "name": "Marcus Bontempelli",
+      "team": "WBD",
+      "price": 647000,
+      "priceRound": null
+    },
+    {
+      "id": 699,
+      "feedId": "1000864",
+      "name": "Lachlan Bramble",
+      "team": "WBD",
+      "price": 358700,
+      "priceRound": null
+    },
+    {
+      "id": 700,
+      "feedId": "1008454",
+      "name": "Connor Budarick",
+      "team": "WBD",
+      "price": 374300,
+      "priceRound": null
+    },
+    {
+      "id": 701,
+      "feedId": "1023017",
+      "name": "Jedd Busslinger",
+      "team": "WBD",
+      "price": 388600,
+      "priceRound": null
+    },
+    {
+      "id": 702,
+      "feedId": "1006121",
+      "name": "Zak Butters",
+      "team": "WBD",
+      "price": 669400,
+      "priceRound": null
+    },
+    {
+      "id": 703,
+      "feedId": "1004995",
+      "name": "Jordon Butts",
+      "team": "WBD",
+      "price": 295100,
+      "priceRound": null
+    },
+    {
+      "id": 704,
+      "feedId": "1033626",
+      "name": "Lachlan Carmichael",
+      "team": "WBD",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 705,
+      "feedId": "1015929",
+      "name": "Luke Cleary",
+      "team": "WBD",
+      "price": 223000,
+      "priceRound": null
+    },
+    {
+      "id": 706,
+      "feedId": "1002993",
+      "name": "Cooper Craig-Peters",
+      "team": "WBD",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 707,
+      "feedId": "1013996",
+      "name": "Jordan Croft",
+      "team": "WBD",
+      "price": 200700,
+      "priceRound": null
+    },
+    {
+      "id": 708,
+      "feedId": "996708",
+      "name": "Bailey Dale",
+      "team": "WBD",
+      "price": 564700,
+      "priceRound": null
+    },
+    {
+      "id": 709,
+      "feedId": "1017126",
+      "name": "Sam Darcy",
+      "team": "WBD",
+      "price": 367700,
+      "priceRound": null
+    },
+    {
+      "id": 710,
+      "feedId": "1042728",
+      "name": "Will Darcy",
+      "team": "WBD",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 711,
+      "feedId": "1036123",
+      "name": "Sam Davidson",
+      "team": "WBD",
+      "price": 302700,
+      "priceRound": null
+    },
+    {
+      "id": 712,
+      "feedId": "1041592",
+      "name": "Sam Devers",
+      "team": "WBD",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 713,
+      "feedId": "1034235",
+      "name": "Josh Dolan",
+      "team": "WBD",
+      "price": 274100,
+      "priceRound": null
+    },
+    {
+      "id": 714,
+      "feedId": "1034618",
+      "name": "Khaled El Souki",
+      "team": "WBD",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 715,
+      "feedId": "1033076",
+      "name": "Louis Emmett",
+      "team": "WBD",
+      "price": 134200,
+      "priceRound": null
+    },
+    {
+      "id": 716,
+      "feedId": "1004592",
+      "name": "Tim English",
+      "team": "WBD",
+      "price": 552900,
+      "priceRound": null
+    },
+    {
+      "id": 717,
+      "feedId": "1027704",
+      "name": "Joel Freijah",
+      "team": "WBD",
+      "price": 428500,
+      "priceRound": null
+    },
+    {
+      "id": 718,
+      "feedId": "1006533",
+      "name": "Riley Garcia",
+      "team": "WBD",
+      "price": 204200,
+      "priceRound": null
+    },
+    {
+      "id": 719,
+      "feedId": "1029456",
+      "name": "Cooper Hynes",
+      "team": "WBD",
+      "price": 284200,
+      "priceRound": null
+    },
+    {
+      "id": 720,
+      "feedId": "1028493",
+      "name": "Lachie Jaques",
+      "team": "WBD",
+      "price": 310300,
+      "priceRound": null
+    },
+    {
+      "id": 721,
+      "feedId": "1020586",
+      "name": "Arthur Jones",
+      "team": "WBD",
+      "price": 308300,
+      "priceRound": null
+    },
+    {
+      "id": 722,
+      "feedId": "1032112",
+      "name": "Luke Kennedy",
+      "team": "WBD",
+      "price": 208700,
+      "priceRound": null
+    },
+    {
+      "id": 723,
+      "feedId": "1001398",
+      "name": "Matthew Kennedy",
+      "team": "WBD",
+      "price": 473400,
+      "priceRound": null
+    },
+    {
+      "id": 724,
+      "feedId": "998782",
+      "name": "Buku Khamis",
+      "team": "WBD",
+      "price": 329900,
+      "priceRound": null
+    },
+    {
+      "id": 725,
+      "feedId": "1036104",
+      "name": "Will Lewis",
+      "team": "WBD",
+      "price": 259100,
+      "priceRound": null
+    },
+    {
+      "id": 726,
+      "feedId": "990740",
+      "name": "Rory Lobb",
+      "team": "WBD",
+      "price": 397600,
+      "priceRound": null
+    },
+    {
+      "id": 727,
+      "feedId": "1009421",
+      "name": "Finn Maginness",
+      "team": "WBD",
+      "price": 252600,
+      "priceRound": null
+    },
+    {
+      "id": 728,
+      "feedId": "1027063",
+      "name": "Caleb May",
+      "team": "WBD",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 729,
+      "feedId": "1002404",
+      "name": "Aaron Naughton",
+      "team": "WBD",
+      "price": 378500,
+      "priceRound": null
+    },
+    {
+      "id": 730,
+      "feedId": "1032966",
+      "name": "James O'Donnell",
+      "team": "WBD",
+      "price": 348700,
+      "priceRound": null
+    },
+    {
+      "id": 731,
+      "feedId": "1023489",
+      "name": "Hudson O'Keeffe",
+      "team": "WBD",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 732,
+      "feedId": "1008280",
+      "name": "Ed Richards",
+      "team": "WBD",
+      "price": 613200,
+      "priceRound": null
+    },
+    {
+      "id": 733,
+      "feedId": "1031799",
+      "name": "Jack Riding",
+      "team": "WBD",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 734,
+      "feedId": "1017939",
+      "name": "Ryley Sanders",
+      "team": "WBD",
+      "price": 481400,
+      "priceRound": null
+    },
+    {
+      "id": 735,
+      "feedId": "1020621",
+      "name": "Michael Sellwood",
+      "team": "WBD",
+      "price": 341100,
+      "priceRound": null
+    },
+    {
+      "id": 736,
+      "feedId": "1005000",
+      "name": "Laitham Vandermeer",
+      "team": "WBD",
+      "price": 155000,
+      "priceRound": null
+    },
+    {
+      "id": 737,
+      "feedId": "1011803",
+      "name": "Cody Weightman",
+      "team": "WBD",
+      "price": 301200,
+      "priceRound": null
+    },
+    {
+      "id": 738,
+      "feedId": "1006127",
+      "name": "Rhylee West",
+      "team": "WBD",
+      "price": 353100,
+      "priceRound": null
+    },
+    {
+      "id": 739,
+      "feedId": "992351",
+      "name": "Bailey Williams",
+      "team": "WBD",
+      "price": 443700,
+      "priceRound": null
+    },
+    {
+      "id": 740,
+      "feedId": "1028449",
+      "name": "Bo Allan",
+      "team": "WCE",
+      "price": 301900,
+      "priceRound": null
+    },
+    {
+      "id": 741,
+      "feedId": "1033063",
+      "name": "Sam Allen",
+      "team": "WCE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 742,
+      "feedId": "1000223",
+      "name": "Liam Baker",
+      "team": "WCE",
+      "price": 374600,
+      "priceRound": null
+    },
+    {
+      "id": 743,
+      "feedId": "1039056",
+      "name": "Harper Banfield",
+      "team": "WCE",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 744,
+      "feedId": "1017718",
+      "name": "Rhett Bazzo",
+      "team": "WCE",
+      "price": 336800,
+      "priceRound": null
+    },
+    {
+      "id": 745,
+      "feedId": "1013315",
+      "name": "Sandy Brock",
+      "team": "WCE",
+      "price": 213700,
+      "priceRound": null
+    },
+    {
+      "id": 746,
+      "feedId": "1029136",
+      "name": "Malakai Champion",
+      "team": "WCE",
+      "price": 212600,
+      "priceRound": null
+    },
+    {
+      "id": 747,
+      "feedId": "993820",
+      "name": "Tom Cole",
+      "team": "WCE",
+      "price": 322900,
+      "priceRound": null
+    },
+    {
+      "id": 748,
+      "feedId": "1032624",
+      "name": "Hamish Davis",
+      "team": "WCE",
+      "price": 301300,
+      "priceRound": null
+    },
+    {
+      "id": 749,
+      "feedId": "1023142",
+      "name": "Tyrell Dewar",
+      "team": "WCE",
+      "price": 147000,
+      "priceRound": null
+    },
+    {
+      "id": 750,
+      "feedId": "1028725",
+      "name": "Cooper Duff-Tytler",
+      "team": "WCE",
+      "price": 274400,
+      "priceRound": null
+    },
+    {
+      "id": 751,
+      "feedId": "298268",
+      "name": "Liam Duggan",
+      "team": "WCE",
+      "price": 415400,
+      "priceRound": null
+    },
+    {
+      "id": 752,
+      "feedId": "1033115",
+      "name": "Willem Duursma",
+      "team": "WCE",
+      "price": 409900,
+      "priceRound": null
+    },
+    {
+      "id": 753,
+      "feedId": "1011437",
+      "name": "Harry Edwards",
+      "team": "WCE",
+      "price": 236300,
+      "priceRound": null
+    },
+    {
+      "id": 754,
+      "feedId": "993902",
+      "name": "Matt Flynn",
+      "team": "WCE",
+      "price": 324700,
+      "priceRound": null
+    },
+    {
+      "id": 755,
+      "feedId": "1027101",
+      "name": "Oliver Francou",
+      "team": "WCE",
+      "price": 276400,
+      "priceRound": null
+    },
+    {
+      "id": 756,
+      "feedId": "1023025",
+      "name": "Reuben Ginbey",
+      "team": "WCE",
+      "price": 405200,
+      "priceRound": null
+    },
+    {
+      "id": 757,
+      "feedId": "990827",
+      "name": "Jack Graham",
+      "team": "WCE",
+      "price": 429800,
+      "priceRound": null
+    },
+    {
+      "id": 758,
+      "feedId": "1018992",
+      "name": "Lucca Grego",
+      "team": "WCE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 759,
+      "feedId": "1028561",
+      "name": "Tom Gross",
+      "team": "WCE",
+      "price": 229700,
+      "priceRound": null
+    },
+    {
+      "id": 760,
+      "feedId": "1015798",
+      "name": "Marcus Herbert",
+      "team": "WCE",
+      "price": 469900,
+      "priceRound": null
+    },
+    {
+      "id": 761,
+      "feedId": "1020670",
+      "name": "Elijah Hewett",
+      "team": "WCE",
+      "price": 226900,
+      "priceRound": null
+    },
+    {
+      "id": 762,
+      "feedId": "1023167",
+      "name": "Brady Hough",
+      "team": "WCE",
+      "price": 324100,
+      "priceRound": null
+    },
+    {
+      "id": 763,
+      "feedId": "1036098",
+      "name": "Jack Hutchinson",
+      "team": "WCE",
+      "price": 189700,
+      "priceRound": null
+    },
+    {
+      "id": 764,
+      "feedId": "295898",
+      "name": "Tim Kelly",
+      "team": "WCE",
+      "price": 504300,
+      "priceRound": null
+    },
+    {
+      "id": 765,
+      "feedId": "1043039",
+      "name": "Cody Lee",
+      "team": "WCE",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 766,
+      "feedId": "1033078",
+      "name": "Josh Lindsay",
+      "team": "WCE",
+      "price": 376900,
+      "priceRound": null
+    },
+    {
+      "id": 767,
+      "feedId": "1023496",
+      "name": "Noah Long",
+      "team": "WCE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 768,
+      "feedId": "1012828",
+      "name": "Finlay Macrae",
+      "team": "WCE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 769,
+      "feedId": "1029416",
+      "name": "Ryan Maric",
+      "team": "WCE",
+      "price": 370900,
+      "priceRound": null
+    },
+    {
+      "id": 770,
+      "feedId": "1036124",
+      "name": "Tom McCarthy",
+      "team": "WCE",
+      "price": 505200,
+      "priceRound": null
+    },
+    {
+      "id": 771,
+      "feedId": "1041295",
+      "name": "Heath Mellody",
+      "team": "WCE",
+      "price": 185500,
+      "priceRound": null
+    },
+    {
+      "id": 772,
+      "feedId": "1048100",
+      "name": "Jake Miles-Wrency",
+      "team": "WCE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 773,
+      "feedId": "1005972",
+      "name": "Milan Murdock",
+      "team": "WCE",
+      "price": 406100,
+      "priceRound": null
+    },
+    {
+      "id": 774,
+      "feedId": "1022486",
+      "name": "Jacob Newton",
+      "team": "WCE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 775,
+      "feedId": "1027693",
+      "name": "Archer Reid",
+      "team": "WCE",
+      "price": 185500,
+      "priceRound": null
+    },
+    {
+      "id": 776,
+      "feedId": "1023492",
+      "name": "Harley Reid",
+      "team": "WCE",
+      "price": 502500,
+      "priceRound": null
+    },
+    {
+      "id": 777,
+      "feedId": "1009378",
+      "name": "Trent Rivers",
+      "team": "WCE",
+      "price": 436600,
+      "priceRound": null
+    },
+    {
+      "id": 778,
+      "feedId": "1009385",
+      "name": "Deven Robertson",
+      "team": "WCE",
+      "price": 373300,
+      "priceRound": null
+    },
+    {
+      "id": 779,
+      "feedId": "1033704",
+      "name": "Fred Rodriguez",
+      "team": "WCE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 780,
+      "feedId": "1031913",
+      "name": "Jobe Shanahan",
+      "team": "WCE",
+      "price": 313300,
+      "priceRound": null
+    },
+    {
+      "id": 781,
+      "feedId": "1032723",
+      "name": "Jake Soutar",
+      "team": "WCE",
+      "price": 113500,
+      "priceRound": null
+    },
+    {
+      "id": 782,
+      "feedId": "1002401",
+      "name": "Brandon Starcevich",
+      "team": "WCE",
+      "price": 273100,
+      "priceRound": null
+    },
+    {
+      "id": 783,
+      "feedId": "291902",
+      "name": "Jack Viney",
+      "team": "WCE",
+      "price": 384800,
+      "priceRound": null
+    },
+    {
+      "id": 784,
+      "feedId": "996554",
+      "name": "Jake Waterman",
+      "team": "WCE",
+      "price": 396100,
+      "priceRound": null
+    },
+    {
+      "id": 785,
+      "feedId": "1006114",
+      "name": "Bailey J. Williams",
+      "team": "WCE",
+      "price": 506200,
+      "priceRound": null
+    },
+    {
+      "id": 786,
+      "feedId": "1037004",
+      "name": "Tylah Williams",
+      "team": "WCE",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 787,
+      "feedId": "292128",
+      "name": "Elliot Yeo",
+      "team": "WCE",
+      "price": 397300,
+      "priceRound": null
+    },
+    {
+      "id": 788,
+      "feedId": "1018433",
+      "name": "Tylar Young",
+      "team": "WCE",
+      "price": 368000,
+      "priceRound": null
+    },
+    {
+      "id": 789,
+      "feedId": "1022924",
+      "name": "Alex Condon",
+      "team": "COL",
+      "price": 119900,
+      "priceRound": null
+    },
+    {
+      "id": 790,
+      "feedId": "1049558",
+      "name": "Finbarr Roarty",
+      "team": "COL",
+      "price": 99100,
+      "priceRound": null
+    },
+    {
+      "id": 791,
+      "feedId": "1049559",
+      "name": "Ollie Purcell",
+      "team": "HAW",
+      "price": 99100,
+      "priceRound": null
+    }
+  ]
+}
