@@ -35,7 +35,7 @@ export const CASH_COW_COLUMNS: Record<CashCowColumnId, CashCowColumnLabel> = {
   },
   projectedAverage: {
     header: "Proj",
-    info: "The projected average score used for these projections. Before Round 1 this uses last season's average.",
+    info: "The projected average score used for these projections. Before Round 1 this uses last season's average (the season before's, for a player who missed last season).",
   },
   peakGain: {
     header: "Peak $",

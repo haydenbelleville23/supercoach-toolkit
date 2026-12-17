@@ -5,6 +5,7 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import { useDeferredValue, useMemo, useState } from "react";
 
 import LastSeasonTag from "@/components/ui/LastSeasonTag";
+import { priorSeasonLabel } from "@/lib/planner/projectScore";
 import RiseValue from "@/components/cashcows/RiseValue";
 import PriceRangeControl from "@/components/cashcows/PriceRangeControl";
 import SamplePlayersLabel from "@/components/season/SamplePlayersLabel";
@@ -553,7 +554,7 @@ function CashCows() {
           <>
             {row.data.projectedAverage}
             {/* Screen readers only: the PROJ tooltip says the same. */}
-            {row.data.lastSeason && <LastSeasonTag />}
+            {row.data.lastSeason && <LastSeasonTag label={priorSeasonLabel(row.data.player)} />}
           </>
         ) : (
           dash

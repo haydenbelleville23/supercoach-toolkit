@@ -1,5 +1,8 @@
 import { readFileSync } from "node:fs";
 
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
 import { describe, expect, it, vi } from "vitest";
 
 /**
@@ -23,10 +26,11 @@ vi.mock("@/data/2026/players-normalised.json", async () => {
 });
 
 import { createPlanProjector } from "@/components/planner/plannerData";
+import LastSeasonTag from "@/components/ui/LastSeasonTag";
 import { calculateCashCowRow } from "@/lib/cashcows/calculateCashCowRows";
 import { buildEarlierSeasonFile } from "@/lib/planner/earlierSeason";
 import { EARLIER_SEASON_FILES, earlierSeasonAverage } from "@/lib/planner/earlierSeasonFiles";
-import { debutantProjection, isPreDebutRookie, projectionBasis, projectScore } from "@/lib/planner/projectScore";
+import { debutantProjection, isPreDebutRookie, LAST_SEASON_LABEL, priorSeasonLabel, projectionBasis, projectScore } from "@/lib/planner/projectScore";
 import { createEmptyTeam, createPlan } from "@/lib/planner/teamFile";
 import { buildPlayerRows } from "@/lib/projector/buildPlayerRows";
 import { getProjectedScore } from "@/lib/projector/getProjectedScore";
@@ -120,5 +124,22 @@ describe("after his first games in 2027", () => {
     expect(projectScore(withGames([60]), 2, 1)).toBeCloseTo((1 / 3) * 60 + (2 / 3) * 110.86, 9);
     expect(projectionBasis(withGames([60]), 1)).toBe("blend");
     expect(projectScore(withGames([60, 90, 120]), 4, 3)).toBe(90);
+  });
+});
+
+describe("the tag on his projected scores", () => {
+  it("says \"based on 2025\" for him and \"based on last season\" for a player who played in 2026", () => {
+    const big = byCd(BIG);
+    const returning = playerRepository.getAll().find((p) => p.previousGames > 0 && p.previousAverage > 0)!;
+    expect(priorSeasonLabel(big)).toBe("based on 2025");
+    expect(priorSeasonLabel(returning)).toBe(LAST_SEASON_LABEL);
+    expect(LAST_SEASON_LABEL).toBe("based on last season");
+    // 2026 has no earlier-season file, so the tag is unchanged there.
+    expect(priorSeasonLabel(big, 2026)).toBe(LAST_SEASON_LABEL);
+  });
+
+  it("is what the screen-reader tag says (Cash Cows)", () => {
+    expect(renderToStaticMarkup(createElement(LastSeasonTag, { label: priorSeasonLabel(byCd(BIG)) }))).toContain("(based on 2025)");
+    expect(renderToStaticMarkup(createElement(LastSeasonTag))).toContain("(based on last season)");
   });
 });

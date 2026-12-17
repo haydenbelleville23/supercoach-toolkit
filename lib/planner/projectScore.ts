@@ -68,6 +68,18 @@ export type ProjectionBasis = "current" | "blend" | "lastSeason" | "debutant";
 /** Shown with a score that leans on last season ("based on last season"). */
 export const LAST_SEASON_LABEL = "based on last season";
 
+/**
+ * The tag for a score that leans on a past season: LAST_SEASON_LABEL, or
+ * "based on 2025" (the season before last) for a player who missed last
+ * season and projects his average from then (earlierSeason.ts).
+ */
+export function priorSeasonLabel(
+  player: Pick<Player, "championDataId" | "previousGames" | "previousAverage">,
+  season: number = SEASON_YEAR,
+): string {
+  return earlierSeasonAverage(player, season) ? `based on ${season - 2}` : LAST_SEASON_LABEL;
+}
+
 export function usesLastSeason(basis: ProjectionBasis): boolean {
   return basis === "lastSeason" || basis === "blend";
 }
