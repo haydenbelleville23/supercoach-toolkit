@@ -36,6 +36,12 @@ export interface ScaledRoundContext {
    * it is, rather than swapping himself into a pool too small to be stable.
    */
   kGuarded: boolean;
+  /**
+   * True when k is last season's for this week (preseason; see
+   * lib/priceEngine/lastSeasonK.ts): like a guarded k, one player's
+   * scenario uses it as it is.
+   */
+  kFromLastSeason?: boolean;
   /** Plain-language notes: the guard, the snapshot check, outsized moves. */
   diagnostics: string[];
 }
@@ -103,6 +109,7 @@ export function estimateScaledRoundContexts({
   teamHasGame,
   anchorTotal: anchorOverride,
   fallbackScore,
+  fixedK,
 }: {
   players: Player[];
   firstRound: number;
@@ -113,6 +120,12 @@ export function estimateScaledRoundContexts({
   anchorTotal?: number | null;
   /** Projection for a player with no real scores yet (last season's). */
   fallbackScore?: (player: Player) => number | null;
+  /**
+   * k to use for a round instead of the formula's (preseason: last
+   * season's actual k). Applies only when somebody is re-priced; the
+   * guard doesn't apply to it.
+   */
+  fixedK?: ReadonlyMap<number, number>;
 }): Map<number, ScaledRoundContext> {
   const states: LeaguePlayerState[] = [];
 
@@ -238,10 +251,15 @@ export function estimateScaledRoundContexts({
     // The guard: only when somebody is re-priced this round.
     const eligibleCount = inputs.filter((input) => input.category === "eligible").length;
     const diagnostics = round === firstRound ? [...startNotes] : [];
+    const lastSeason = eligibleCount > 0 ? fixedK?.get(round) : undefined;
     const unstable =
+      lastSeason === undefined &&
       eligibleCount > 0 &&
       (eligibleCount < K_GUARD_MIN_ELIGIBLE || formula.k < K_GUARD_MIN || formula.k > K_GUARD_MAX);
-    const k: number = unstable ? (previousK ?? K_GUARD_FIRST) : formula.k;
+    const k: number = lastSeason ?? (unstable ? (previousK ?? K_GUARD_FIRST) : formula.k);
+    if (lastSeason !== undefined) {
+      diagnostics.push(`k ${k.toFixed(4)} from last season's same week (preseason; the formula gave ${formula.k.toFixed(4)}).`);
+    }
     if (unstable) {
       diagnostics.push(
         `k guard: ${eligibleCount} player(s) re-priced and k ${formula.k.toFixed(4)} (expected ${K_GUARD_MIN} to ${K_GUARD_MAX} with ${K_GUARD_MIN_ELIGIBLE}+ players); used ${k.toFixed(4)} (${previousK === null ? "the first-change default" : "the previous round's"}).`,
@@ -249,7 +267,7 @@ export function estimateScaledRoundContexts({
     }
     if (eligibleCount > 0) previousK = k;
 
-    const result = unstable
+    const result = unstable || lastSeason !== undefined
       ? {
           ...formula,
           k,
@@ -320,6 +338,7 @@ export function estimateScaledRoundContexts({
       eligibleCount,
       rawK: formula.k,
       kGuarded: unstable,
+      ...(lastSeason !== undefined ? { kFromLastSeason: true } : {}),
       diagnostics,
     });
 

@@ -77,8 +77,8 @@ function scaledPrice(
 
   // A guarded round (too few re-priced players, or k out of range) uses
   // its guarded k as it is: swapping one player into a small pool is what
-  // made k explode.
-  const k = context.kGuarded ? context.k : poolRawSum === 0 ? 1 : poolShare / poolRawSum;
+  // made k explode. Last season's k (preseason) is used as it is too.
+  const k = context.kGuarded || context.kFromLastSeason ? context.k : poolRawSum === 0 ? 1 : poolShare / poolRawSum;
   const price = eligible
     ? Math.max(floor, roundPriceToNearest100(k * raw))
     : oldPrice;
