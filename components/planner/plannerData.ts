@@ -46,7 +46,13 @@ export const ROOKIE_OPTIONS: { label: string; position: Position }[] = POSITIONS
  * `matchup` on, projected scores add the opponent's position difficulty
  * (seasonAverageRookie50Matchup); off gives the previous projections.
  */
-export function createPlanProjector(plan: TradePlan | null, team: MyTeam | null, matchup = true) {
+export function createPlanProjector(
+  plan: TradePlan | null,
+  team: MyTeam | null,
+  matchup = true,
+  /** Fixture Difficulty's "Include last season" setting (useIncludeLastSeason). */
+  includeLastSeason = true,
+) {
   return createPriceProjector({
     players: plannerPlayers,
     contexts: getScaledRoundContexts(),
@@ -55,7 +61,10 @@ export function createPlanProjector(plan: TradePlan | null, team: MyTeam | null,
     lastRound: PLANNER_LAST_ROUND,
     scoreOverrides: plan?.scoreOverrides ?? {},
     projection: matchup
-      ? { method: "seasonAverageRookie50Matchup", matchup: currentMatchupValue }
+      ? {
+          method: "seasonAverageRookie50Matchup",
+          matchup: (player, round) => currentMatchupValue(player, round, includeLastSeason),
+        }
       : { method: "seasonAverageRookie50" },
     placeholders: new Map(
       (team?.placeholders ?? []).map((p) => [p.id, placeholderToPlayer(p)]),

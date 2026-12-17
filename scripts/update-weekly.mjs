@@ -15,7 +15,9 @@
  *   2. Rebuild players-complete.json and players-normalised.json
  *   3. Re-download fixtures and validate them (npm run new-season -- fixtures:
  *      a download that fails validation is rejected, the previous file kept)
- *   4. Build the results archive
+ *   4. Rebuild Fixture Difficulty's sums (npm run fixture-cells), so the
+ *      season's cells include the new round
+ *   5. Build the results archive
  *
  * Public data only; every download stops on HTTP 401, 403 or 429. Ids are
  * never guessed or enumerated.
@@ -88,6 +90,11 @@ const STEPS = [
     // that fails validation is rejected and the previous file is kept.
     label: "Download and validate fixtures",
     args: ["--no-warnings", "scripts/new-season.ts", "fixtures", ...S],
+  },
+  {
+    // Needs the player build and the fixtures.
+    label: "Build Fixture Difficulty sums",
+    args: ["--no-warnings", "scripts/fixture-cells.ts", ...S],
   },
   {
     // Needs the player build and the fixtures, so it runs last. Adds new

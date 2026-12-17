@@ -25,6 +25,7 @@ export default function PriceGrid({
   onReset,
   matchupOn,
   onMatchupChange,
+  includeLastSeason = true,
 }: {
   players: Player[];
   projector: PriceProjector;
@@ -36,6 +37,8 @@ export default function PriceGrid({
   /** "Matchup adjustment" switch (shown in this view). */
   matchupOn: boolean;
   onMatchupChange: (on: boolean) => void;
+  /** Fixture Difficulty's "Include last season" setting (useIncludeLastSeason). */
+  includeLastSeason?: boolean;
 }) {
   const completedRound = projector.firstRound - 1;
   const rounds = Array.from(
@@ -109,7 +112,7 @@ export default function PriceGrid({
 
               {/* The opponent and the adjustment in this score (not for overrides or debutants). */}
               {!cell.onBye && matchupOn && !overridden && !isPreDebutRookie(player, completedRound) && (() => {
-                const matchup = currentMatchup(player, round);
+                const matchup = currentMatchup(player, round, includeLastSeason);
                 return matchup ? (
                   <div className="mt-0.5 text-xs tabular-nums text-slate-400" title={`Matchup adjustment against ${matchup.opponent}`}>
                     {matchup.homeAway === "A" ? "@" : ""}

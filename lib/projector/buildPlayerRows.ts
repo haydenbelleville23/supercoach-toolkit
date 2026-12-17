@@ -15,7 +15,14 @@ export function buildPlayerRows(
   player: Player,
   mode: ProjectionMode = "projected",
   edits: ScoreEdits = {},
-  { matchup = false }: { matchup?: boolean } = {},
+  {
+    matchup = false,
+    includeLastSeason = true,
+  }: {
+    matchup?: boolean;
+    /** Fixture Difficulty's "Include last season" setting (useIncludeLastSeason). */
+    includeLastSeason?: boolean;
+  } = {},
 ): SeasonProjectionRow[] {
   // Only rounds with fixtures: a round no team plays (e.g. no Opening
   // Round) isn't shown, so "BYE" only marks a club without a game in a
@@ -111,6 +118,7 @@ export function buildPlayerRows(
               completedRound: CURRENT_COMPLETED_ROUND,
               mode,
               matchup,
+              includeLastSeason,
             });
     
         return {
@@ -121,7 +129,7 @@ export function buildPlayerRows(
           opponent: teamFixture?.opponent ?? null,
           homeAway: teamFixture?.homeAway ?? null,
           matchupAdjustment: showMatchup && !edited
-            ? (currentMatchup(player, row.round)?.value ?? null)
+            ? (currentMatchup(player, row.round, includeLastSeason)?.value ?? null)
             : null,
           ...(edited ? { edited: true } : {}),
           ...(!edited && fromLastSeason && suggestedScore !== null ? { lastSeason: true } : {}),

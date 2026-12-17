@@ -7,6 +7,7 @@ import { SeasonCompleteNotice } from "@/components/season/PreseasonNotice";
 import InfoPopover from "@/components/ui/InfoPopover";
 import OverflowMenu from "@/components/ui/OverflowMenu";
 import { availabilitySnapshot, likelyPlaying } from "@/lib/availability";
+import { useIncludeLastSeason } from "@/lib/fixtureDifficulty/useIncludeLastSeason";
 import { useMatchupSetting } from "@/lib/fixtureDifficulty/useMatchupSetting";
 import { handleTabListKeyDown } from "@/lib/ui/tabKeys";
 import { evaluatePlan } from "@/lib/planner/evaluatePlan";
@@ -80,10 +81,11 @@ function Planner({ team }: { team: MyTeam }) {
 
   // "Matchup adjustment" (on by default, shared with the Projector).
   const [matchupOn, setMatchupOn] = useMatchupSetting();
+  const [includeLastSeason] = useIncludeLastSeason();
 
   const projector = useMemo(
-    () => createPlanProjector(activePlan, team, matchupOn),
-    [activePlan, team, matchupOn],
+    () => createPlanProjector(activePlan, team, matchupOn, includeLastSeason),
+    [activePlan, team, matchupOn, includeLastSeason],
   );
 
   const roundCount = planRoundCount(activePlan);
@@ -427,6 +429,7 @@ function Planner({ team }: { team: MyTeam }) {
               onOverride={setOverride}
               onReset={() => updatePlan((plan) => ({ ...plan, scoreOverrides: {} }))}
               matchupOn={matchupOn}
+              includeLastSeason={includeLastSeason}
               onMatchupChange={setMatchupOn}
             />
           )}

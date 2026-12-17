@@ -1,6 +1,6 @@
 import type { Player } from "../../types/player";
 
-import { LOW_SAMPLE_N, MIN_GAMES, MIN_SEASON_AVG, POSITION_GROUPS, type PositionGroup } from "./config";
+import { LOW_SAMPLE_N, MIN_GAMES, MIN_SEASON_AVG, POSITION_GROUPS, SEASON_WEIGHTS, type PositionGroup } from "./config";
 import type { IncludedPlayer, PositionDifficulty } from "./positionDifficulty";
 
 /**
@@ -131,21 +131,30 @@ export function buildFixturePlayerList(
 const fixed2 = (v: number) => v.toFixed(2);
 const roundName = (round: number) => (round === 0 ? "Opening Round" : `Round ${round}`);
 
-/** The Markdown document. */
-export function playerListMarkdown(list: FixturePlayerList, generatedOn: string): string {
+/** One season's section: its header lines, the groups, the near misses and the cells. */
+function seasonSection(list: FixturePlayerList): string[] {
   const lines: string[] = [];
-  lines.push(`# Fixture Difficulty: players included (${list.season} data)`);
+  lines.push(`## ${list.season}`);
   lines.push("");
-  lines.push(`- Season of data: **${list.season}**, games up to ${roundName(list.asOfRound)}.`);
-  lines.push(`- Generated: ${generatedOn} by \`npm run docs:fixture-players\` from data/${list.season}/players-normalised.json (public player data in the repo).`);
-  lines.push(`- Rule (lib/fixtureDifficulty/positionDifficulty.ts, includedPlayer): a season average above ${MIN_SEASON_AVG} with at least ${MIN_GAMES} games, and a position group (DEF, MID, RUC, FWD). A dual-position player counts in both groups.`);
+  if (list.asOfRound < 0) {
+    lines.push(`- Season of data: **${list.season}**, no games yet.`);
+    lines.push(`- Included players: 0. No one has played ${MIN_GAMES} games yet, so ${list.season} adds nothing to the cells.`);
+    lines.push("");
+    return lines;
+  }
+  lines.push(`- Season of data: **${list.season}**, games up to ${roundName(list.asOfRound)}, from data/${list.season}/players-normalised.json.`);
   lines.push(`- Included players: ${list.includedPlayers}. By group: ${POSITION_GROUPS.map((g) => `${g} ${list.byGroup[g].length}`).join(", ")}.`);
-  lines.push(`- Rules and reasons: [fixture-difficulty.md](fixture-difficulty.md). The same rows: [fixture-difficulty-players.csv](fixture-difficulty-players.csv).`);
+  lines.push(`- Each player qualified in ${list.season} on his ${list.season} average, games and positions.`);
   lines.push("");
 
   for (const group of POSITION_GROUPS) {
-    lines.push(`## ${group} (${list.byGroup[group].length})`);
+    lines.push(`### ${list.season} ${group} (${list.byGroup[group].length})`);
     lines.push("");
+    if (list.byGroup[group].length === 0) {
+      lines.push("No player qualifies yet.");
+      lines.push("");
+      continue;
+    }
     lines.push("| # | Player | Club | Position(s) | Avg | Games |");
     lines.push("|---:|---|---|---|---:|---:|");
     list.byGroup[group].forEach((p, i) => {
@@ -154,32 +163,53 @@ export function playerListMarkdown(list: FixturePlayerList, generatedOn: string)
     lines.push("");
   }
 
-  lines.push(`## Just missed (${list.nearMisses.length})`);
+  lines.push(`### ${list.season}: just missed (${list.nearMisses.length})`);
   lines.push("");
   lines.push(`Not included, but close: an average of ${NEAR_MISS_AVG_FROM} to ${MIN_SEASON_AVG} with ${MIN_GAMES}+ games, or ${NEAR_MISS_GAMES_FROM}-${MIN_GAMES - 1} games with an average above ${MIN_SEASON_AVG}.`);
   lines.push("");
-  lines.push("| Player | Club | Position(s) | Avg | Games | Why not |");
-  lines.push("|---|---|---|---:|---:|---|");
-  for (const p of list.nearMisses) {
-    lines.push(`| ${p.name} | ${p.team} | ${p.positions.join("/")} | ${fixed2(p.average)} | ${p.games} | ${p.reason} |`);
+  if (list.nearMisses.length > 0) {
+    lines.push("| Player | Club | Position(s) | Avg | Games | Why not |");
+    lines.push("|---|---|---|---:|---:|---|");
+    for (const p of list.nearMisses) {
+      lines.push(`| ${p.name} | ${p.team} | ${p.positions.join("/")} | ${fixed2(p.average)} | ${p.games} | ${p.reason} |`);
+    }
+    lines.push("");
   }
-  lines.push("");
 
   const low = list.cells.filter((c) => c.lowSample).length;
-  lines.push(`## Player-games per cell (${list.cells.length} cells)`);
+  lines.push(`### ${list.season}: player-games per cell (${list.cells.length} cells)`);
   lines.push("");
-  lines.push(`How many player-games each opponent/position cell is built from. **Bold with \\*** = low sample (under ${LOW_SAMPLE_N}); ${low} cell(s).`);
+  lines.push(`How many ${list.season} player-games each opponent/position cell is built from (unweighted). **Bold with \\*** = low sample on its own (under ${LOW_SAMPLE_N}); ${low} cell(s). In the blend, these count at the season's weight.`);
   lines.push("");
-  lines.push(`| Opponent | ${POSITION_GROUPS.join(" | ")} |`);
-  lines.push(`|---|${POSITION_GROUPS.map(() => "---:").join("|")}|`);
-  for (const opponent of [...new Set(list.cells.map((c) => c.opponent))]) {
-    const row = POSITION_GROUPS.map((group) => {
-      const cell = list.cells.find((c) => c.opponent === opponent && c.group === group)!;
-      return cell.lowSample ? `**${cell.n}\\***` : String(cell.n);
-    });
-    lines.push(`| ${opponent} | ${row.join(" | ")} |`);
+  if (list.cells.length > 0) {
+    lines.push(`| Opponent | ${POSITION_GROUPS.join(" | ")} |`);
+    lines.push(`|---|${POSITION_GROUPS.map(() => "---:").join("|")}|`);
+    for (const opponent of [...new Set(list.cells.map((c) => c.opponent))]) {
+      const row = POSITION_GROUPS.map((group) => {
+        const cell = list.cells.find((c) => c.opponent === opponent && c.group === group)!;
+        return cell.lowSample ? `**${cell.n}\\***` : String(cell.n);
+      });
+      lines.push(`| ${opponent} | ${row.join(" | ")} |`);
+    }
+    lines.push("");
   }
+  return lines;
+}
+
+/** The Markdown document: one section per season, newest first. */
+export function playerListMarkdown(lists: FixturePlayerList | readonly FixturePlayerList[], generatedOn: string): string {
+  const seasons = (Array.isArray(lists) ? [...lists] : [lists as FixturePlayerList]).sort((a, b) => b.season - a.season);
+  const years = seasons.map((l) => l.season);
+  const lines: string[] = [];
+  lines.push(`# Fixture Difficulty: players included (${[...years].reverse().join(" and ")} data)`);
   lines.push("");
+  lines.push(`- Seasons of data: ${years.map((y) => `**${y}**`).join(", ")}; one section each below.`);
+  lines.push(`- Generated: ${generatedOn} by \`npm run docs:fixture-players\` from data/{season}/players-normalised.json (public player data in the repo).`);
+  lines.push(`- Rule (lib/fixtureDifficulty/positionDifficulty.ts, includedPlayer), applied per season on that season's own average, games and positions: a season average above ${MIN_SEASON_AVG} with at least ${MIN_GAMES} games, and a position group (DEF, MID, RUC, FWD). A dual-position player counts in both groups. A player may qualify in one season and not the other.`);
+  lines.push(`- Blend: each season's games count at its weight (SEASON_WEIGHTS in lib/fixtureDifficulty/config.ts: this season ${SEASON_WEIGHTS.current.toFixed(1)}, last season ${SEASON_WEIGHTS.previous.toFixed(1)}).`);
+  lines.push(`- Rules and reasons: [fixture-difficulty.md](fixture-difficulty.md). The same rows: [fixture-difficulty-players.csv](fixture-difficulty-players.csv).`);
+  lines.push("");
+  for (const list of seasons) lines.push(...seasonSection(list));
   return lines.join("\n");
 }
 
@@ -187,6 +217,17 @@ const csvField = (value: string | number) => {
   const text = String(value);
   return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
+
+/** The CSV for several seasons: one header, every season's rows (newest first). */
+export function playerListsCsv(lists: readonly FixturePlayerList[]): string {
+  const [header, ...rest] = [...lists]
+    .sort((a, b) => b.season - a.season)
+    .map((list, i) => {
+      const lines = playerListCsv(list).trimEnd().split("\n");
+      return i === 0 ? lines : lines.slice(1);
+    });
+  return [...(header ?? []), ...rest.flat()].join("\n") + "\n";
+}
 
 /** The CSV: the same included rows, one per player and group. */
 export function playerListCsv(list: FixturePlayerList): string {

@@ -1,12 +1,23 @@
-# Fixture Difficulty: players included (2026 data)
+# Fixture Difficulty: players included (2026 and 2027 data)
 
-- Season of data: **2026**, games up to Round 24.
-- Generated: 2026-12-17 by `npm run docs:fixture-players` from data/2026/players-normalised.json (public player data in the repo).
-- Rule (lib/fixtureDifficulty/positionDifficulty.ts, includedPlayer): a season average above 80 with at least 5 games, and a position group (DEF, MID, RUC, FWD). A dual-position player counts in both groups.
-- Included players: 137. By group: DEF 49, MID 76, RUC 15, FWD 32.
+- Seasons of data: **2027**, **2026**; one section each below.
+- Generated: 2026-12-17 by `npm run docs:fixture-players` from data/{season}/players-normalised.json (public player data in the repo).
+- Rule (lib/fixtureDifficulty/positionDifficulty.ts, includedPlayer), applied per season on that season's own average, games and positions: a season average above 80 with at least 5 games, and a position group (DEF, MID, RUC, FWD). A dual-position player counts in both groups. A player may qualify in one season and not the other.
+- Blend: each season's games count at its weight (SEASON_WEIGHTS in lib/fixtureDifficulty/config.ts: this season 1.0, last season 0.5).
 - Rules and reasons: [fixture-difficulty.md](fixture-difficulty.md). The same rows: [fixture-difficulty-players.csv](fixture-difficulty-players.csv).
 
-## DEF (49)
+## 2027
+
+- Season of data: **2027**, no games yet.
+- Included players: 0. No one has played 5 games yet, so 2027 adds nothing to the cells.
+
+## 2026
+
+- Season of data: **2026**, games up to Round 24, from data/2026/players-normalised.json.
+- Included players: 137. By group: DEF 49, MID 76, RUC 15, FWD 32.
+- Each player qualified in 2026 on his 2026 average, games and positions.
+
+### 2026 DEF (49)
 
 | # | Player | Club | Position(s) | Avg | Games |
 |---:|---|---|---|---:|---:|
@@ -60,7 +71,7 @@
 | 48 | Bailey Williams | WBD | DEF/MID (dual) | 80.35 | 17 |
 | 49 | Andrew McGrath | ESS | DEF | 80.05 | 20 |
 
-## MID (76)
+### 2026 MID (76)
 
 | # | Player | Club | Position(s) | Avg | Games |
 |---:|---|---|---|---:|---:|
@@ -141,7 +152,7 @@
 | 75 | Bailey Williams | WBD | DEF/MID (dual) | 80.35 | 17 |
 | 76 | Blake Acres | CAR | MID | 80.10 | 10 |
 
-## RUC (15)
+### 2026 RUC (15)
 
 | # | Player | Club | Position(s) | Avg | Games |
 |---:|---|---|---|---:|---:|
@@ -161,7 +172,7 @@
 | 14 | Marc Pittonet | CAR | RUC | 82.25 | 20 |
 | 15 | Lloyd Meek | HAW | RUC | 81.04 | 23 |
 
-## FWD (32)
+### 2026 FWD (32)
 
 | # | Player | Club | Position(s) | Avg | Games |
 |---:|---|---|---|---:|---:|
@@ -198,7 +209,7 @@
 | 31 | Toby Greene | GWS | FWD/MID (dual) | 81.52 | 21 |
 | 32 | Harvey Thomas | GWS | FWD/MID (dual) | 80.36 | 22 |
 
-## Just missed (46)
+### 2026: just missed (46)
 
 Not included, but close: an average of 75 to 80 with 5+ games, or 3-4 games with an average above 80.
 
@@ -251,9 +262,9 @@ Not included, but close: an average of 75 to 80 with 5+ games, or 3-4 games with
 | Dylan Stephens | NTH | MID | 75.39 | 23 | average 75 to 80 |
 | Liam Duggan | WCE | DEF | 75.23 | 22 | average 75 to 80 |
 
-## Player-games per cell (72 cells)
+### 2026: player-games per cell (72 cells)
 
-How many player-games each opponent/position cell is built from. **Bold with \*** = low sample (under 10); 0 cell(s).
+How many 2026 player-games each opponent/position cell is built from (unweighted). **Bold with \*** = low sample on its own (under 10); 0 cell(s). In the blend, these count at the season's weight.
 
 | Opponent | DEF | MID | RUC | FWD |
 |---|---:|---:|---:|---:|
