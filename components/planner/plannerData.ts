@@ -3,7 +3,7 @@ import {
   FINAL_ROUND,
   SEASON_YEAR,
 } from "@/data/season";
-import { getFixtures } from "@/lib/fixtures";
+import { getFixtures, isListedRound } from "@/lib/fixtures";
 import {
   placeholderToPlayer,
   withPlaceholders,
@@ -72,8 +72,19 @@ export function createPlanProjector(
   });
 }
 
-/** First round a plan can include, and how many rounds are left. */
-export const PLANNER_FIRST_ROUND = PLANNER_COMPLETED_ROUND + 1;
+/**
+ * First round a plan can include: the next round with fixtures (Round 1 in
+ * 2027, which has no Opening Round), and how many rounds are left. Later
+ * rounds all have fixtures, so the plan's rounds run on from it.
+ */
+export function firstPlannerRound(completedRound: number, lastRound: number, listed: (round: number) => boolean = isListedRound): number {
+  for (let round = completedRound + 1; round <= lastRound; round++) {
+    if (listed(round)) return round;
+  }
+  return completedRound + 1;
+}
+
+export const PLANNER_FIRST_ROUND = firstPlannerRound(PLANNER_COMPLETED_ROUND, PLANNER_LAST_ROUND);
 export const PLANNER_MAX_ROUNDS = PLANNER_LAST_ROUND - PLANNER_FIRST_ROUND + 1;
 
 /** Rounds a plan shows (default 3), within the season. */

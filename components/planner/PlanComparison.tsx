@@ -9,7 +9,7 @@ import type { MyTeam, TradePlan } from "@/lib/planner/types";
 
 import {
   createPlanProjector,
-  PLANNER_COMPLETED_ROUND,
+  PLANNER_FIRST_ROUND,
   planRoundCount,
   plannerFixtures,
   teamPlayersById,
@@ -23,7 +23,8 @@ function evaluateFor(team: MyTeam, plan: TradePlan | null) {
         playersById: teamPlayersById(team),
         projector: createPlanProjector(plan, team),
         fixtures: plannerFixtures,
-        lastRound: PLANNER_COMPLETED_ROUND + planRoundCount(plan),
+        firstRound: PLANNER_FIRST_ROUND,
+        lastRound: PLANNER_FIRST_ROUND + planRoundCount(plan) - 1,
       })
     : [];
 }

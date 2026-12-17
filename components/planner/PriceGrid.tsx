@@ -19,6 +19,7 @@ import type { Player } from "@/types/player";
 export default function PriceGrid({
   players,
   projector,
+  firstRound: firstShown,
   lastRound,
   overrides,
   onOverride,
@@ -29,6 +30,8 @@ export default function PriceGrid({
 }: {
   players: Player[];
   projector: PriceProjector;
+  /** First round shown in the plan (default the engine's first; skips an empty Round 0). */
+  firstRound?: number;
   /** Last round shown in the plan. */
   lastRound: number;
   overrides: Record<number, Record<number, number>>;
@@ -41,9 +44,10 @@ export default function PriceGrid({
   includeLastSeason?: boolean;
 }) {
   const completedRound = projector.firstRound - 1;
+  const startRound = Math.max(projector.firstRound, firstShown ?? projector.firstRound);
   const rounds = Array.from(
-    { length: lastRound - projector.firstRound + 1 },
-    (_, i) => projector.firstRound + i,
+    { length: lastRound - startRound + 1 },
+    (_, i) => startRound + i,
   );
 
   const overrideCount = Object.values(overrides).reduce(

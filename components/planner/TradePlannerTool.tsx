@@ -103,6 +103,7 @@ function Planner({ team }: { team: MyTeam }) {
         playersById,
         projector,
         fixtures: plannerFixtures,
+        firstRound: FIRST_ROUND,
         lastRound: lastShown,
         isOut: countUnavailableAsOut
           ? (playerId, round) => !likelyPlaying(playersById.get(playerId) ?? { id: playerId }, round)
@@ -424,6 +425,7 @@ function Planner({ team }: { team: MyTeam }) {
             <PriceGrid
               players={scorePlayers}
               projector={projector}
+              firstRound={FIRST_ROUND}
               lastRound={lastShown}
               overrides={activePlan.scoreOverrides}
               onOverride={setOverride}
