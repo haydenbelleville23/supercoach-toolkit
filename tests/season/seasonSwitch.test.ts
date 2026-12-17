@@ -61,8 +61,8 @@ describe("DEBUG_SEASON", () => {
 describe("the committed ACTIVE_SEASON (production today)", () => {
   // Intentionally season-dependent: this records the committed setting, so
   // the switch commit changes it to 2027. Skipped by npm run test:season2027.
-  it.skipIf(Boolean(process.env.SIMULATE_ACTIVE_SEASON))("is 2026 until the switch", () => {
-    expect(ACTIVE_SEASON).toBe(2026);
+  it.skipIf(Boolean(process.env.SIMULATE_ACTIVE_SEASON))("is 2027 after the switch", () => {
+    expect(ACTIVE_SEASON).toBe(2027);
   });
 });
 
