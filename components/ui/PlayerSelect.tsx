@@ -14,7 +14,7 @@ import {
 
 import { formatMoney } from "@/lib/format";
 import { normaliseSearchText, searchPlayers } from "@/lib/players/playerSearch";
-import { shortPlayerName } from "@/lib/players/shortName";
+import { type PlayerNameVariant, shortPlayerName } from "@/lib/players/shortName";
 import type { Player } from "@/types/player";
 
 import TeamLogo, { TEAM_LOGO_SIZE } from "./TeamLogo";
@@ -70,6 +70,11 @@ export interface PlayerSelectProps {
    * everyone else (e.g. the watchlist). Filtered by the search like the rest.
    */
   featured?: { heading: string; players: readonly Player[] };
+  /**
+   * How the picked player's name shows in the closed box: "full" (default)
+   * ends in an ellipsis if it doesn't fit; "compact" is "N. Daicos" on phones.
+   */
+  nameVariant?: PlayerNameVariant;
 }
 
 type Row =
@@ -89,6 +94,12 @@ const MIN_LIST_HEIGHT = 132;
  * Keyboard: Up/Down move (skipping disabled rows), Enter picks the
  * highlighted row (or the first selectable one), Escape closes. Options
  * are not in the Tab order.
+ *
+ * Focus: a pick (tap, click or Enter), Escape or a tap outside closes the
+ * list and blurs the box (blurAfterUpdate), so a phone's keyboard goes
+ * away and no cursor is left behind. Typing never blurs. A later tap on
+ * the box reopens it. keepOpenAfterSelect (My Team's rapid entry) keeps
+ * focus and the list instead.
  *
  * On phones the list opens below or above the box, whichever has more
  * room above the on-screen keyboard (visualViewport), and never scrolls
@@ -112,6 +123,7 @@ export default function PlayerSelect({
   keepOpenAfterSelect = false,
   maxResults = DEFAULT_MAX_RESULTS,
   featured,
+  nameVariant = "full",
 }: PlayerSelectProps) {
   const reactId = useId().replace(/:/g, "");
   const prefix = idPrefix ?? `ps${reactId}`;
@@ -195,6 +207,22 @@ export default function PlayerSelect({
     setActiveIndex(-1);
   }, []);
 
+  // Blurs the box once React has applied the pick (a timer, not now): a
+  // pick can re-render or remount the picker, and blurring before that
+  // can leave focus (and a phone's keyboard) behind. Whatever is focused
+  // then is blurred if it's this box, found by id so a remounted box
+  // with the same id counts too. Plain blur() works on iOS Safari and
+  // Android Chrome alike; no readOnly or inputMode switching is needed.
+  // Skipped if the list was opened again in the meantime (a quick tap):
+  // its element is back on the page.
+  const blurAfterUpdate = useCallback(() => {
+    window.setTimeout(() => {
+      if (document.getElementById(listId)) return;
+      const focused = document.activeElement;
+      if (focused instanceof HTMLElement && focused.id === inputId) focused.blur();
+    }, 0);
+  }, [inputId, listId]);
+
   // Room for the list above the on-screen keyboard.
   const measure = useCallback(() => {
     const input = inputRef.current;
@@ -228,9 +256,12 @@ export default function PlayerSelect({
 
     // Close on a tap outside (the input's blur covers most cases; this
     // covers taps that don't move focus).
+    // iOS keeps focus (and the keyboard) on a tap that lands on something
+    // that can't take focus, so blur too.
     const onPointerDown = (event: PointerEvent) => {
       if (!containerRef.current?.contains(event.target as Node)) {
         close();
+        if (document.activeElement === inputRef.current) inputRef.current?.blur();
       }
     };
     document.addEventListener("pointerdown", onPointerDown);
@@ -262,6 +293,7 @@ export default function PlayerSelect({
       if (list) list.scrollTop = 0;
     } else {
       setIsOpen(false);
+      blurAfterUpdate();
     }
   }
 
@@ -329,6 +361,11 @@ export default function PlayerSelect({
           setIsOpen(true);
           setQuery("");
         }}
+        // A tap on the box while it still has focus (closed by a pick that
+        // kept focus) reopens it.
+        onPointerDown={() => {
+          if (!isOpen && document.activeElement === inputRef.current) setIsOpen(true);
+        }}
         onChange={(event) => {
           setQuery(event.target.value);
           setIsOpen(true);
@@ -372,8 +409,14 @@ export default function PlayerSelect({
             <TeamLogo team={value.team} size={TEAM_LOGO_SIZE.table} />
           </span>
           <span aria-hidden="true" className="truncate font-semibold text-white">
-            <span className="sm:hidden">{shortPlayerName(value.name)}</span>
-            <span className="hidden sm:inline">{value.name}</span>
+            {nameVariant === "full" ? (
+              value.name
+            ) : (
+              <>
+                <span className="sm:hidden">{shortPlayerName(value.name)}</span>
+                <span className="hidden sm:inline">{value.name}</span>
+              </>
+            )}
           </span>
           {/* Extra content on the right of the box (e.g. the trade price), clickable. */}
           {aside && <span className="pointer-events-auto ml-auto flex h-full shrink-0 items-center">{aside}</span>}

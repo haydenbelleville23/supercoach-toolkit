@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { shortPlayerName } from "@/lib/players/shortName";
+import { type PlayerNameVariant, shortPlayerName } from "@/lib/players/shortName";
 
 import TeamLogo, { TEAM_LOGO_SIZE } from "./TeamLogo";
 
@@ -17,6 +17,8 @@ type PlayerCellProps = {
   trailing?: ReactNode;
   /** Before the logo (e.g. a watchlist star). */
   leading?: ReactNode;
+  /** "compact" (default): "M. Gawn" on phones. "full": the full name everywhere, wrapping. */
+  nameVariant?: PlayerNameVariant;
 };
 
 /**
@@ -27,13 +29,25 @@ type PlayerCellProps = {
  * the name for width. The full name, club and positions are in the
  * tooltip, and the full name is the link's accessible name.
  */
-export default function PlayerCell({ name, team, positions, badge = null, href, trailing, leading }: PlayerCellProps) {
-  const label = (
-    <>
-      <span className="sm:hidden">{shortPlayerName(name)}</span>
-      <span className="hidden sm:inline">{name}</span>
-    </>
-  );
+export default function PlayerCell({
+  name,
+  team,
+  positions,
+  badge = null,
+  href,
+  trailing,
+  leading,
+  nameVariant = "compact",
+}: PlayerCellProps) {
+  const label =
+    nameVariant === "full" ? (
+      name
+    ) : (
+      <>
+        <span className="sm:hidden">{shortPlayerName(name)}</span>
+        <span className="hidden sm:inline">{name}</span>
+      </>
+    );
 
   // whitespace-normal undoes the table's nowrap; break-words only splits
   // a word when a single word is wider than the column.

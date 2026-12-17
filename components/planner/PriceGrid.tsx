@@ -7,6 +7,7 @@ import { formatSigned } from "@/lib/fixtureDifficulty/colour";
 import { currentMatchup } from "@/lib/fixtureDifficulty/current";
 import { formatMoney } from "@/lib/format";
 import { isPreDebutRookie, priorSeasonLabel, projectionBasis, usesLastSeason } from "@/lib/planner/projectScore";
+import { PAGE_NAME_VARIANT } from "@/lib/players/shortName";
 import type { PriceProjector } from "@/lib/planner/pricePaths";
 
 import type { Player } from "@/types/player";
@@ -61,7 +62,7 @@ export default function PriceGrid({
       header: "Player",
       width: { base: 150, sm: 176 },
       cell: (player) => (
-        <PlayerCell name={player.name} team={player.team} positions={player.positions} />
+        <PlayerCell name={player.name} team={player.team} positions={player.positions} nameVariant={PAGE_NAME_VARIANT.tradePlanner} />
       ),
     },
     ...rounds.map(

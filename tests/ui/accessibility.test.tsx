@@ -63,7 +63,7 @@ describe("tab keyboard support", () => {
   });
 
   it("Trade Planner: Plan / Scores switch with the arrow keys", () => {
-    const team = createEmptyTeam(2026, 10);
+    const team = { ...createEmptyTeam(2026, 10), cashInBank: 0, tradesRemaining: 0, boostsRemaining: 5 };
     const plan = createPlan("Plan 1");
     saveMyTeam({ ...team, players: getPlayers().slice(0, 30).map((p) => ({ id: p.id, pin: null })), plans: [plan], activePlanId: plan.id });
 

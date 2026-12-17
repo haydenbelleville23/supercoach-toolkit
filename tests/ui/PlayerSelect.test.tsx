@@ -205,7 +205,7 @@ describe("PlayerSelect", () => {
       <PlayerSelect label="Player out" players={players} value={players[2]} onSelect={vi.fn()} onClear={onClear} />,
     );
     expect(screen.getByRole("combobox")).toHaveAccessibleName("Player out (selected: Nick Daicos, COL)");
-    expect(screen.getByText("N. Daicos")).toBeInTheDocument();
+    expect(screen.getByText("Nick Daicos")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Clear player out" }));
     expect(onClear).toHaveBeenCalled();
   });

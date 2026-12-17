@@ -6,6 +6,7 @@ import { useDeferredValue, useMemo, useState } from "react";
 
 import LastSeasonTag from "@/components/ui/LastSeasonTag";
 import { priorSeasonLabel } from "@/lib/planner/projectScore";
+import { PAGE_NAME_VARIANT } from "@/lib/players/shortName";
 import RiseValue from "@/components/cashcows/RiseValue";
 import PriceRangeControl from "@/components/cashcows/PriceRangeControl";
 import SamplePlayersLabel from "@/components/season/SamplePlayersLabel";
@@ -496,6 +497,7 @@ function CashCows() {
             name={row.player.name}
             team={row.player.team}
             positions={row.player.positions}
+            nameVariant={PAGE_NAME_VARIANT.cashCows}
             badge="TBC"
             leading={<span aria-hidden="true" className="inline-block w-6 shrink-0" />}
           />
@@ -504,6 +506,7 @@ function CashCows() {
             name={row.player.name}
             team={row.player.team}
             positions={row.player.positions}
+            nameVariant={PAGE_NAME_VARIANT.cashCows}
             href={projectorHref(row.player) ?? undefined}
             leading={<WatchlistStar playerId={row.player.id} playerName={row.player.name} watchlist={watchlist} />}
             trailing={

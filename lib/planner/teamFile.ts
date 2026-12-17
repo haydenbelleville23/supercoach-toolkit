@@ -1,5 +1,3 @@
-import { TRADE_RULES } from "@/lib/rules/squadRules";
-
 import { sanitiseTrade } from "./tradePrices";
 
 import {
@@ -15,9 +13,10 @@ export function createEmptyTeam(season: number, asOfRound: number): MyTeam {
     season,
     asOfRound,
     players: [],
-    cashInBank: 0,
-    tradesRemaining: 0,
-    boostsRemaining: TRADE_RULES.boostsPerSeason,
+    // Not set: the user enters them on My Team (no defaults).
+    cashInBank: null,
+    tradesRemaining: null,
+    boostsRemaining: null,
     plans: [],
     activePlanId: null,
     updatedAt: new Date().toISOString(),
@@ -67,7 +66,7 @@ export function parseTeamFile(value: unknown): MyTeam | string {
     return "The team file's player list is missing or malformed.";
   }
 
-  for (const field of ["season", "asOfRound", "cashInBank", "tradesRemaining", "boostsRemaining"]) {
+  for (const field of ["season", "asOfRound"]) {
     if (!isNumber(value[field])) {
       return `The team file's "${field}" is missing or not a number.`;
     }
@@ -118,6 +117,12 @@ export function parseTeamFile(value: unknown): MyTeam | string {
     })),
     activePlanId:
       typeof value.activePlanId === "string" ? value.activePlanId : null,
+    // Cash, trades and boosts: a saved number is kept (set); missing or
+    // anything else is null (not set), so the team still loads and My
+    // Team asks for it. Nothing is assumed.
+    cashInBank: isNumber(value.cashInBank) ? value.cashInBank : null,
+    tradesRemaining: isNumber(value.tradesRemaining) ? value.tradesRemaining : null,
+    boostsRemaining: isNumber(value.boostsRemaining) ? value.boostsRemaining : null,
     placeholders: Array.isArray(value.placeholders)
       ? (value.placeholders as unknown[]).filter(
           (p): p is RookiePlaceholder =>

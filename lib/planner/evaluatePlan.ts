@@ -6,6 +6,7 @@ import {
   ROOKIE_PLACEHOLDER,
   SQUAD_RULES,
 } from "@/lib/rules/squadRules";
+import { startingValues } from "./startingValues";
 import type { Player } from "@/types/player";
 
 import {
@@ -161,9 +162,13 @@ export function evaluatePlan({
   const pins = new Map(team.players.map((p) => [p.id, p.pin]));
 
   let squad = team.players.map((p) => p.id);
-  let cash = team.cashInBank;
-  let tradesLeft = team.tradesRemaining;
-  let boostsLeft = team.boostsRemaining;
+  // No plan without all three starting numbers (never an assumed 0).
+  const start = startingValues(team);
+  if (start === null) return [];
+
+  let cash = start.cashInBank;
+  let tradesLeft = start.tradesRemaining;
+  let boostsLeft = start.boostsRemaining;
   let previousSlots = new Map<number, string>();
 
   // Placeholders have no engine price: each is valued at the price he was
