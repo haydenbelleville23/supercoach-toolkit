@@ -4,7 +4,10 @@
  *
  * - DEBUG_AS_OF_ROUND trims the 2026 data (.debug-data is built from
  *   data/2026), so it only makes sense while the season shown is 2026.
- * - DEBUG_AS_OF_ROUND and DEBUG_SEASON can't be combined.
+ * - DEBUG_AS_OF_ROUND and DEBUG_SEASON can't be combined, except on the
+ *   local dev server with the 2026 season shown (the round lock on 2026 data
+ *   after the switch to a later season: npm run dev:rolltest-r10 and
+ *   friends, docs/roll-forward-testing.md). A build never allows it.
  * - DEBUG_SEASON loads invented sample data, so never on a Vercel
  *   production build.
  * - SHOW_INTERNAL_PAGES=true on a production build makes the research
@@ -20,18 +23,24 @@ export function checkDebugSettings({
   seasonYear,
   vercelEnv,
   showInternalPages,
+  devServer = false,
 }: {
   asOfRound: number | null;
   debugSeason: number | null;
   seasonYear: number;
   vercelEnv: string | undefined;
   showInternalPages: string | undefined;
+  /** Running `next dev` (never a build). */
+  devServer?: boolean;
 }): { errors: string[]; warnings: string[] } {
   const errors: string[] = [];
   const warnings: string[] = [];
   const production = vercelEnv === "production";
 
-  if (asOfRound !== null && debugSeason !== null) {
+  // The round lock on 2026 data, shown on the local dev server only.
+  const devRoundLock = devServer && asOfRound !== null && debugSeason === AS_OF_DATA_SEASON;
+
+  if (asOfRound !== null && debugSeason !== null && !devRoundLock) {
     errors.push("Set DEBUG_AS_OF_ROUND or DEBUG_SEASON, not both.");
   }
   if (asOfRound !== null && seasonYear !== AS_OF_DATA_SEASON) {

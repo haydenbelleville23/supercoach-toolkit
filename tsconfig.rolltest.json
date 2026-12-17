@@ -1,0 +1,15 @@
+{
+  "//": "Only for the roll-forward test dev servers (npm run dev:rolltest-*, docs/roll-forward-testing.md). Extends the main config so Next never rewrites it.",
+  "extends": "./tsconfig.json",
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next-rolltest-3101/types/**/*.ts",
+    ".next-rolltest-3101/dev/types/**/*.ts",
+    ".next-rolltest-3102/types/**/*.ts",
+    ".next-rolltest-3102/dev/types/**/*.ts",
+    "**/*.mts"
+  ],
+  "exclude": ["node_modules", ".next"]
+}

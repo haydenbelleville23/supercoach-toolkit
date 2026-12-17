@@ -27,6 +27,7 @@ import {
   parseWhole,
   STARTING_VALUES_REASON,
 } from "@/lib/planner/startingValues";
+import { nextPendingRound } from "@/lib/planner/rollForward";
 import { createEmptyTeam } from "@/lib/planner/teamFile";
 import type { MyTeam, SquadEntry } from "@/lib/planner/types";
 import { saveMyTeam, useMyTeam } from "@/lib/planner/useMyTeam";
@@ -41,6 +42,7 @@ import {
 
 import type { Player } from "@/types/player";
 
+import RollForwardBanner from "./RollForwardBanner";
 import StartingValueField from "./StartingValueField";
 import TeamFileControls from "./TeamFileControls";
 import type { ImportTab } from "./teamImport/ImportTeamDialog";
@@ -179,7 +181,10 @@ export default function MyTeamTool() {
     <div className="mt-8 space-y-6">
       {importCard}
 
-      {team.asOfRound !== PLANNER_COMPLETED_ROUND && (
+      <RollForwardBanner team={team} page="my-team" />
+
+      {/* While a planned round waits (banner above), its own steps move the team on. */}
+      {team.asOfRound !== PLANNER_COMPLETED_ROUND && nextPendingRound(team, PLANNER_COMPLETED_ROUND) === null && (
         <section role="status" className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-100">
           This team was saved as of Round {team.asOfRound}; the site is now at Round{" "}
           {PLANNER_COMPLETED_ROUND}. Prices use Round {PLANNER_COMPLETED_ROUND}. Update the

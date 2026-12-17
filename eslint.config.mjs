@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // OCR files copied from node_modules (scripts/copy-ocr-assets.mjs).
     "public/ocr/**",
+    // Roll-forward test dev servers' output (scripts/dev.mjs).
+    ".next-rolltest-*/**",
   ]),
 ]);
 

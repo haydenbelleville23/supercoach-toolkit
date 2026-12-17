@@ -2,7 +2,6 @@ import Header from "@/components/layout/Header";
 import PageHeader from "@/components/layout/PageHeader";
 import MyTeamTabs from "@/components/planner/MyTeamTabs";
 import SamplePlayersLabel from "@/components/season/SamplePlayersLabel";
-import PreviousSeasonTeamCard from "@/components/planner/PreviousSeasonTeamCard";
 import PreseasonPage from "@/components/season/PreseasonNotice";
 import { PLAYERS_STATE } from "@/data/season";
 
@@ -15,9 +14,7 @@ export default function MyTeamPage() {
       <PreseasonPage
         title="My Team"
         description="Build your 31-player squad, set your cash, trades and boosts, and keep a watchlist."
-      >
-        <PreviousSeasonTeamCard />
-      </PreseasonPage>
+      />
     );
   }
 
@@ -32,7 +29,6 @@ export default function MyTeamPage() {
         />
 
         <SamplePlayersLabel className="mb-4" />
-        <PreviousSeasonTeamCard />
 
         <MyTeamTabs />
       </section>

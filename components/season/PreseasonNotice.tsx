@@ -96,7 +96,7 @@ export default function PreseasonPage({
 }: {
   title: string;
   description: string;
-  /** Shown above the notice (e.g. last season's team on My Team). */
+  /** Shown above the notice. */
   children?: React.ReactNode;
 }) {
   return (
