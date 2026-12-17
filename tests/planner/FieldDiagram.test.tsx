@@ -63,20 +63,20 @@ describe("FieldDiagram", () => {
     squadSize: 31,
   };
 
-  it("renders cards with short name, team logo and that round's price", () => {
+  it("renders cards with full name, team logo and that round's price", () => {
     render(<FieldDiagram round={11} layout={layout} priceFor={(id) => (id === 1 ? 350_000 : null)} />);
 
-    const ridley = screen.getByText("J. Ridley").closest("li")!;
+    const ridley = screen.getByText("Jordan Ridley").closest("li")!;
     expect(ridley).toHaveTextContent("$350,000");
     expect(ridley.querySelector("img")?.getAttribute("src")).toContain("ess.png");
-    expect(screen.getByText("J. Lloyd").closest("li")).toHaveTextContent("-");
+    expect(screen.getByText("Jake Lloyd").closest("li")).toHaveTextContent("-");
   });
 
   it("marks IN and BYE with tags, not just colour", () => {
     render(<FieldDiagram round={11} layout={layout} priceFor={() => 1} />);
 
-    expect(screen.getByText("J. Ridley").closest("li")).toHaveTextContent("IN");
-    const lloyd = screen.getByText("J. Lloyd").closest("li")!;
+    expect(screen.getByText("Jordan Ridley").closest("li")).toHaveTextContent("IN");
+    const lloyd = screen.getByText("Jake Lloyd").closest("li")!;
     expect(lloyd).toHaveTextContent("BYE");
     expect(lloyd.className).toContain("opacity-60");
   });
@@ -86,7 +86,7 @@ describe("FieldDiagram", () => {
 
     expect(screen.getByText("Defenders")).toBeInTheDocument();
     expect(screen.getByText("Empty")).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Bench" })).toHaveTextContent("S. Docherty");
+    expect(screen.getByRole("region", { name: "Bench" })).toHaveTextContent("Sam Docherty");
     expect(screen.getByText(/Total playing/).parentElement).toHaveTextContent("Total playing 1/23 · Squad playing 2/31");
     expect(screen.getByText("Tom Stewart").parentElement).toHaveTextContent("Out:");
   });
@@ -121,8 +121,8 @@ describe("FieldDiagram cards", () => {
 
   it("never truncates long names, and gives the full name to screen readers", () => {
     render(<FieldDiagram round={11} layout={sixDefenders} priceFor={() => 300_000} />);
-    for (const short of ["L. Davies-Uniacke", "J. Horne-Francis", "S. Ralphsmith"]) {
-      const shown = screen.getByText(short);
+    for (const full of ["Luke Davies-Uniacke", "Jason Horne-Francis", "Sam Ralphsmith"]) {
+      const shown = screen.getByText(full);
       expect(shown.className).not.toMatch(/truncate|line-clamp|text-ellipsis/);
       expect(shown.closest("li")!.className).not.toMatch(/truncate|overflow-hidden/);
     }
@@ -137,7 +137,7 @@ describe("FieldDiagram cards", () => {
       lines: [{ area: "field", position: "DEF", spots: [spot(1, player(1, "Jordan Ridley", "ESS"), { tradedIn: true })] }],
     };
     render(<FieldDiagram round={11} layout={tradedIn} priceFor={(id) => (id === 1 ? 350_000 : 1)} />);
-    const ridley = screen.getByText("J. Ridley").closest("li")!;
+    const ridley = screen.getByText("Jordan Ridley").closest("li")!;
     const line2 = screen.getByText("$350,000").parentElement!;
     expect(line2.closest("li")).toBe(ridley);
     expect(line2.lastElementChild).toHaveTextContent("IN");

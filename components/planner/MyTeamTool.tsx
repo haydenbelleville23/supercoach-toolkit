@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import AvailabilityBadge from "@/components/ui/AvailabilityBadge";
 import AvailabilitySampleNotice from "@/components/ui/AvailabilitySampleNotice";
 import PlayerSelect from "@/components/ui/PlayerSelect";
+import { PAGE_NAME_VARIANT } from "@/lib/players/shortName";
 import { availabilityFor } from "@/lib/availability";
 import TeamChip from "@/components/ui/TeamChip";
 import { formatMoney } from "@/lib/format";
@@ -19,6 +20,13 @@ import {
 } from "@/lib/planner/positionMatching";
 import { addPlaceholder, isPlaceholderId } from "@/lib/planner/placeholders";
 import { sortSquadPlayers } from "@/lib/planner/squadOrder";
+import {
+  missingStartingValues,
+  parseBoosts,
+  parseCash,
+  parseWhole,
+  STARTING_VALUES_REASON,
+} from "@/lib/planner/startingValues";
 import { createEmptyTeam } from "@/lib/planner/teamFile";
 import type { MyTeam, SquadEntry } from "@/lib/planner/types";
 import { saveMyTeam, useMyTeam } from "@/lib/planner/useMyTeam";
@@ -27,12 +35,13 @@ import {
   POSITIONS,
   ROOKIE_PLACEHOLDER,
   SQUAD_RULES,
+  TRADE_RULES,
   type Position,
 } from "@/lib/rules/squadRules";
 
 import type { Player } from "@/types/player";
 
-import NumberField from "./NumberField";
+import StartingValueField from "./StartingValueField";
 import TeamFileControls from "./TeamFileControls";
 import {
   PLANNER_COMPLETED_ROUND,
@@ -125,6 +134,8 @@ export default function MyTeamTool() {
   }
 
   const squadValue = squadPlayers.reduce((t, r) => t + r.player.price, 0);
+  // Cash, trades and boosts not yet set (or not valid): planning waits.
+  const startingMissing = missingStartingValues(team).length > 0;
   const full = team.players.length >= SQUAD_RULES.squadSize;
 
   const grouped = new Map<string, { player: Player; entry: SquadEntry; slot: Slot | undefined }[]>();
@@ -174,22 +185,31 @@ export default function MyTeamTool() {
         </section>
       )}
 
-      <section className="grid gap-4 rounded-2xl border border-slate-800 bg-slate-900 p-5 sm:grid-cols-3">
-        <NumberField
+      <section
+        aria-label="Cash, trades and boosts"
+        className="grid gap-4 rounded-2xl border border-slate-800 bg-slate-900 p-5 sm:grid-cols-3"
+      >
+        <StartingValueField
           label="Cash in bank ($)"
           money
+          placeholder="e.g. 450,000"
+          parse={parseCash}
           value={team.cashInBank}
           onChange={(cashInBank) => update({ cashInBank })}
         />
 
-        <NumberField
+        <StartingValueField
           label="Trades remaining (season)"
+          placeholder="e.g. 30"
+          parse={(text) => parseWhole(text)}
           value={team.tradesRemaining}
           onChange={(tradesRemaining) => update({ tradesRemaining })}
         />
 
-        <NumberField
+        <StartingValueField
           label="Boosts remaining"
+          placeholder={`0 to ${TRADE_RULES.boostsPerSeason}`}
+          parse={parseBoosts}
           value={team.boostsRemaining}
           onChange={(boostsRemaining) => update({ boostsRemaining })}
         />
@@ -217,8 +237,15 @@ export default function MyTeamTool() {
         )}
 
         <p className="mt-2 text-xs opacity-80">
-          Squad value {formatMoney(squadValue)} · Cash {formatMoney(team.cashInBank)} · Total{" "}
-          {formatMoney(squadValue + team.cashInBank)} (Round {PLANNER_COMPLETED_ROUND} prices)
+          Squad value {formatMoney(squadValue)} ·{" "}
+          {team.cashInBank === null ? (
+            "Cash not set"
+          ) : (
+            <>
+              Cash {formatMoney(team.cashInBank)} · Total {formatMoney(squadValue + team.cashInBank)}
+            </>
+          )}{" "}
+          (Round {PLANNER_COMPLETED_ROUND} prices)
         </p>
       </section>
 
@@ -240,6 +267,7 @@ export default function MyTeamTool() {
             disabledReasons={addReason}
             priceFor={(player) => player.price}
             keepOpenAfterSelect
+            nameVariant={PAGE_NAME_VARIANT.myTeam}
             onSelect={(player) =>
               update({ players: [...team.players, { id: player.id, pin: null }] })
             }
@@ -376,12 +404,29 @@ export default function MyTeamTool() {
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
         <TeamFileControls team={team} />
 
-        <Link
-          href="/trade-planner"
-          className="rounded-lg bg-violet-500 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-400"
-        >
-          Plan trades →
-        </Link>
+        {startingMissing ? (
+          // Blocked until cash, trades and boosts are set: no link, and the reason beside it.
+          <span className="flex flex-wrap items-center gap-2">
+            <span id="plan-trades-reason" className="text-sm font-semibold text-red-300">
+              {STARTING_VALUES_REASON}
+            </span>
+            <button
+              type="button"
+              disabled
+              aria-describedby="plan-trades-reason"
+              className="cursor-not-allowed rounded-lg bg-violet-500 px-4 py-2 text-sm font-semibold text-white opacity-40"
+            >
+              Plan trades →
+            </button>
+          </span>
+        ) : (
+          <Link
+            href="/trade-planner"
+            className="rounded-lg bg-violet-500 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-400"
+          >
+            Plan trades →
+          </Link>
+        )}
       </section>
     </div>
   );

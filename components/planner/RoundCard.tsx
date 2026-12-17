@@ -4,6 +4,7 @@ import { AlertOctagon, AlertTriangle, Info } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 
 import InfoPopover from "@/components/ui/InfoPopover";
+import { PAGE_NAME_VARIANT } from "@/lib/players/shortName";
 import PlayerSelect, { type PinnedOption } from "@/components/ui/PlayerSelect";
 import { formatMoney } from "@/lib/format";
 import { getAddTradeState, type RoundSummary } from "@/lib/planner/evaluatePlan";
@@ -586,6 +587,7 @@ function TradeSide({
           onSelect={onSelect}
           onClear={onClear}
           aside={priceButton}
+          nameVariant={PAGE_NAME_VARIANT.tradePlanner}
         />
       </div>
 

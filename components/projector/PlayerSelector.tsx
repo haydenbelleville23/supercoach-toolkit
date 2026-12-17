@@ -6,7 +6,9 @@ import {
 } from "lucide-react";
 
 import {
+  useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -71,10 +73,16 @@ export default function PlayerSelector({
   });
   }, [players, query]);
 
+  // After a pick: close, then blur once React has applied it (a timer),
+  // so a phone's keyboard goes away even if the pick re-renders the box.
   function selectPlayer(player: Player) {
     onChange(player.id);
     setQuery(player.name);
     setIsOpen(false);
+    window.setTimeout(() => {
+      const focused = document.activeElement;
+      if (focused instanceof HTMLElement && focused.id === "player-search") focused.blur();
+    }, 0);
   }
 
   function closeSelector() {
@@ -82,8 +90,24 @@ export default function PlayerSelector({
     setQuery(selectedPlayer?.name ?? "");
   }
 
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // A tap outside closes and blurs (iOS keeps focus on a tap that lands
+  // on something that can't take focus).
+  useEffect(() => {
+    if (!isOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (containerRef.current?.contains(event.target as Node)) return;
+      setIsOpen(false);
+      const focused = document.activeElement;
+      if (focused instanceof HTMLElement && focused.id === "player-search") focused.blur();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [isOpen]);
+
   return (
-    <div className="relative">
+    <div ref={containerRef} className="relative">
       <label
         htmlFor="player-search"
         className="block text-sm font-semibold text-slate-300"

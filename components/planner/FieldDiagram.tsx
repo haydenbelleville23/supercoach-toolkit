@@ -7,7 +7,7 @@ import { availabilityFor as loadedAvailabilityFor } from "@/lib/availability";
 import type { RoundAvailability } from "@/lib/availability/selectors";
 import { formatMoney } from "@/lib/format";
 import type { FieldLayout, FieldLine, FieldSpot } from "@/lib/planner/fieldLayout";
-import { shortPlayerName } from "@/lib/players/shortName";
+import { formatPlayerName, PAGE_NAME_VARIANT } from "@/lib/players/shortName";
 import type { Player } from "@/types/player";
 
 type AvailabilityLookup = (player: Player) => RoundAvailability | null;
@@ -20,10 +20,10 @@ const LINE_NAMES: Record<string, string> = {
   FLEX: "Flex",
 };
 
-/** Short name for a card: "N. Daicos", or "Rookie MID" for a placeholder. */
+/** A card's name: the full name ("Nick Daicos"), or "Rookie MID" for a placeholder. */
 function cardName(spot: FieldSpot): string {
   const name = spot.player?.name ?? "";
-  return spot.placeholder ? name.replace("Rookie (TBC) ", "Rookie ") : shortPlayerName(name);
+  return spot.placeholder ? name.replace("Rookie (TBC) ", "Rookie ") : formatPlayerName(name, PAGE_NAME_VARIANT.tradePlanner);
 }
 
 /**
@@ -185,13 +185,13 @@ export function PlayerCard({
               : "border-slate-700 bg-slate-800/60 text-white"
       }`}
     >
-      {/* Full name for screen readers; the short name below is visual. */}
+      {/* For screen readers, with the notes; the name below is visual. */}
       <span className="sr-only">
         {player.name}
         {notes.length ? `, ${notes.join(", ")}` : ""}
       </span>
 
-      {/* Line 1: team logo and name. Wraps at spaces and hyphens, never cut off. */}
+      {/* Line 1: team logo and the full name. Wraps at spaces and hyphens, never cut off. */}
       <span aria-hidden="true" className="flex min-w-0 items-start gap-1">
         <TeamChip team={player.team} size={14} className="mt-px" />
         <span className="min-w-0 break-normal text-[11px] font-semibold">{cardName(spot)}</span>

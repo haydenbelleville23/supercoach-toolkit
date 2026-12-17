@@ -1,6 +1,7 @@
 "use client";
 
 import PlayerSelect from "@/components/ui/PlayerSelect";
+import { PAGE_NAME_VARIANT } from "@/lib/players/shortName";
 import type { Player } from "@/types/player";
 
 type PlayerSearchBarProps = {
@@ -11,8 +12,8 @@ type PlayerSearchBarProps = {
 
 /**
  * The Projector's player search (44px): the shared PlayerSelect. While
- * closed it shows the selected player's short name (full name from sm up)
- * and team badge; focusing it opens the search.
+ * closed it shows the selected player's full name (ending in an ellipsis
+ * if it doesn't fit) and team badge; focusing it opens the search.
  */
 export default function PlayerSearchBar({
   players,
@@ -26,6 +27,7 @@ export default function PlayerSearchBar({
       players={players}
       value={selectedPlayer}
       onSelect={(player) => onChange(player.id)}
+      nameVariant={PAGE_NAME_VARIANT.projector}
     />
   );
 }

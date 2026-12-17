@@ -53,6 +53,7 @@ describe("Trade Planner without an Opening Round (2027)", () => {
       players: players.map((p) => ({ id: p.id, pin: null })),
       cashInBank: 500_000,
       tradesRemaining: 30,
+      boostsRemaining: 5,
     };
     const plan = createPlan("Test");
     const args = { team, plan, playersById: teamPlayersById(team), projector: createPlanProjector(plan, team), fixtures: plannerFixtures, lastRound: 5 };

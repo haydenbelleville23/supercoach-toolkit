@@ -11,6 +11,7 @@ import { useIncludeLastSeason } from "@/lib/fixtureDifficulty/useIncludeLastSeas
 import { useMatchupSetting } from "@/lib/fixtureDifficulty/useMatchupSetting";
 import { handleTabListKeyDown } from "@/lib/ui/tabKeys";
 import { evaluatePlan } from "@/lib/planner/evaluatePlan";
+import { startingValues } from "@/lib/planner/startingValues";
 import { addPlaceholder, isPlaceholderId } from "@/lib/planner/placeholders";
 import { createPlan, duplicatePlan } from "@/lib/planner/teamFile";
 import { countPriceOverrides, resetPriceOverrides, withoutPriceOverrides } from "@/lib/planner/tradePrices";
@@ -64,6 +65,20 @@ export default function TradePlannerTool() {
           My Team
         </Link>
         , then plan trades here.
+      </section>
+    );
+  }
+
+  // Cash, trades and boosts not set (or not valid): no plan on assumed
+  // zeros. Planner (and evaluatePlan) only run once all three are set.
+  if (startingValues(team) === null) {
+    return (
+      <section role="status" className="mt-8 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-100">
+        Set your cash, trades and boosts on{" "}
+        <Link href="/my-team" className="font-semibold underline">
+          My Team
+        </Link>{" "}
+        to plan trades.
       </section>
     );
   }

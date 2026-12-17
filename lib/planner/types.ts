@@ -59,10 +59,14 @@ export interface MyTeam {
   players: SquadEntry[];
   /** Rookie placeholders used in the squad or in plans. */
   placeholders?: RookiePlaceholder[];
-  cashInBank: number;
+  /**
+   * The starting numbers. Null = not set yet (no defaults; a real 0 is
+   * set). The Trade Planner needs all three (startingValues.ts).
+   */
+  cashInBank: number | null;
   /** Season trade pool remaining at the starting point. */
-  tradesRemaining: number;
-  boostsRemaining: number;
+  tradesRemaining: number | null;
+  boostsRemaining: number | null;
   plans: TradePlan[];
   activePlanId: string | null;
   /** Trade Planner view (saved so it reopens the same way). */
