@@ -9,7 +9,7 @@
  * committed file, next.config or Vercel, so production ignores it.
  * next.config.ts inlines it so server and browser code agree.
  */
-export const ACTIVE_SEASON = 2026;
+export const ACTIVE_SEASON = 2027;
 
 /** Unset or empty: null. Otherwise a season year, or this throws (no silent typo). */
 export function parseDebugSeason(value: string | undefined): number | null {
