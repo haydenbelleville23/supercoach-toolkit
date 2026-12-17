@@ -33,6 +33,19 @@ export function parseCash(text: string): ParsedValue {
   return { value: Number(trimmed.replace(/[$,\s]/g, "")), error: null };
 }
 
+/**
+ * Cash that may be below zero: the roll-forward confirm step shows a
+ * negative result in red but still lets it be saved ("-12,000",
+ * "-$12,000", "$-12,000"). My Team itself still asks for 0 or more.
+ */
+export function parseSignedCash(text: string): ParsedValue {
+  const trimmed = text.trim();
+  const negative = /^(-\s*\$?|\$\s*-)/.test(trimmed);
+  if (!negative) return parseCash(trimmed);
+  const parsed = parseCash(trimmed.replace(/^(-\s*|\$\s*-\s*)/, ""));
+  return parsed.value === null ? parsed : { value: parsed.value === 0 ? 0 : -parsed.value, error: null };
+}
+
 /** A whole number of zero or more (at most `max`, if given). Empty: not set, no error. */
 export function parseWhole(text: string, max?: number): ParsedValue {
   const trimmed = text.trim();

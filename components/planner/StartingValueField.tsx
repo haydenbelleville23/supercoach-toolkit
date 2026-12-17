@@ -33,7 +33,11 @@ export default function StartingValueField({
   const id = useId();
   const errorId = `${id}-error`;
   const format = (n: number | null) =>
-    n === null ? "" : money ? `$${n.toLocaleString("en-AU", { maximumFractionDigits: 2 })}` : String(n);
+    n === null
+      ? ""
+      : money
+        ? `${n < 0 ? "-" : ""}$${Math.abs(n).toLocaleString("en-AU", { maximumFractionDigits: 2 })}`
+        : String(n);
 
   const [text, setText] = useState(format(value));
   const [lastValue, setLastValue] = useState(value);

@@ -16,6 +16,11 @@ export interface RookiePlaceholder {
   id: number;
   position: Position;
   team: string | null;
+  /**
+   * Price paid, once a plan's trade bringing him in has been applied at a
+   * typed price (rollForward.ts). Absent: $99,100.
+   */
+  price?: number;
 }
 
 /** One trade: a player out and a player in (either may be unpicked yet). */

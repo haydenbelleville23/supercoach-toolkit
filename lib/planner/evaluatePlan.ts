@@ -176,7 +176,10 @@ export function evaluatePlan({
   const placeholderPrices = new Map<number, number>(
     team.players
       .filter((p) => isPlaceholderId(p.id))
-      .map((p) => [p.id, ROOKIE_PLACEHOLDER.price]),
+      .map((p) => [
+        p.id,
+        team.placeholders?.find((placeholder) => placeholder.id === p.id)?.price ?? ROOKIE_PLACEHOLDER.price,
+      ]),
   );
 
   const name = (id: number) => playersById.get(id)?.name ?? `Player ${id}`;

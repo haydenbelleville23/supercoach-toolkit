@@ -25,7 +25,7 @@ export function placeholderToPlayer(placeholder: RookiePlaceholder): Player {
     team: placeholder.team ?? "",
     teamName: placeholder.team ?? "No team",
     positions: [placeholder.position],
-    price: ROOKIE_PLACEHOLDER.price,
+    price: placeholder.price ?? ROOKIE_PLACEHOLDER.price,
     games: 0,
     average: 0,
     average3: 0,
