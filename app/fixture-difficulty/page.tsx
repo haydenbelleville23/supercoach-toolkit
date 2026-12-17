@@ -16,6 +16,7 @@ export default function FixtureDifficultyPage() {
           title="Fixture Difficulty"
           description="Which opponents are easier or harder for each position, and who each team plays next."
         />
+        {data.caption && <p className="mt-1 text-xs text-slate-400">{data.caption}</p>}
 
         <div className="mt-6">
           <FixtureDifficultyTool data={data} />

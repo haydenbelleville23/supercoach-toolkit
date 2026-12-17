@@ -18,6 +18,7 @@ export function getProjectedScore({
   completedRound,
   mode,
   matchup = false,
+  includeLastSeason = true,
 }: {
   player: Player;
   round: number;
@@ -25,6 +26,8 @@ export function getProjectedScore({
   mode: ProjectionMode;
   /** Add the matchup adjustment (Projected only). */
   matchup?: boolean;
+  /** Fixture Difficulty's "Include last season" setting (useIncludeLastSeason). */
+  includeLastSeason?: boolean;
 }): number {
   const projected = (withMatchup: boolean) =>
     Math.round(
@@ -33,7 +36,10 @@ export function getProjectedScore({
         round,
         completedRound,
         withMatchup
-          ? { method: "seasonAverageRookie50Matchup", matchup: currentMatchupValue }
+          ? {
+              method: "seasonAverageRookie50Matchup",
+              matchup: (p, r) => currentMatchupValue(p, r, includeLastSeason),
+            }
           : { method: "seasonAverageRookie50" },
       ) ?? player.average,
     );

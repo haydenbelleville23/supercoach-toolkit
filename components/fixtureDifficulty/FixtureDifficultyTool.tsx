@@ -9,6 +9,8 @@ import { difficultyBand, formatSigned, teamNetBand, type DifficultyBand } from "
 import { LOW_SAMPLE_N, POSITION_GROUPS, type PositionGroup } from "@/lib/fixtureDifficulty/config";
 import type { FixtureCell, FixtureRow } from "@/lib/fixtureDifficulty/fixtureDifficulty";
 import type { FixtureDifficultyData } from "@/lib/fixtureDifficulty/pageData";
+import { formatSampleCount, sampleLine } from "@/lib/fixtureDifficulty/seasonCells";
+import { useIncludeLastSeason } from "@/lib/fixtureDifficulty/useIncludeLastSeason";
 import type { TeamDifficulty } from "@/lib/fixtureDifficulty/teamDifficulty";
 import { TEAMS } from "@/lib/teams";
 
@@ -23,10 +25,22 @@ const VIEWS: { id: View; label: string }[] = [
 const BAND_WORD: Record<DifficultyBand, string> = { easy: "easier", neutral: "neutral", hard: "harder" };
 
 /** A signed value in a tinted box; the number is always shown. */
-export function DifficultyValue({ value, band, label }: { value: number | null; band?: DifficultyBand; label?: string }) {
+export function DifficultyValue({
+  value,
+  band,
+  label,
+  sample,
+}: {
+  value: number | null;
+  band?: DifficultyBand;
+  label?: string;
+  /** The tooltip's second line, e.g. "Sample: 40 2027 and 60 2026 player-games". */
+  sample?: string | null;
+}) {
   const b = band ?? difficultyBand(value);
+  const title = value === null ? "No data" : `${label ?? "Difficulty"}: ${BAND_WORD[b]}${sample ? `\n${sample}` : ""}`;
   return (
-    <span className="fd-cell" data-band={b} title={value === null ? "No data" : `${label ?? "Difficulty"}: ${BAND_WORD[b]}`}>
+    <span className="fd-cell" data-band={b} title={title}>
       {formatSigned(value)}
     </span>
   );
@@ -110,7 +124,11 @@ function RoundCell({ cell, completed }: { cell: FixtureCell; completed: boolean 
         {cell.homeAway === "A" ? "@" : ""}
         {cell.opponent}
       </span>
-      <DifficultyValue value={cell.value} label={`${cell.homeAway === "A" ? "@" : "v "}${cell.opponent}`} />
+      <DifficultyValue
+        value={cell.value}
+        label={`${cell.homeAway === "A" ? "@" : "v "}${cell.opponent}`}
+        sample={sampleLine(cell.samples)}
+      />
     </span>
   );
 }
@@ -120,8 +138,10 @@ function FixturesView({ data }: { data: FixtureDifficultyData }) {
   const [showEarlier, setShowEarlier] = useState(false);
 
   // Next round to the end; the whole season (completed) when none remain.
-  const firstShown = !data.hasFutureRounds || showEarlier ? 0 : data.asOfRound + 1;
-  const rounds = Array.from({ length: data.lastRound - firstShown + 1 }, (_, i) => firstShown + i);
+  // Only rounds with fixtures: no Round 0 without an Opening Round.
+  const allRounds = data.rounds ?? Array.from({ length: data.lastRound + 1 }, (_, i) => i);
+  const showAll = !data.hasFutureRounds || showEarlier;
+  const rounds = allRounds.filter((round) => showAll || round > data.asOfRound);
 
   const columns: DataTableColumn<FixtureRow>[] = [
     {
@@ -172,7 +192,9 @@ function FixturesView({ data }: { data: FixtureDifficultyData }) {
           onChange={setPosition}
         />
         {data.preseason ? (
-          <p className="text-sm text-slate-400">Every round from Round 0 is shown: the season hasn&apos;t started.</p>
+          <p className="text-sm text-slate-400">
+            Every round from Round {allRounds[0] ?? 0} is shown: the season hasn&apos;t started.
+          </p>
         ) : data.hasFutureRounds ? (
           <label className="flex items-center gap-2 text-sm text-slate-300">
             <input
@@ -227,9 +249,9 @@ function PositionsView({ data }: { data: FixtureDifficultyData }) {
           const low = cell.n < LOW_SAMPLE_N;
           return (
             <span className="flex flex-col items-end gap-0.5">
-              <DifficultyValue value={cell.value} label={`${position} against ${row.team}`} />
+              <DifficultyValue value={cell.value} label={`${position} against ${row.team}`} sample={sampleLine(cell.samples)} />
               <span className={`text-xs tabular-nums ${low ? "font-semibold text-amber-300" : "text-slate-400"}`}>
-                n={cell.n}
+                n={formatSampleCount(cell.n)}
                 {low ? " · low" : ""}
               </span>
             </span>
@@ -279,9 +301,19 @@ function TeamsView({ data }: { data: FixtureDifficultyData }) {
       width: 70,
       align: "right",
       sortValue: (r) => r.net,
-      cell: (r) => <DifficultyValue value={r.net} band={teamNetBand(r.net)} label="Net per game" />,
+      cell: (r) => (
+        <DifficultyValue value={r.net} band={teamNetBand(r.net)} label="Net per game" sample={sampleLine(r.samples, "games")} />
+      ),
     },
-    { id: "games", header: "Games", width: 58, align: "right", sortValue: (r) => r.games, cell: (r) => r.games },
+    {
+      id: "games",
+      header: "Games",
+      label: "Games (with last season included, each counts at its season's weight)",
+      width: 58,
+      align: "right",
+      sortValue: (r) => r.games,
+      cell: (r) => formatSampleCount(r.games),
+    },
   ];
 
   return (
@@ -332,15 +364,45 @@ function SeasonNotes({ data }: { data: FixtureDifficultyData }) {
   );
 }
 
+/** The "Include last season" on/off switch (same look as the matchup switch). */
+function LastSeasonSwitch({ on, onChange, season }: { on: boolean; onChange: (on: boolean) => void; season: number }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      onClick={() => onChange(!on)}
+      title={`On: ${season} games count fully and ${season - 1} games at half weight. Off: ${season} only.`}
+      className="inline-flex h-11 shrink-0 items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-2.5 text-xs font-semibold text-slate-200 outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+    >
+      <span aria-hidden="true" className={`relative h-5 w-9 shrink-0 rounded-full transition ${on ? "bg-violet-500" : "bg-slate-700"}`}>
+        <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${on ? "left-[1.125rem]" : "left-0.5"}`} />
+      </span>
+      Include last season
+    </button>
+  );
+}
+
 /** Fixtures (default), Positions and Teams. */
-export default function FixtureDifficultyTool({ data }: { data: FixtureDifficultyData }) {
+export default function FixtureDifficultyTool({ data: allData }: { data: FixtureDifficultyData }) {
   const [view, setView] = useState<View>("fixtures");
+  const [includeLastSeason, setIncludeLastSeason] = useIncludeLastSeason();
+  // The switch's values: on (the default view) or this season alone.
+  const data =
+    allData.lastSeasonSwitch && allData.lastSeasonOff && !includeLastSeason
+      ? { ...allData, ...allData.lastSeasonOff }
+      : allData;
   const hasData = data.positions.some((row) => Object.keys(row.cells).length > 0);
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Tabs label="View" options={VIEWS} value={view} onChange={setView} />
+        <div className="flex flex-wrap items-center gap-3">
+          <Tabs label="View" options={VIEWS} value={view} onChange={setView} />
+          {allData.lastSeasonSwitch && (
+            <LastSeasonSwitch on={includeLastSeason} onChange={setIncludeLastSeason} season={allData.season} />
+          )}
+        </div>
         <Legend />
       </div>
 

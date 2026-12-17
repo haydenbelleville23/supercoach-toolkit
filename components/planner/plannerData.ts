@@ -3,7 +3,7 @@ import {
   FINAL_ROUND,
   SEASON_YEAR,
 } from "@/data/season";
-import { getFixtures } from "@/lib/fixtures";
+import { getFixtures, isListedRound } from "@/lib/fixtures";
 import {
   placeholderToPlayer,
   withPlaceholders,
@@ -46,7 +46,13 @@ export const ROOKIE_OPTIONS: { label: string; position: Position }[] = POSITIONS
  * `matchup` on, projected scores add the opponent's position difficulty
  * (seasonAverageRookie50Matchup); off gives the previous projections.
  */
-export function createPlanProjector(plan: TradePlan | null, team: MyTeam | null, matchup = true) {
+export function createPlanProjector(
+  plan: TradePlan | null,
+  team: MyTeam | null,
+  matchup = true,
+  /** Fixture Difficulty's "Include last season" setting (useIncludeLastSeason). */
+  includeLastSeason = true,
+) {
   return createPriceProjector({
     players: plannerPlayers,
     contexts: getScaledRoundContexts(),
@@ -55,7 +61,10 @@ export function createPlanProjector(plan: TradePlan | null, team: MyTeam | null,
     lastRound: PLANNER_LAST_ROUND,
     scoreOverrides: plan?.scoreOverrides ?? {},
     projection: matchup
-      ? { method: "seasonAverageRookie50Matchup", matchup: currentMatchupValue }
+      ? {
+          method: "seasonAverageRookie50Matchup",
+          matchup: (player, round) => currentMatchupValue(player, round, includeLastSeason),
+        }
       : { method: "seasonAverageRookie50" },
     placeholders: new Map(
       (team?.placeholders ?? []).map((p) => [p.id, placeholderToPlayer(p)]),
@@ -63,8 +72,19 @@ export function createPlanProjector(plan: TradePlan | null, team: MyTeam | null,
   });
 }
 
-/** First round a plan can include, and how many rounds are left. */
-export const PLANNER_FIRST_ROUND = PLANNER_COMPLETED_ROUND + 1;
+/**
+ * First round a plan can include: the next round with fixtures (Round 1 in
+ * 2027, which has no Opening Round), and how many rounds are left. Later
+ * rounds all have fixtures, so the plan's rounds run on from it.
+ */
+export function firstPlannerRound(completedRound: number, lastRound: number, listed: (round: number) => boolean = isListedRound): number {
+  for (let round = completedRound + 1; round <= lastRound; round++) {
+    if (listed(round)) return round;
+  }
+  return completedRound + 1;
+}
+
+export const PLANNER_FIRST_ROUND = firstPlannerRound(PLANNER_COMPLETED_ROUND, PLANNER_LAST_ROUND);
 export const PLANNER_MAX_ROUNDS = PLANNER_LAST_ROUND - PLANNER_FIRST_ROUND + 1;
 
 /** Rounds a plan shows (default 3), within the season. */

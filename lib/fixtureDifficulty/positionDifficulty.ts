@@ -11,8 +11,19 @@ import {
 export interface DifficultyCell {
   /** Mean residual (after shrinkage, if any): + means opponents score above average (easy). */
   value: number;
-  /** Player-games behind it. */
+  /**
+   * Player-games behind it. Blended across seasons, each season's games
+   * count at its weight (20 games at 0.5 count as 10).
+   */
   n: number;
+  /** Blended cells: the player-games from each season (unweighted). */
+  samples?: SeasonSample[];
+}
+
+/** How many player-games (or team games) a season adds to a value. */
+export interface SeasonSample {
+  season: number;
+  games: number;
 }
 
 /** Opponent team -> position group -> cell (missing when no player-games). */
@@ -59,18 +70,54 @@ export function includedPlayer(
   return { games, average, groups };
 }
 
+/** Opponent team -> position group -> the raw sums behind a cell. */
+export type PositionIngredients = Record<string, Partial<Record<PositionGroup, { sum: number; games: number }>>>;
+
 /**
- * How much more (or less) good players score against each team, by
- * position group, using only rounds up to `asOfRound`.
+ * The raw sums behind the position cells, for one season, using only
+ * rounds up to `asOfRound` (what data/{season}/fixture-difficulty-cells.json
+ * holds; see seasonCells.ts):
  *
  * - A player counts if his season average (his games up to asOfRound) is
- *   above minSeasonAvg with at least minGames games.
+ *   above minSeasonAvg with at least minGames games (includedPlayer).
  * - Each of his games gives a residual: that game's score minus his season
  *   average (which includes that game).
  * - His SuperCoach positions decide the groups; a dual-position player
  *   counts in both.
- * - A cell is the mean residual for that opponent and group, with n; if
- *   shrinkK > 0 it's multiplied by n / (n + k).
+ * - Per opponent and group: the sum of the residuals and the game count.
+ */
+export function computePositionIngredients(
+  players: readonly Player[],
+  asOfRound: number,
+  { minSeasonAvg = MIN_SEASON_AVG, minGames = MIN_GAMES }: Pick<PositionDifficultyOptions, "minSeasonAvg" | "minGames"> = {},
+): PositionIngredients {
+  const sums: PositionIngredients = {};
+
+  for (const player of players) {
+    const included = includedPlayer(player, asOfRound, { minSeasonAvg, minGames });
+    if (!included) continue;
+    const { games, average, groups } = included;
+
+    for (const game of games) {
+      if (!game.opponent) continue;
+      const residual = (game.score as number) - average;
+      const byGroup = (sums[game.opponent] ??= {});
+
+      for (const group of groups) {
+        const cell = (byGroup[group] ??= { sum: 0, games: 0 });
+        cell.sum += residual;
+        cell.games += 1;
+      }
+    }
+  }
+  return sums;
+}
+
+/**
+ * How much more (or less) good players score against each team, by
+ * position group, from one season's games up to `asOfRound`: per cell the
+ * mean residual (computePositionIngredients), with n; if shrinkK > 0 it's
+ * multiplied by n / (n + k). Several seasons: blendPositionCells.
  */
 export function computePositionDifficulty(
   players: readonly Player[],
@@ -81,36 +128,16 @@ export function computePositionDifficulty(
     shrinkK = MATCHUP_SHRINK_K,
   }: PositionDifficultyOptions = {},
 ): PositionDifficulty {
-  const sums = new Map<string, Partial<Record<PositionGroup, { total: number; n: number }>>>();
-
-  for (const player of players) {
-    const included = includedPlayer(player, asOfRound, { minSeasonAvg, minGames });
-    if (!included) continue;
-    const { games, average, groups } = included;
-
-    for (const game of games) {
-      if (!game.opponent) continue;
-      const residual = (game.score as number) - average;
-      const byGroup = sums.get(game.opponent) ?? {};
-
-      for (const group of groups) {
-        const cell = byGroup[group] ?? { total: 0, n: 0 };
-        cell.total += residual;
-        cell.n += 1;
-        byGroup[group] = cell;
-      }
-      sums.set(game.opponent, byGroup);
-    }
-  }
+  const sums = computePositionIngredients(players, asOfRound, { minSeasonAvg, minGames });
 
   const result: PositionDifficulty = new Map();
-  for (const [team, byGroup] of sums) {
+  for (const [team, byGroup] of Object.entries(sums)) {
     const cells: Partial<Record<PositionGroup, DifficultyCell>> = {};
     for (const group of POSITION_GROUPS) {
       const sum = byGroup[group];
-      if (!sum || sum.n === 0) continue;
-      const mean = sum.total / sum.n;
-      cells[group] = { value: shrinkK > 0 ? mean * (sum.n / (sum.n + shrinkK)) : mean, n: sum.n };
+      if (!sum || sum.games === 0) continue;
+      const mean = sum.sum / sum.games;
+      cells[group] = { value: shrinkK > 0 ? mean * (sum.games / (sum.games + shrinkK)) : mean, n: sum.games };
     }
     result.set(team, cells);
   }

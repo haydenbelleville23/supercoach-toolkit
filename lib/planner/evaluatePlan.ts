@@ -133,6 +133,7 @@ export function evaluatePlan({
   playersById,
   projector,
   fixtures,
+  firstRound = projector.firstRound,
   lastRound = projector.lastRound,
   isOut,
 }: {
@@ -141,6 +142,12 @@ export function evaluatePlan({
   playersById: Map<number, Player>;
   projector: PriceProjector;
   fixtures: PlannerFixture[];
+  /**
+   * First round to evaluate (the plan's first shown round): the next round
+   * with fixtures, so an empty Round 0 (no Opening Round) is skipped. A
+   * round no club plays changes no price, so skipping it changes nothing.
+   */
+  firstRound?: number;
   /** Last round to evaluate (the plan's shown rounds). */
   lastRound?: number;
   /**
@@ -170,7 +177,7 @@ export function evaluatePlan({
   const name = (id: number) => playersById.get(id)?.name ?? `Player ${id}`;
 
   for (
-    let round = projector.firstRound;
+    let round = Math.max(projector.firstRound, firstRound);
     round <= Math.min(lastRound, projector.lastRound);
     round++
   ) {

@@ -44,6 +44,7 @@ import {
   priceSliderBounds,
   type PriceRange,
 } from "@/lib/cashcows/priceRange";
+import { useIncludeLastSeason } from "@/lib/fixtureDifficulty/useIncludeLastSeason";
 import { useMatchupSetting } from "@/lib/fixtureDifficulty/useMatchupSetting";
 import { formatChangeCompact, formatMoneyCompact } from "@/lib/format";
 import { isListedRound } from "@/lib/fixtures";
@@ -265,6 +266,7 @@ function CashCows() {
 
   // "Matchup adjustment": one setting shared with the Projector and planner.
   const [matchupOn, setMatchupOn] = useMatchupSetting();
+  const [includeLastSeason] = useIncludeLastSeason();
 
   const [scoreOverrides, setScoreOverrides] = useState<CashCowScoreOverrides>({});
 
@@ -314,10 +316,10 @@ function CashCows() {
   // the search box or changing a filter doesn't project everyone again.
   const allRows = useMemo(
     () =>
-      calculateCashCowRows(players, projectionMode, scoreOverrides, contexts, { matchup: matchupOn }).map(
+      calculateCashCowRows(players, projectionMode, scoreOverrides, contexts, { matchup: matchupOn, includeLastSeason }).map(
         (data): TableRow => ({ player: data.player, data, placeholder: false }),
       ),
-    [contexts, projectionMode, matchupOn, scoreOverrides],
+    [contexts, projectionMode, matchupOn, includeLastSeason, scoreOverrides],
   );
 
   // Players All players doesn't list (lib/cashcows/eligibility.ts), with

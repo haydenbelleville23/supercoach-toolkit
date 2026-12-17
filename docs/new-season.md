@@ -329,11 +329,16 @@ You run these by hand. Check each step's output before the next.
 7. `npm run build:players:complete -- --season 2027`, then
    `npm run build:players:normalised -- --season 2027`. Both must finish
    without errors.
+   Then `npm run fixture-cells -- --season 2027` (Fixture Difficulty's
+   sums; see [fixture-difficulty.md](fixture-difficulty.md)). For a season
+   that isn't in it yet, add its file to
+   `lib/fixtureDifficulty/seasonCellsFiles.ts` (a test checks).
 8. Review: `npm run new-season -- status --season 2027`, then
    `npm run dev:2027` (the real players and fixtures now win over the
    samples). Run the tests.
 9. Commit `data/2027/players-list.json`, `additions/`, `snapshots/`,
-   `base-mn.json`, `fixtures-raw.json` and `players-normalised.json` (not
+   `base-mn.json`, `fixtures-raw.json`, `players-normalised.json` and
+   `fixture-difficulty-cells.json` (not
    `player-details/` or `players-complete.json`, which are gitignored).
 10. Do the switch, in this order (the checklist below).
 
@@ -373,8 +378,10 @@ If the build fails with "Build stopped by the debug settings", a variable
 from the table above is still set: remove it and redeploy.
 
 After each round: `npm run update:weekly -- --season 2027` (refreshes the
-list, re-downloads every listed player, rebuilds both files, the fixtures
-and the results archive; stops on 401, 403 or 429).
+list, re-downloads every listed player, rebuilds both files, the fixtures,
+Fixture Difficulty's sums (`npm run fixture-cells`) and the results
+archive; stops on 401, 403 or 429). Commit
+`data/2027/fixture-difficulty-cells.json` with the rest.
 
 ## March additions and the mid-season draft
 

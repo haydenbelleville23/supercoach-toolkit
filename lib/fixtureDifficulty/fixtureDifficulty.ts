@@ -16,6 +16,8 @@ export interface FixtureCell {
   /** The opponent's difficulty for this position, or null (bye or no data). */
   value: number | null;
   n: number;
+  /** Blended cells: the player-games from each season (the tooltip's Sample line). */
+  samples?: { season: number; games: number }[];
 }
 
 export interface FixtureRow {
@@ -43,9 +45,10 @@ export function opponentFor(
 const mean = (values: number[]) => (values.length === 0 ? null : values.reduce((t, v) => t + v, 0) / values.length);
 
 /**
- * One row per team for a position: a cell per round from `fromRound` to
- * `lastRound` (opponent, home/away, bye, value, n), plus Rest (mean of the
- * future cells shown) and Next5. Future rounds are those after `asOfRound`.
+ * One row per team for a position: a cell per round (`rounds`, else every
+ * round from `fromRound` to `lastRound`) with opponent, home/away, bye,
+ * value and n, plus Rest (mean of the future cells shown) and Next5.
+ * Future rounds are those after `asOfRound`.
  */
 export function buildFixtureRows({
   fixtures,
@@ -54,6 +57,7 @@ export function buildFixtureRows({
   asOfRound,
   fromRound,
   lastRound,
+  rounds,
   teams,
 }: {
   fixtures: readonly FixtureGame[];
@@ -62,11 +66,14 @@ export function buildFixtureRows({
   asOfRound: number;
   fromRound: number;
   lastRound: number;
+  /** The rounds to show (only rounds with fixtures); default fromRound to lastRound. */
+  rounds?: readonly number[];
   teams: readonly string[];
 }): FixtureRow[] {
+  const shown = rounds ?? Array.from({ length: Math.max(0, lastRound - fromRound + 1) }, (_, i) => fromRound + i);
   return teams.map((team) => {
     const cells: FixtureCell[] = [];
-    for (let round = fromRound; round <= lastRound; round++) {
+    for (const round of shown) {
       const game = opponentFor(fixtures, team, round);
       const cell = game ? difficulty.get(game.opponent)?.[position] : undefined;
       cells.push({
@@ -76,6 +83,7 @@ export function buildFixtureRows({
         bye: !game,
         value: cell?.value ?? null,
         n: cell?.n ?? 0,
+        ...(cell?.samples ? { samples: cell.samples } : {}),
       });
     }
 

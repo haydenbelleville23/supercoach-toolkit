@@ -14,6 +14,7 @@ import { availabilityFor } from "@/lib/availability";
 import { calculateCashCowRows, type CashCowRise } from "@/lib/cashcows";
 import { CASH_COW_COLUMNS } from "@/lib/cashcows/columnLabels";
 import { formatChange, formatMoney } from "@/lib/format";
+import { useIncludeLastSeason } from "@/lib/fixtureDifficulty/useIncludeLastSeason";
 import { useMatchupSetting } from "@/lib/fixtureDifficulty/useMatchupSetting";
 import { useLiveRoundContext } from "@/lib/liveMatch/useLiveRoundContext";
 import { playerRepository } from "@/lib/repository/PlayerRepository";
@@ -48,6 +49,7 @@ export default function WatchlistTable() {
   const { contexts } = useLiveRoundContext();
   // The same shared switch as Cash Cows and the Projector.
   const [matchupOn] = useMatchupSetting();
+  const [includeLastSeason] = useIncludeLastSeason();
 
   const rows = useMemo<WatchRow[]>(() => {
     const watched = watchlist.entries
@@ -55,7 +57,7 @@ export default function WatchlistTable() {
       .filter((player): player is Player => player !== undefined);
     // Players without enough scores have no projection: shown with "-".
     const projections = new Map(
-      calculateCashCowRows(watched, "projected", {}, contexts, { matchup: matchupOn }).map((row) => [
+      calculateCashCowRows(watched, "projected", {}, contexts, { matchup: matchupOn, includeLastSeason }).map((row) => [
         row.player.id,
         row,
       ]),
@@ -71,7 +73,7 @@ export default function WatchlistTable() {
         peakRound: row?.toppedOutRound ?? null,
       };
     });
-  }, [watchlist.entries, contexts, matchupOn]);
+  }, [watchlist.entries, contexts, matchupOn, includeLastSeason]);
 
   const columns: DataTableColumn<WatchRow>[] = [
     {

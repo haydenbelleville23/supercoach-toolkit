@@ -1,0 +1,10 @@
+{
+ "season": 2027,
+ "asOfRound": -1,
+ "rule": {
+  "minSeasonAvgAbove": 80,
+  "minGames": 5
+ },
+ "positions": {},
+ "teams": {}
+}

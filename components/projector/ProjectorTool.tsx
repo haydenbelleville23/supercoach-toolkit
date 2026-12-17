@@ -11,6 +11,7 @@ import { useWatchlist } from "@/lib/watchlist/useWatchlist";
 import ProjectionModeControl from "@/components/projector/ProjectionModeControl";
 import SeasonProjectionTable from "@/components/projector/SeasonProjectionTable";
 import MatchupSwitch from "@/components/ui/MatchupSwitch";
+import { useIncludeLastSeason } from "@/lib/fixtureDifficulty/useIncludeLastSeason";
 import { useMatchupSetting } from "@/lib/fixtureDifficulty/useMatchupSetting";
 import { useLiveRoundContext } from "@/lib/liveMatch/useLiveRoundContext";
 import { buildPlayerRows, type ScoreEdits } from "@/lib/projector/buildPlayerRows";
@@ -62,6 +63,7 @@ function ProjectorTool({
 
   // "Matchup adjustment" (on by default, remembered in this browser).
   const [matchupOn, setMatchupOn] = useMatchupSetting();
+  const [includeLastSeason] = useIncludeLastSeason();
 
   // Scores typed in (round -> score). They win in every mode, are marked
   // as edited, and are cleared by picking a mode or another player.
@@ -71,19 +73,20 @@ function ProjectorTool({
     SeasonProjectionRow[]
   >(() =>
     calculateProjectionRows(
-      buildPlayerRows(selectedPlayer, "projected", {}, { matchup: matchupOn }),
+      buildPlayerRows(selectedPlayer, "projected", {}, { matchup: matchupOn, includeLastSeason }),
       selectedPlayer,
     ),
   );
 
-  // Rebuild when the switch changes (including the saved value loading);
-  // edits are kept.
-  const [rowsMatchup, setRowsMatchup] = useState(matchupOn);
-  if (rowsMatchup !== matchupOn) {
-    setRowsMatchup(matchupOn);
+  // Rebuild when either setting changes (including the saved values
+  // loading); edits are kept.
+  const settings = `${matchupOn}:${includeLastSeason}`;
+  const [rowsSettings, setRowsSettings] = useState(settings);
+  if (rowsSettings !== settings) {
+    setRowsSettings(settings);
     setSeasonRows(
       calculateProjectionRows(
-        buildPlayerRows(selectedPlayer, projectionMode, edits, { matchup: matchupOn }),
+        buildPlayerRows(selectedPlayer, projectionMode, edits, { matchup: matchupOn, includeLastSeason }),
         selectedPlayer,
       ),
     );
@@ -112,7 +115,7 @@ function ProjectorTool({
       player,
       projectionMode,
       {},
-      { matchup: matchupOn },
+      { matchup: matchupOn, includeLastSeason },
     );
 
     setEdits({});
@@ -131,7 +134,7 @@ function ProjectorTool({
 
     setSeasonRows(
       calculateProjectionRows(
-        buildPlayerRows(selectedPlayer, mode, {}, { matchup: matchupOn }),
+        buildPlayerRows(selectedPlayer, mode, {}, { matchup: matchupOn, includeLastSeason }),
         selectedPlayer,
       ),
     );
@@ -147,7 +150,7 @@ function ProjectorTool({
 
     setSeasonRows(
       calculateProjectionRows(
-        buildPlayerRows(selectedPlayer, projectionMode, nextEdits, { matchup: matchupOn }),
+        buildPlayerRows(selectedPlayer, projectionMode, nextEdits, { matchup: matchupOn, includeLastSeason }),
         selectedPlayer,
       ),
     );

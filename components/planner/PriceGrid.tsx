@@ -19,15 +19,19 @@ import type { Player } from "@/types/player";
 export default function PriceGrid({
   players,
   projector,
+  firstRound: firstShown,
   lastRound,
   overrides,
   onOverride,
   onReset,
   matchupOn,
   onMatchupChange,
+  includeLastSeason = true,
 }: {
   players: Player[];
   projector: PriceProjector;
+  /** First round shown in the plan (default the engine's first; skips an empty Round 0). */
+  firstRound?: number;
   /** Last round shown in the plan. */
   lastRound: number;
   overrides: Record<number, Record<number, number>>;
@@ -36,11 +40,14 @@ export default function PriceGrid({
   /** "Matchup adjustment" switch (shown in this view). */
   matchupOn: boolean;
   onMatchupChange: (on: boolean) => void;
+  /** Fixture Difficulty's "Include last season" setting (useIncludeLastSeason). */
+  includeLastSeason?: boolean;
 }) {
   const completedRound = projector.firstRound - 1;
+  const startRound = Math.max(projector.firstRound, firstShown ?? projector.firstRound);
   const rounds = Array.from(
-    { length: lastRound - projector.firstRound + 1 },
-    (_, i) => projector.firstRound + i,
+    { length: lastRound - startRound + 1 },
+    (_, i) => startRound + i,
   );
 
   const overrideCount = Object.values(overrides).reduce(
@@ -109,7 +116,7 @@ export default function PriceGrid({
 
               {/* The opponent and the adjustment in this score (not for overrides or debutants). */}
               {!cell.onBye && matchupOn && !overridden && !isPreDebutRookie(player, completedRound) && (() => {
-                const matchup = currentMatchup(player, round);
+                const matchup = currentMatchup(player, round, includeLastSeason);
                 return matchup ? (
                   <div className="mt-0.5 text-xs tabular-nums text-slate-400" title={`Matchup adjustment against ${matchup.opponent}`}>
                     {matchup.homeAway === "A" ? "@" : ""}

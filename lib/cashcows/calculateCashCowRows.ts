@@ -148,8 +148,11 @@ export function calculateCashCowRow(
   scoreOverrides: CashCowScoreOverrides = {},
   /** Round estimates, e.g. with live scores applied (useLiveRoundContext). */
   contexts?: Map<number, ScaledRoundContext>,
-  /** Add the matchup adjustment in Projected mode (the shared switch; default off). */
-  { matchup = false }: { matchup?: boolean } = {},
+  /**
+   * Add the matchup adjustment in Projected mode (the shared switch;
+   * default off), with Fixture Difficulty's "Include last season" setting.
+   */
+  { matchup = false, includeLastSeason = true }: { matchup?: boolean; includeLastSeason?: boolean } = {},
 ): CashCowRow | null {
   // Who is listed: see lib/cashcows/eligibility.ts.
   if (!isCashCowEligible(player)) {
@@ -162,7 +165,7 @@ export function calculateCashCowRow(
     player,
     mode,
     {},
-    { matchup },
+    { matchup, includeLastSeason },
   );
 
   const rowsWithOverrides =
@@ -283,7 +286,7 @@ export function calculateCashCowRows(
   mode: ProjectionMode,
   scoreOverrides: CashCowScoreOverrides = {},
   contexts?: Map<number, ScaledRoundContext>,
-  options: { matchup?: boolean } = {},
+  options: { matchup?: boolean; includeLastSeason?: boolean } = {},
 ): CashCowRow[] {
   return players
     .map((player) =>
