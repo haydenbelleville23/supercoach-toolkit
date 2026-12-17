@@ -10,6 +10,7 @@
     "dev:r10": "node scripts/dev.mjs --round 10",
     "dev:live": "node scripts/dev.mjs --live",
     "dev:2027": "node scripts/dev.mjs --season 2027",
+    "prebuild": "node scripts/copy-ocr-assets.mjs",
     "build": "set NODE_OPTIONS=--max-old-space-size=8192 && next build",
     "start": "next start",
     "lint": "eslint",
@@ -37,14 +38,17 @@
     "build:players:complete": "node scripts/buildPlayersDataset.mjs",
     "build:players:normalised": "node --no-warnings scripts/build-players-normalised.ts",
     "backtest:prior-season": "node --no-warnings scripts/backtest-prior-season.ts",
-    "test:season2027": "node scripts/test-season2027.mjs"
+    "test:season2027": "node scripts/test-season2027.mjs",
+    "postinstall": "node scripts/copy-ocr-assets.mjs"
   },
   "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
     "@vercel/analytics": "^2.0.1",
     "lucide-react": "^1.25.0",
     "next": "16.4.6",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

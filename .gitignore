@@ -72,3 +72,6 @@ data/players-cf.json
 /data/20[3-9][0-9]/player-details/
 /data/202[7-9]/players-complete.json
 /data/20[3-9][0-9]/players-complete.json
+
+# OCR engine and language data, copied from node_modules (scripts/copy-ocr-assets.mjs)
+/public/ocr/

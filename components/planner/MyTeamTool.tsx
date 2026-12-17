@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 
 import AvailabilityBadge from "@/components/ui/AvailabilityBadge";
 import AvailabilitySampleNotice from "@/components/ui/AvailabilitySampleNotice";
@@ -51,6 +51,11 @@ import {
   teamPlayersById,
 } from "./plannerData";
 
+// Import from screenshot or text: its code (and the OCR reader it loads
+// later) is fetched only when the dialog is opened. React's lazy, not
+// next/dynamic, so no loader is added to the chunks every page shares.
+const ImportTeamDialog = lazy(() => import("./teamImport/ImportTeamDialog"));
+
 const SLOT_ORDER: SlotPosition[] = ["DEF", "MID", "RUC", "FWD", "FLEX"];
 
 function pinValue(pin: SquadEntry["pin"]): string {
@@ -70,6 +75,22 @@ export default function MyTeamTool() {
   const team = useMyTeam();
   const [rookiePosition, setRookiePosition] = useState<Position>("MID");
   const [rookieTeam, setRookieTeam] = useState("");
+  const [importing, setImporting] = useState(false);
+
+  const importButton = (
+    <button
+      type="button"
+      onClick={() => setImporting(true)}
+      className="rounded-lg border border-violet-500/50 px-3 py-2 text-sm font-semibold text-violet-200 hover:border-violet-400 hover:text-white"
+    >
+      Import from screenshot
+    </button>
+  );
+  const importDialog = importing && (
+    <Suspense fallback={null}>
+      <ImportTeamDialog team={team} onClose={() => setImporting(false)} />
+    </Suspense>
+  );
 
   // Real players plus this team's "Rookie (TBC)" placeholders.
   const playersById = useMemo(() => teamPlayersById(team), [team]);
@@ -128,7 +149,11 @@ export default function MyTeamTool() {
           Start a new team
         </button>
 
-        <TeamFileControls team={null} />
+        <div className="flex flex-wrap items-center gap-2">
+          {importButton}
+          <TeamFileControls team={null} />
+        </div>
+        {importDialog}
       </section>
     );
   }
@@ -402,7 +427,11 @@ export default function MyTeamTool() {
       </section>
 
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
-        <TeamFileControls team={team} />
+        <div className="flex flex-wrap items-center gap-2">
+          {importButton}
+          <TeamFileControls team={team} />
+        </div>
+        {importDialog}
 
         {startingMissing ? (
           // Blocked until cash, trades and boosts are set: no link, and the reason beside it.
