@@ -1,5 +1,6 @@
-import { CURRENT_COMPLETED_ROUND, FINAL_ROUND, SEASON_YEAR } from "@/data/season";
-import { getTeamFixture } from "@/lib/fixtures";
+import { CURRENT_COMPLETED_ROUND, FINAL_ROUND, IS_PRESEASON, SEASON_YEAR } from "@/data/season";
+import { getFixtures, getTeamFixture } from "@/lib/fixtures";
+import { preseasonKPath } from "@/lib/priceEngine/lastSeasonK";
 import { anchorForFirstRound, parseSnapshotAnchor, type SnapshotAnchor } from "@/lib/newSeason/anchor";
 import { priorSeasonPoolAverage, priorSeasonProjection } from "@/lib/planner/projectScore";
 import { getBaseMagicNumberOrLatest } from "@/lib/priceEngine/baseMagicNumber";
@@ -45,6 +46,10 @@ export function anchorSource(): { source: "snapshot" | "players"; snapshot: stri
  * Launch day: the first round's anchor is the latest snapshot's pool total
  * when its prices are current (else the players' own total), and returning
  * players who haven't played are assumed to score last season's projection.
+ *
+ * Preseason (no round completed): k follows last season's actual k for the
+ * same week of the season (preseasonK), since nobody can know yet who will
+ * play. From the first completed round, k comes from the estimate again.
  */
 export function getScaledRoundContexts(): Map<number, ScaledRoundContext> {
   if (cachedContexts === null) {
@@ -65,6 +70,7 @@ export function getScaledRoundContexts(): Map<number, ScaledRoundContext> {
       teamHasGame: (team, round) => getTeamFixture(team, round) !== null,
       anchorTotal: anchorForFirstRound(SEASON_SNAPSHOT, firstRound),
       fallbackScore: (player) => priorSeasonProjection(player, pool),
+      ...(IS_PRESEASON ? { fixedK: preseasonK() } : {}),
     });
   }
 
@@ -80,4 +86,10 @@ export function getScaledRoundEstimate(
   return context
     ? { k: context.k, effectiveMagicNumber: context.effectiveMagicNumber }
     : null;
+}
+
+/** Last season's k by week, lined up from this season's first round with a fixture. */
+export function preseasonK(): Map<number, number> {
+  const rounds = getFixtures().map((fixture) => fixture.round);
+  return rounds.length === 0 ? new Map() : preseasonKPath(SEASON_YEAR, Math.min(...rounds), FINAL_ROUND);
 }
