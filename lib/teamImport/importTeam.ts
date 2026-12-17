@@ -1,6 +1,6 @@
 import { buildPool, matchReads, type PoolPlayer } from "./match";
 import { parseSource, textToSource } from "./parse";
-import type { Confidence, ImportResult, SourceResult, SuggestedCash, TextSource, TileMatch } from "./types";
+import type { Confidence, ImportResult, SourceResult, SuggestedCash, TextSource, TileMatch, TileOrigin } from "./types";
 
 import type { Player } from "@/types/player";
 
@@ -37,6 +37,33 @@ export function importSource(source: TextSource, pool: PoolPlayer[]): SourceResu
   return { label: source.label, looksLikeSquad: real.length >= MIN_TILES, tiles, cash, rawHints };
 }
 
+const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
+
+/**
+ * Reading order of a source's tiles: with OCR boxes, top to bottom in rows
+ * (tiles whose tops are within about half a tile of each other), then left
+ * to right; for pasted text, the order read. Tiles of an image with no box
+ * get no order (the review falls back to price).
+ */
+export function readingOrder(tiles: TileMatch[], fromImage: boolean): (number | null)[] {
+  if (!fromImage) return tiles.map((_, i) => i);
+  const boxed = tiles.map((t, i) => ({ i, box: t.read.box })).filter((t) => t.box);
+  const height = median(boxed.map((t) => t.box!.y1 - t.box!.y0)) || 1;
+  const byTop = [...boxed].sort((a, b) => a.box!.y0 - b.box!.y0);
+  const rows: (typeof boxed)[] = [];
+  for (const t of byTop) {
+    const row = rows[rows.length - 1];
+    if (row && t.box!.y0 - row[0].box!.y0 < height * 0.6) row.push(t);
+    else rows.push([t]);
+  }
+  const order: (number | null)[] = tiles.map(() => null);
+  rows.flatMap((row) => row.sort((a, b) => a.box!.x0 - b.box!.x0)).forEach((t, rank) => (order[t.i] = rank));
+  return order;
+}
+
+const earlier = (a: TileOrigin | undefined, b: TileOrigin | undefined) =>
+  !a ? b : !b ? a : a.input !== b.input ? (a.input < b.input ? a : b) : (b.order ?? Infinity) < (a.order ?? Infinity) ? b : a;
+
 /**
  * One input per screenshot or text block (1 to 3). A screenshot may be
  * several OCR passes (different image preparations): give them as an
@@ -46,7 +73,13 @@ export function importTeam(inputs: (TextSource | string | TextSource[])[], optio
   if (inputs.length < 1 || inputs.length > 3) throw new Error("Give 1 to 3 screenshots or text blocks.");
   const pool = options.pool ?? buildPool(options.players, options.previousPlayers);
   const sources = inputs.flatMap((input, i) =>
-    (Array.isArray(input) ? input : [typeof input === "string" ? textToSource(input, `Text ${i + 1}`) : input]).map((s) => importSource(s, pool)),
+    (Array.isArray(input) ? input : [typeof input === "string" ? textToSource(input, `Text ${i + 1}`) : input]).map((s) => {
+      const result = importSource(s, pool);
+      const fromImage = s.imageWidth !== undefined || s.lines.some((l) => l.words.some((w) => w.box));
+      const order = readingOrder(result.tiles, fromImage);
+      result.tiles = result.tiles.map((t, k) => ({ ...t, origin: { input: i + 1, fromImage, order: order[k] } }));
+      return result;
+    }),
   );
 
   const warnings: string[] = [];
@@ -68,11 +101,14 @@ export function importTeam(inputs: (TextSource | string | TextSource[])[], optio
         continue;
       }
       const existing = byPlayer.get(tile.best.key);
+      // Listed where it was first seen (image 1 before image 2), whichever read is kept.
+      if (existing) existing.origin = earlier(existing.origin, tile.origin);
       if (!existing || RANK[tile.confidence] > RANK[existing.confidence] || (RANK[tile.confidence] === RANK[existing.confidence] && tile.best.score > existing.best!.score)) {
         // Keep the layout hints either read had.
         const merged: TileMatch = {
           ...tile,
           read: { ...tile.read, line: tile.read.line ?? existing?.read.line, bench: tile.read.bench ?? existing?.read.bench },
+          origin: earlier(existing?.origin, tile.origin),
         };
         byPlayer.set(tile.best.key, merged);
       }

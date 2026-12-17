@@ -78,6 +78,21 @@ export interface TileMatch {
   alternatives: Candidate[];
   /** Why it isn't high (for the report; no names). */
   reasons: string[];
+  /** Where it was first read (set by importTeam). */
+  origin?: TileOrigin;
+}
+
+/** Which input a tile came from and where it sits in it. */
+export interface TileOrigin {
+  /** 1-based input number (screenshot or text block). */
+  input: number;
+  /** A screenshot (OCR) rather than pasted text. */
+  fromImage: boolean;
+  /**
+   * Reading position in that input: top to bottom, then left to right
+   * (OCR boxes), or the pasted order. Null when neither is known.
+   */
+  order: number | null;
 }
 
 export interface SuggestedCash {

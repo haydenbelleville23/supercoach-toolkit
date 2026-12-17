@@ -23,8 +23,10 @@ import {
   noSquadFound,
   removeRow,
   reviewState,
+  groupRows,
   STATUS_LABEL,
   type ReviewRow,
+  type SetAsideItem,
 } from "@/lib/teamImport/review";
 import { createImageImport, importFromText, type ImageImport } from "@/lib/teamImport/runImport";
 import type { ReaderStage } from "@/lib/teamImport/screenshotReader";
@@ -67,13 +69,24 @@ const button =
 const primary =
   "rounded-lg bg-violet-500 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-40";
 
-export default function ImportTeamDialog({ team, onClose }: { team: MyTeam | null; onClose: () => void }) {
+export type ImportTab = Tab;
+
+export default function ImportTeamDialog({
+  team,
+  onClose,
+  initialTab = "screenshots",
+}: {
+  team: MyTeam | null;
+  onClose: () => void;
+  initialTab?: Tab;
+}) {
   const titleId = useId();
-  const [tab, setTab] = useState<Tab>("screenshots");
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [files, setFiles] = useState<File[]>([]);
   const [text, setText] = useState("");
   const [phase, setPhase] = useState<Phase>({ kind: "input", error: null });
   const [rows, setRows] = useState<ReviewRow[]>([]);
+  const [setAside, setSetAside] = useState<SetAsideItem[]>([]);
   const [cash, setCash] = useState<number | null>(null);
   const [readCash, setReadCash] = useState<number | null>(null);
   const [trades, setTrades] = useState<number | null>(null);
@@ -97,7 +110,9 @@ export default function ImportTeamDialog({ team, onClose }: { team: MyTeam | nul
   };
 
   const showResult = (result: ImportResult) => {
-    setRows(buildReview(result));
+    const review = buildReview(result);
+    setRows(review.rows);
+    setSetAside(review.setAside);
     setCash(result.cash?.value ?? null);
     setReadCash(result.cash?.value ?? null);
     setTrades(null);
@@ -173,7 +188,7 @@ export default function ImportTeamDialog({ team, onClose }: { team: MyTeam | nul
       >
         <header className="flex items-center justify-between gap-3 border-b border-slate-800 px-5 py-3">
           <h2 id={titleId} className="text-lg font-semibold">
-            Import team
+            Import your team
           </h2>
           <button type="button" className="text-sm text-slate-400 hover:text-white" onClick={close}>
             Cancel
@@ -201,6 +216,8 @@ export default function ImportTeamDialog({ team, onClose }: { team: MyTeam | nul
               result={phase.result}
               rows={rows}
               setRows={setRows}
+              setAside={setAside}
+              setSetAside={setSetAside}
               cash={cash}
               readCash={readCash}
               setCash={setCash}
@@ -392,10 +409,22 @@ function InputStep({
   );
 }
 
+
+/** Positions and price for a row: this season's player, or last season's read. */
+function rowInfo(row: ReviewRow): { player: Player | null; positions: string[]; price: number } {
+  const player = row.playerId === null ? null : plannerPlayersById.get(row.playerId) ?? null;
+  return { player, positions: player?.positions ?? row.previous?.positions ?? [], price: player?.price ?? 0 };
+}
+
+const imageLabel = (origin: ReviewRow["origin"]) => (origin?.fromImage ? `Image ${origin.input}` : null);
+const rowDomId = (rowId: string) => `import-row-${rowId}`;
+
 function ReviewStep({
   result,
   rows,
   setRows,
+  setAside,
+  setSetAside,
   cash,
   readCash,
   setCash,
@@ -409,6 +438,8 @@ function ReviewStep({
   result: ImportResult;
   rows: ReviewRow[];
   setRows: (rows: ReviewRow[]) => void;
+  setAside: SetAsideItem[];
+  setSetAside: (items: SetAsideItem[]) => void;
   cash: number | null;
   readCash: number | null;
   setCash: (value: number | null) => void;
@@ -425,10 +456,14 @@ function ReviewStep({
     isValidStartingValue("boostsRemaining", boosts);
   const state = reviewState(rows, valuesValid);
   const chosen = useMemo(
-    () => [...new Set(rows.flatMap((r) => (r.playerId === null ? [] : [r.playerId])))].map((id) => plannerPlayersById.get(id)!).filter(Boolean),
+    () =>
+      [...new Set(rows.flatMap((r) => (r.playerId === null ? [] : [r.playerId])))]
+        .map((id) => plannerPlayersById.get(id))
+        .filter((p): p is Player => !!p),
     [rows],
   );
   const chosenIds = useMemo(() => new Set(chosen.map((p) => p.id)), [chosen]);
+  const { groups, flexMissing } = useMemo(() => groupRows(rows, rowInfo), [rows]);
   const squadProblems = useMemo(
     () =>
       state.count >= SQUAD_SIZE
@@ -437,7 +472,17 @@ function ReviewStep({
     [chosen, state.count],
   );
   const notSquad = noSquadFound(result);
-  const unreadable = result.unmatched.length;
+  // The first row still to check, in the order shown.
+  const firstIssue = groups.flatMap((g) => g.rows).find((r) => !r.resolved);
+
+  const jumpToFirst = () => {
+    if (!firstIssue) return;
+    const el = document.getElementById(rowDomId(firstIssue.rowId));
+    el?.scrollIntoView?.({ block: "center" });
+    el?.focus();
+  };
+
+  const add = (playerId: number, from?: Parameters<typeof addRow>[2]) => setRows(addRow(rows, playerId, from));
 
   return (
     <div className="space-y-4">
@@ -458,42 +503,107 @@ function ReviewStep({
                 {s.label ?? "One input"} doesn&apos;t look like a squad screenshot.
               </p>
             ))}
-        {unreadable > 0 && (
-          <p className="text-xs text-slate-400">
-            {unreadable} more tile{unreadable === 1 ? "" : "s"} couldn&apos;t be matched to a player.
-          </p>
-        )}
       </section>
 
-      {rows.length > 0 && (
-        <ul aria-label="Players found" className="divide-y divide-slate-800 rounded-xl border border-slate-800">
-          {rows.map((row) => (
-            <ReviewRowItem
-              key={row.rowId}
-              row={row}
-              duplicate={row.playerId !== null && state.duplicates.includes(row.playerId)}
-              onAccept={() => setRows(acceptRow(rows, row.rowId))}
-              onChange={(id) => setRows(changeRow(rows, row.rowId, id))}
-              onRemove={() => setRows(removeRow(rows, row.rowId))}
-            />
-          ))}
-        </ul>
+      {state.unresolved > 0 && (
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-sm font-semibold text-amber-300">{state.unresolved} to check</p>
+          <button type="button" className={button} onClick={jumpToFirst}>
+            Go to first
+          </button>
+        </div>
       )}
 
-      <div className="flex">
-        <PlayerSelect
-          idPrefix="import-add"
-          label="Add a player"
-          placeholder="Add a player: search by name or team"
-          players={plannerPlayers}
-          value={null}
-          excludeIds={chosenIds}
-          priceFor={(p) => p.price}
-          keepOpenAfterSelect
-          nameVariant={PAGE_NAME_VARIANT.myTeam}
-          onSelect={(p) => setRows(addRow(rows, p.id))}
-        />
-      </div>
+      {rows.length > 0 &&
+        groups.map((group) => {
+          const short = group.count < group.expected;
+          const headerId = `import-group-${group.line}`;
+          return (
+            <section key={group.line} aria-labelledby={headerId}>
+              <h3 id={headerId} className={`flex flex-wrap items-baseline gap-x-2 text-sm font-semibold ${group.note ? "text-amber-300" : "text-slate-200"}`}>
+                <span>
+                  {group.title} {group.count} of {group.expected}
+                </span>
+                {group.holdsFlex && <span className="text-xs font-normal text-slate-400">(includes the flex)</span>}
+                {group.note && <span className="text-xs font-normal">{group.note}</span>}
+              </h3>
+              <ul aria-label={group.title} className="mt-1 divide-y divide-slate-800 rounded-xl border border-slate-800">
+                {group.rows.map((row) => (
+                  <ReviewRowItem
+                    key={row.rowId}
+                    row={row}
+                    duplicate={row.playerId !== null && state.duplicates.includes(row.playerId)}
+                    onAccept={() => setRows(acceptRow(rows, row.rowId))}
+                    onChange={(id) => setRows(changeRow(rows, row.rowId, id))}
+                    onRemove={() => setRows(removeRow(rows, row.rowId))}
+                  />
+                ))}
+                {group.rows.length === 0 && <li className="px-3 py-2 text-sm text-slate-400">None yet.</li>}
+              </ul>
+              {short && (
+                <div className="mt-2 flex">
+                  <PlayerSelect
+                    idPrefix={`import-add-${group.line}`}
+                    label={`Add a player to ${group.title}`}
+                    placeholder={`Add a player (${group.line})`}
+                    players={plannerPlayers.filter((p) => p.positions.includes(group.line))}
+                    value={null}
+                    excludeIds={chosenIds}
+                    priceFor={(p) => p.price}
+                    keepOpenAfterSelect
+                    nameVariant={PAGE_NAME_VARIANT.myTeam}
+                    onSelect={(p) => add(p.id)}
+                  />
+                </div>
+              )}
+            </section>
+          );
+        })}
+
+      {rows.length > 0 && flexMissing && (
+        <section aria-labelledby="import-group-flex">
+          <h3 id="import-group-flex" className="flex flex-wrap items-baseline gap-x-2 text-sm font-semibold text-amber-300">
+            <span>Flex 0 of 1</span>
+            <span className="text-xs font-normal">1 missing</span>
+          </h3>
+          <div className="mt-2 flex">
+            <PlayerSelect
+              idPrefix="import-add-flex"
+              label="Add a player as the flex"
+              placeholder="Add a player (any position)"
+              players={plannerPlayers}
+              value={null}
+              excludeIds={chosenIds}
+              priceFor={(p) => p.price}
+              nameVariant={PAGE_NAME_VARIANT.myTeam}
+              onSelect={(p) => add(p.id)}
+            />
+          </div>
+        </section>
+      )}
+
+      {setAside.length > 0 && (
+        <section aria-labelledby="import-group-aside">
+          <h3 id="import-group-aside" className="text-sm font-semibold text-slate-200">
+            Set aside {setAside.length}
+          </h3>
+          <p className="text-xs text-slate-400">Extra matches beyond 31, and lines that matched nobody. Not in the team unless you add them.</p>
+          <ul aria-label="Set aside" className="mt-1 divide-y divide-slate-800 rounded-xl border border-slate-800">
+            {setAside.map((item) => (
+              <SetAsideRow
+                key={item.itemId}
+                item={item}
+                excludeIds={chosenIds}
+                onAdd={(playerId) => {
+                  add(playerId, { status: item.kind === "extra" ? "doubtful" : "check", origin: item.origin, readAs: item.readAs });
+                  setSetAside(setAside.filter((i) => i.itemId !== item.itemId));
+                }}
+                onIgnore={() => setSetAside(setAside.filter((i) => i.itemId !== item.itemId))}
+              />
+            ))}
+          </ul>
+        </section>
+      )}
 
       {(state.duplicates.length > 0 || squadProblems.length > 0) && (
         <section role="status" className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-100">
@@ -548,7 +658,7 @@ function ReviewRowItem({
   onRemove: () => void;
 }) {
   const [searching, setSearching] = useState(false);
-  const player = row.playerId === null ? null : plannerPlayersById.get(row.playerId) ?? null;
+  const { player, positions } = rowInfo(row);
   const name = player?.name ?? row.previous?.name ?? "Unknown player";
   const options = [row.playerId, ...row.alternatives]
     .filter((id): id is number => id !== null)
@@ -556,30 +666,50 @@ function ReviewRowItem({
     .map((id) => plannerPlayersById.get(id))
     .filter((p): p is Player => !!p);
   const statusText = row.status === "notInList" ? `Not in the ${PLANNER_SEASON} list` : STATUS_LABEL[row.status];
-  const tone = row.resolved
-    ? "bg-emerald-500/20 text-emerald-200"
-    : row.status === "check"
+  const flagged = row.status !== "good";
+  const open = !row.resolved;
+  const tone = !flagged
+    ? "bg-emerald-500/15 text-emerald-200"
+    : open
       ? "bg-amber-500/20 text-amber-200"
-      : "bg-red-500/20 text-red-200";
+      : "bg-slate-700 text-slate-200";
+  const image = imageLabel(row.origin);
 
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5" data-status={row.status}>
+    <li
+      id={rowDomId(row.rowId)}
+      tabIndex={-1}
+      data-status={row.status}
+      data-resolved={row.resolved}
+      className={`flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 pr-3 outline-none focus:bg-slate-800/60 ${
+        open ? "border-l-4 border-amber-400 pl-2" : "pl-3"
+      }`}
+    >
       <div className="flex min-w-[12rem] flex-1 items-center gap-2.5">
         <TeamChip team={player?.team ?? row.previous?.team ?? ""} />
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold">
-            {name}
-            {duplicate && <span className="ml-1.5 text-xs font-normal text-amber-300">(listed twice)</span>}
+          <p className="flex flex-wrap items-center gap-1.5 font-semibold">
+            <span>{name}</span>
+            {positions.length > 1 && (
+              <span className="rounded bg-slate-700 px-1 text-xs font-semibold text-slate-100">{positions.join("/")}</span>
+            )}
+            {duplicate && <span className="text-xs font-normal text-amber-300">(listed twice)</span>}
           </p>
           <p className="text-xs text-slate-400">
             {player
               ? `${player.team || "No team"} · ${player.positions.join("/")} · ${formatMoney(player.price)}`
               : `${row.previous?.team ?? ""} · last season only`}
+            {image && ` · ${image}`}
           </p>
+          {flagged && row.readAs && (
+            <p className="truncate text-xs text-slate-400">
+              Read as &ldquo;{row.readAs}&rdquo;
+            </p>
+          )}
         </div>
         <span className={`shrink-0 rounded px-1.5 py-0.5 text-xs font-semibold ${tone}`}>
           {statusText}
-          {row.resolved && row.status !== "good" ? " · OK" : ""}
+          {row.resolved && flagged ? " · OK" : ""}
         </span>
       </div>
 
@@ -620,7 +750,7 @@ function ReviewRowItem({
             <option value="other">Other player…</option>
           </select>
         )}
-        {!row.resolved && row.playerId !== null && (
+        {open && row.playerId !== null && (
           <button type="button" onClick={onAccept} className="rounded-lg border border-emerald-500/50 px-2.5 py-1.5 text-xs font-semibold text-emerald-200">
             Accept
           </button>
@@ -632,6 +762,73 @@ function ReviewRowItem({
           className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300 hover:text-white"
         >
           Remove
+        </button>
+      </div>
+    </li>
+  );
+}
+
+function SetAsideRow({
+  item,
+  excludeIds,
+  onAdd,
+  onIgnore,
+}: {
+  item: SetAsideItem;
+  excludeIds: ReadonlySet<number>;
+  onAdd: (playerId: number) => void;
+  onIgnore: () => void;
+}) {
+  const [picking, setPicking] = useState(false);
+  const player = item.playerId === null ? null : plannerPlayersById.get(item.playerId) ?? null;
+  const image = imageLabel(item.origin);
+  const title = player?.name ?? item.previousName ?? `“${item.readAs}”`;
+
+  return (
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5" data-kind={item.kind}>
+      <div className="min-w-[12rem] flex-1">
+        <p className="font-semibold">{title}</p>
+        <p className="text-xs text-slate-400">
+          {player
+            ? `${player.team} · ${player.positions.join("/")} · ${formatMoney(player.price)} · Extra match`
+            : item.kind === "extra"
+              ? `Not in the ${PLANNER_SEASON} list`
+              : "Matched nobody"}
+          {image && ` · ${image}`}
+        </p>
+        {item.kind === "extra" && (
+          <p className="truncate text-xs text-slate-400">
+            Read as &ldquo;{item.readAs}&rdquo;
+          </p>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {picking ? (
+          <div className="flex w-64">
+            <PlayerSelect
+              idPrefix={`import-aside-${item.itemId}`}
+              label={`Player for ${title}`}
+              placeholder="Search by name or team"
+              players={plannerPlayers}
+              value={null}
+              excludeIds={excludeIds}
+              autoFocus
+              priceFor={(p) => p.price}
+              nameVariant={PAGE_NAME_VARIANT.myTeam}
+              onSelect={(p) => onAdd(p.id)}
+            />
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => (player && !excludeIds.has(player.id) ? onAdd(player.id) : setPicking(true))}
+            className="rounded-lg border border-emerald-500/50 px-2.5 py-1.5 text-xs font-semibold text-emerald-200"
+          >
+            Add to team
+          </button>
+        )}
+        <button type="button" onClick={onIgnore} className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300 hover:text-white">
+          Ignore
         </button>
       </div>
     </li>

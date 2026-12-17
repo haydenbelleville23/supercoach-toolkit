@@ -34,7 +34,7 @@ import { saveMyTeam } from "@/lib/planner/useMyTeam";
 import { createImageImport, importFromText } from "@/lib/teamImport/runImport";
 import type { ImportResult } from "@/lib/teamImport/types";
 
-import { result, tile, validSquad } from "./helpers";
+import { at, realPlayers, result, tile, validSquad } from "./helpers";
 
 const squad = validSquad();
 
@@ -64,40 +64,139 @@ function setValues(cash = "100000", trades = "30", boosts = "3") {
   fireEvent.change(screen.getByLabelText(/Boosts remaining/), { target: { value: boosts } });
 }
 
-const rowStatuses = () =>
-  within(screen.getByRole("list", { name: "Players found" }))
-    .getAllByRole("listitem")
-    .map((li) => li.getAttribute("data-status"));
+const group = (title: string) => within(screen.getByRole("list", { name: title }));
+const namesIn = (title: string) =>
+  group(title)
+    .queryAllByRole("listitem")
+    .map((li) => li.querySelector("p span")?.textContent);
+const ofLine = (line: string) => squad.filter((p) => p.positions[0] === line);
 
-describe("Import team dialog", () => {
-  it("opens from My Team with both tabs and the privacy line", async () => {
-    render(<MyTeamTool />);
-    fireEvent.click(screen.getByRole("button", { name: "Import from screenshot" }));
-    expect(await screen.findByRole("dialog", { name: "Import team" })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Screenshots" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tab", { name: "Paste text" })).toBeInTheDocument();
-    expect(screen.getByText(PRIVACY_LINE)).toBeInTheDocument();
-    // The existing file import stays.
+describe("My Team: import first", () => {
+  it("no team: 'Start here' card at the top with both buttons; file Export, Import and Clear stay at the bottom", async () => {
+    const { container } = render(<MyTeamTool />);
+    const card = screen.getByRole("region", { name: "Start here: import your team" });
+    expect(within(card).getByRole("button", { name: "From screenshots" })).toBeInTheDocument();
+    expect(within(card).getByText(PRIVACY_LINE)).toBeInTheDocument();
+    // First thing on the page.
+    expect(container.querySelector("section")).toBe(card);
+    expect(container.innerHTML).not.toMatch(/bg-(blue|sky)-/);
     expect(screen.getByRole("button", { name: "Import team" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Export team" })).toBeInTheDocument();
+
+    fireEvent.click(within(card).getByRole("button", { name: "Paste text" }));
+    expect(await screen.findByRole("dialog", { name: "Import your team" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Paste text" })).toHaveAttribute("aria-selected", "true");
   });
 
-  it("lists Check and Doubtful (and not-on-the-list) players first", async () => {
-    const goods = squad.slice(0, 28).map((p) => tile(p, "high"));
+  it("a saved squad of 31: a slim 'Re-import your team' row that opens the same dialog", async () => {
+    saveMyTeam({ ...createEmptyTeam(2026, PLANNER_COMPLETED_ROUND), players: squad.map((p) => ({ id: p.id, pin: null })) });
+    vi.mocked(saveMyTeam).mockClear();
+    const { container } = render(<MyTeamTool />);
+    expect(screen.queryByRole("heading", { name: "Start here: import your team" })).not.toBeInTheDocument();
+    const row = screen.getByRole("region", { name: "Re-import your team" });
+    expect(container.querySelector("section")).toBe(row);
+    fireEvent.click(within(row).getByRole("button", { name: "Re-import your team" }));
+    expect(await screen.findByRole("dialog", { name: "Import your team" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Screenshots" })).toHaveAttribute("aria-selected", "true");
+    // The bottom controls are still there, including Clear team for a saved team.
+    expect(screen.getByRole("button", { name: "Clear team" })).toBeInTheDocument();
+  });
+});
+
+describe("Import team dialog: team order", () => {
+  it("groups by line with counts, the flex in its own line, in reading order across images; status doesn't reorder", async () => {
+    const def = ofLine("DEF");
+    // Defenders read out of list order: image 2 first in the list, then image 1 by position.
+    const players = [
+      tile(def[0], "high", [], false, at(2, 0)),
+      tile(def[1], "check", [def[2]], false, at(1, 9)),
+      tile(def[2], "high", [], false, at(1, 3)),
+      ...def.slice(3).map((p, i) => tile(p, "high", [], false, at(1, 20 + i))),
+      ...squad.filter((p) => p.positions[0] !== "DEF").map((p, i) => tile(p, "high", [], false, at(1, 40 + i))),
+    ];
+    await showResult(result({ players }));
+    expect(screen.getByRole("heading", { name: /^Defenders 8 of 8/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^Midfielders 12 of 12/ })).toHaveTextContent("includes the flex");
+    expect(screen.getByRole("heading", { name: /^Rucks 3 of 3/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^Forwards 8 of 8/ })).toBeInTheDocument();
+    expect(namesIn("Defenders")).toEqual([def[2], def[1], ...def.slice(3), def[0]].map((p) => p.name));
+    // The source image is on each row.
+    const firstDef = group("Defenders").getAllByRole("listitem")[0];
+    expect(firstDef).toHaveTextContent("Image 1");
+    expect(group("Defenders").getAllByRole("listitem")[7]).toHaveTextContent("Image 2");
+  });
+
+  it("a short line turns amber with a note and a picker for that position; a full line has none", async () => {
+    const fwd = ofLine("FWD");
+    await showResult(result({ players: squad.filter((p) => p !== fwd[0]).map((p) => tile(p, "high")) }));
+    const heading = screen.getByRole("heading", { name: /^Forwards 7 of 8/ });
+    expect(heading).toHaveTextContent("1 missing");
+    expect(heading).toHaveClass("text-amber-300");
+    expect(screen.getByRole("combobox", { name: "Add a player to Forwards" })).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Add a player to Defenders" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^Defenders 8 of 8/ })).not.toHaveClass("text-amber-300");
+  });
+
+  it("a dual-position player sits under his first position with a MID/FWD-style tag", async () => {
+    const dpp = realPlayers().find((p) => p.positions.length === 2 && p.positions[0] === "FWD" && p.positions[1] === "MID")!;
+    await showResult(result({ players: [...squad.slice(0, 30).map((p) => tile(p, "high")), tile(dpp, "high")] }));
+    const row = group("Forwards").getByText(dpp.name).closest("li")!;
+    expect(within(row).getByText("FWD/MID")).toBeInTheDocument();
+    expect(namesIn("Midfielders")).not.toContain(dpp.name);
+  });
+
+  it("'Read as' shows on rows that aren't Good, and only there", async () => {
+    const checked = squad[3];
+    await showResult(result({ players: squad.map((p) => tile(p, p === checked ? "check" : "high")) }));
+    const readAs = screen.getAllByText(/^Read as/);
+    expect(readAs).toHaveLength(1);
+    expect(readAs[0].closest("li")).toHaveAttribute("data-status", "check");
+    expect(readAs[0]).toHaveTextContent(`Read as “${tile(checked, "check").read.raw}”`);
+  });
+
+  it("'N to check' jumps to the first row to check, in the order shown", async () => {
+    const [fwdCheck, defCheck] = [ofLine("FWD")[2], ofLine("DEF")[5]];
+    await showResult(
+      result({ players: squad.map((p) => tile(p, p === fwdCheck || p === defCheck ? "check" : "high")) }),
+    );
+    expect(screen.getByText("2 to check")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Go to first" }));
+    // Defenders come before Forwards.
+    expect(document.activeElement).toBe(group("Defenders").getByText(defCheck.name).closest("li"));
+    fireEvent.click(within(document.activeElement as HTMLElement).getByRole("button", { name: "Accept" }));
+    expect(screen.getByText("1 to check")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Go to first" }));
+    expect(document.activeElement).toBe(group("Forwards").getByText(fwdCheck.name).closest("li"));
+  });
+
+  it("'Set aside' holds extras beyond 31 and unmatched lines, each with Add to team / Ignore", async () => {
+    const extra = realPlayers().find((p) => p.positions[0] === "RUC" && !squad.includes(p))!;
     await showResult(
       result({
-        players: [...goods.slice(0, 10), tile(squad[28], "check", [squad[29]]), ...goods.slice(10), tile(squad[29], "high", [], true)],
-        doubtful: [tile(squad[30], "check")],
+        players: squad.slice(0, 30).map((p) => tile(p, "high")),
+        doubtful: [tile(extra, "check", [], false, at(2, 4))],
+        unmatched: ["Q. Zzyzx $123,400"],
       }),
     );
-    const statuses = rowStatuses();
-    expect(statuses.slice(0, 3)).toEqual(["notInList", "doubtful", "check"]);
-    expect(statuses.slice(3).every((s) => s === "good")).toBe(true);
-    expect(statuses).toHaveLength(31);
-    // Full names, club, position and price on every row.
-    expect(screen.getAllByText(squad[0].name)[0]).toBeInTheDocument();
-    expect(screen.getByText("Found 30 of 31")).toBeInTheDocument();
-  });
+    const aside = group("Set aside");
+    expect(aside.getAllByRole("listitem")).toHaveLength(2);
+    expect(aside.getByText(extra.name)).toBeInTheDocument();
+    expect(aside.getByText("“Q. Zzyzx $123,400”")).toBeInTheDocument();
+    // Not in the team until added.
+    expect(namesIn("Rucks")).not.toContain(extra.name);
 
+    fireEvent.click(within(aside.getByText(extra.name).closest("li")!).getByRole("button", { name: "Add to team" }));
+    const added = group("Rucks").getByText(extra.name).closest("li")!;
+    expect(added).toHaveAttribute("data-status", "doubtful");
+    expect(added).toHaveTextContent("Image 2");
+    expect(group("Set aside").getAllByRole("listitem")).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Ignore" }));
+    expect(screen.queryByRole("list", { name: "Set aside" })).not.toBeInTheDocument();
+  });
+});
+
+describe("Import team dialog", () => {
   it("Save waits for every Check row, exactly 31 players, and valid cash, trades and boosts", async () => {
     await showResult(result({ players: [...squad.slice(0, 30).map((p) => tile(p, "high")), tile(squad[30], "check", [squad[0]])] }));
     expect(saveButton()).toBeDisabled();
@@ -126,7 +225,8 @@ describe("Import team dialog", () => {
     await showResult(result({ players: [...squad.slice(0, 30).map((p) => tile(p, "high")), tile(squad[29], "check", [alt])] }));
     // squad[29] twice: a duplicate warning, not a block on its own.
     expect(screen.getByText(/is listed twice/)).toBeInTheDocument();
-    fireEvent.change(screen.getAllByRole("combobox", { name: `Change player for ${squad[29].name}` })[0], {
+    const checkRow = document.querySelector('li[data-status="check"]') as HTMLElement;
+    fireEvent.change(within(checkRow).getByRole("combobox", { name: `Change player for ${squad[29].name}` }), {
       target: { value: String(alt.id) },
     });
     setValues();
@@ -231,8 +331,8 @@ describe("Import team dialog", () => {
   });
 
   it("Escape doesn't throw away a review (only closes before reading, and never from a field)", async () => {
-    const onClose = await showResult(result({ players: squad.map((p) => tile(p, "high")) }));
-    fireEvent.keyDown(screen.getByRole("combobox", { name: "Add a player" }), { key: "Escape" });
+    const onClose = await showResult(result({ players: squad.slice(1).map((p) => tile(p, "high")) }));
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Add a player to Defenders" }), { key: "Escape" });
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Save team" })).toBeInTheDocument();

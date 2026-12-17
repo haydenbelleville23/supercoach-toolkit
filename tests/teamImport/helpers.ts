@@ -1,5 +1,5 @@
 import { getPlayers } from "@/lib/players";
-import type { Candidate, Confidence, ImportResult, SourceResult, TileMatch } from "@/lib/teamImport/types";
+import type { Candidate, Confidence, ImportResult, SourceResult, TileMatch, TileOrigin } from "@/lib/teamImport/types";
 import type { Player } from "@/types/player";
 
 /** Synthetic import results for component tests (the matcher is mocked). */
@@ -20,7 +20,13 @@ export function candidate(player: Player, previousSeasonOnly = false): Candidate
   };
 }
 
-export function tile(player: Player, confidence: Confidence, alternatives: Player[] = [], previousSeasonOnly = false): TileMatch {
+export function tile(
+  player: Player,
+  confidence: Confidence,
+  alternatives: Player[] = [],
+  previousSeasonOnly = false,
+  origin?: TileOrigin,
+): TileMatch {
   return {
     read: {
       initial: player.name[0],
@@ -31,12 +37,13 @@ export function tile(player: Player, confidence: Confidence, alternatives: Playe
       priceForm: "full",
       priceCorrected: false,
       partial: false,
-      raw: "synthetic",
+      raw: `${player.name[0]}. ${player.name.split(" ").slice(1).join(" ")} ${player.team}`,
     },
     confidence,
     best: candidate(player, previousSeasonOnly),
     alternatives: alternatives.map((p) => candidate(p)),
     reasons: confidence === "high" ? [] : ["close alternative"],
+    ...(origin ? { origin } : {}),
   };
 }
 
@@ -45,7 +52,9 @@ export function result({
   doubtful = [],
   looksLikeSquad = true,
   cash = null,
+  unmatched = [],
 }: {
+  unmatched?: string[];
   players: TileMatch[];
   doubtful?: TileMatch[];
   looksLikeSquad?: boolean;
@@ -55,7 +64,13 @@ export function result({
   return {
     sources: [source],
     players,
-    unmatched: [],
+    unmatched: unmatched.map((raw) => ({
+      read: { initial: null, surname: null, club: null, positions: [], price: null, priceForm: null, priceCorrected: false, partial: true, raw },
+      confidence: "no match" as const,
+      best: null,
+      alternatives: [],
+      reasons: ["no player close enough"],
+    })),
     doubtful,
     found: players.length,
     target: 31,
@@ -71,3 +86,6 @@ export function validSquad(): Player[] {
   const take = (pos: string, n: number) => all.filter((p) => p.positions[0] === pos).slice(0, n);
   return [...take("DEF", 8), ...take("MID", 12), ...take("RUC", 3), ...take("FWD", 8)];
 }
+
+/** Origin for screenshot n at reading position k. */
+export const at = (input: number, order: number | null): TileOrigin => ({ input, fromImage: true, order });

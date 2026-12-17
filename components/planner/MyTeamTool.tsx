@@ -43,6 +43,7 @@ import type { Player } from "@/types/player";
 
 import StartingValueField from "./StartingValueField";
 import TeamFileControls from "./TeamFileControls";
+import type { ImportTab } from "./teamImport/ImportTeamDialog";
 import {
   PLANNER_COMPLETED_ROUND,
   PLANNER_SEASON,
@@ -75,21 +76,20 @@ export default function MyTeamTool() {
   const team = useMyTeam();
   const [rookiePosition, setRookiePosition] = useState<Position>("MID");
   const [rookieTeam, setRookieTeam] = useState("");
-  const [importing, setImporting] = useState(false);
+  // Which tab Import team opens on; null while closed.
+  const [importing, setImporting] = useState<ImportTab | null>(null);
 
-  const importButton = (
-    <button
-      type="button"
-      onClick={() => setImporting(true)}
-      className="rounded-lg border border-violet-500/50 px-3 py-2 text-sm font-semibold text-violet-200 hover:border-violet-400 hover:text-white"
-    >
-      Import from screenshot
-    </button>
-  );
-  const importDialog = importing && (
-    <Suspense fallback={null}>
-      <ImportTeamDialog team={team} onClose={() => setImporting(false)} />
-    </Suspense>
+  // First on the page: import is the obvious first step. Once a full
+  // squad is saved it shrinks to a slim row.
+  const importCard = (
+    <>
+      <ImportCard fullSquad={(team?.players.length ?? 0) >= SQUAD_RULES.squadSize} onOpen={setImporting} />
+      {importing && (
+        <Suspense fallback={null}>
+          <ImportTeamDialog team={team} initialTab={importing} onClose={() => setImporting(null)} />
+        </Suspense>
+      )}
+    </>
   );
 
   // Real players plus this team's "Rookie (TBC)" placeholders.
@@ -136,7 +136,9 @@ export default function MyTeamTool() {
 
   if (!team) {
     return (
-      <section className="mt-8 space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-6">
+      <div className="mt-8 space-y-6">
+      {importCard}
+      <section className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-6">
         <p className="text-slate-300">
           No team saved in this browser yet. Start one, or import a team file.
         </p>
@@ -149,12 +151,9 @@ export default function MyTeamTool() {
           Start a new team
         </button>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {importButton}
-          <TeamFileControls team={null} />
-        </div>
-        {importDialog}
+        <TeamFileControls team={null} />
       </section>
+      </div>
     );
   }
 
@@ -178,6 +177,8 @@ export default function MyTeamTool() {
 
   return (
     <div className="mt-8 space-y-6">
+      {importCard}
+
       {team.asOfRound !== PLANNER_COMPLETED_ROUND && (
         <section role="status" className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-100">
           This team was saved as of Round {team.asOfRound}; the site is now at Round{" "}
@@ -427,11 +428,7 @@ export default function MyTeamTool() {
       </section>
 
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
-        <div className="flex flex-wrap items-center gap-2">
-          {importButton}
-          <TeamFileControls team={team} />
-        </div>
-        {importDialog}
+        <TeamFileControls team={team} />
 
         {startingMissing ? (
           // Blocked until cash, trades and boosts are set: no link, and the reason beside it.
@@ -525,5 +522,41 @@ function SquadRow({
         Remove
       </button>
     </li>
+  );
+}
+
+/**
+ * "Start here: import your team" at the top of My Team; a slim
+ * "Re-import your team" row once a full squad is saved. Both open the
+ * same dialog.
+ */
+function ImportCard({ fullSquad, onOpen }: { fullSquad: boolean; onOpen: (tab: ImportTab) => void }) {
+  const privacy = <p className="text-xs text-slate-400">Read on your device. Nothing is uploaded.</p>;
+  if (fullSquad) {
+    return (
+      <section aria-label="Re-import your team" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-slate-800 bg-slate-900 px-4 py-2.5">
+        <button type="button" onClick={() => onOpen("screenshots")} className="text-sm font-semibold text-violet-200 hover:text-white">
+          Re-import your team
+        </button>
+        {privacy}
+      </section>
+    );
+  }
+  const button = "rounded-lg px-4 py-2.5 text-sm font-semibold";
+  return (
+    <section aria-labelledby="import-card-title" className="space-y-3 rounded-2xl border border-violet-500/40 bg-slate-900 p-5">
+      <h2 id="import-card-title" className="text-lg font-semibold">
+        Start here: import your team
+      </h2>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={() => onOpen("screenshots")} className={`${button} bg-violet-500 text-white hover:bg-violet-400`}>
+          From screenshots
+        </button>
+        <button type="button" onClick={() => onOpen("text")} className={`${button} border border-violet-500/50 text-violet-200 hover:text-white`}>
+          Paste text
+        </button>
+      </div>
+      {privacy}
+    </section>
   );
 }

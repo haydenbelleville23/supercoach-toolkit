@@ -1,9 +1,13 @@
+import { SQUAD_RULES, type Position } from "@/lib/rules/squadRules";
+
 import { SQUAD_SIZE } from "./importTeam";
-import type { ImportResult, TileMatch } from "./types";
+import type { ImportResult, TileMatch, TileOrigin } from "./types";
 
 /**
- * The review list for Import team: every player found, with a status,
- * the closest alternatives and whether the user has dealt with it. Pure,
+ * The review list for Import team: every player found, in team order
+ * (grouped by line, then as read on the screenshot), with a status, the
+ * closest alternatives and whether the user has dealt with it; plus the
+ * "Set aside" group (matches beyond 31 and lines matched to nobody). Pure,
  * so the rules for saving are tested without a browser.
  */
 
@@ -16,10 +20,25 @@ export interface ReviewRow {
   playerId: number | null;
   /** Closest other players (this season's ids), best first. */
   alternatives: number[];
-  /** Good rows start resolved; Check, Doubtful and Not in the list need a choice. */
+  /** Good rows start resolved; the others need a choice. */
   resolved: boolean;
-  /** For a player only on last season's list: the name and club read. */
-  previous?: { name: string; team: string };
+  /** For a player only on last season's list: the name, club and positions read. */
+  previous?: { name: string; team: string; positions: string[] };
+  /** Where it was read; null for players added by hand. */
+  origin: TileOrigin | null;
+  /** The text it was read from (shown on rows that aren't Good). */
+  readAs: string | null;
+}
+
+/** A match beyond 31, or a line matched to nobody: not in the team unless added. */
+export interface SetAsideItem {
+  itemId: string;
+  kind: "extra" | "unmatched";
+  /** The player suggested (extras only; null if not on this season's list). */
+  playerId: number | null;
+  previousName?: string;
+  origin: TileOrigin | null;
+  readAs: string;
 }
 
 export const STATUS_LABEL: Record<Exclude<RowStatus, "notInList">, string> = {
@@ -28,8 +47,17 @@ export const STATUS_LABEL: Record<Exclude<RowStatus, "notInList">, string> = {
   doubtful: "Doubtful",
 };
 
-/** Check, Doubtful and Not in the list first, then Good; otherwise as found. */
-const ORDER: Record<RowStatus, number> = { notInList: 0, doubtful: 1, check: 2, good: 3 };
+export const LINES: { line: Position; title: string }[] = [
+  { line: "DEF", title: "Defenders" },
+  { line: "MID", title: "Midfielders" },
+  { line: "RUC", title: "Rucks" },
+  { line: "FWD", title: "Forwards" },
+];
+
+/** Squad slots per line, on field and bench (the flex is extra, in any line). */
+export const LINE_SIZE: Record<Position, number> = Object.fromEntries(
+  LINES.map(({ line }) => [line, SQUAD_RULES.onField[line] + SQUAD_RULES.bench[line]]),
+) as Record<Position, number>;
 
 function toRow(match: TileMatch, index: number, status: RowStatus): ReviewRow {
   const best = match.best!;
@@ -37,34 +65,107 @@ function toRow(match: TileMatch, index: number, status: RowStatus): ReviewRow {
     .filter((c) => !c.previousSeasonOnly && c.key !== best.key)
     .map((c) => c.playerId)
     .filter((id, i, all) => all.indexOf(id) === i);
+  const common = { rowId: `row-${index}`, alternatives, origin: match.origin ?? null, readAs: match.read.raw };
   if (best.previousSeasonOnly) {
     return {
-      rowId: `row-${index}`,
+      ...common,
       status: "notInList",
       playerId: null,
-      alternatives,
       resolved: false,
-      previous: { name: best.name, team: best.team },
+      previous: { name: best.name, team: best.team, positions: best.positions },
     };
   }
-  return { rowId: `row-${index}`, status, playerId: best.playerId, alternatives, resolved: status === "good" };
+  return { ...common, status, playerId: best.playerId, resolved: status === "good" };
 }
 
-export function buildReview(result: ImportResult): ReviewRow[] {
-  const rows = [
-    ...result.players.map((m) => ({ m, status: (m.confidence === "high" ? "good" : "check") as RowStatus })),
-    ...result.doubtful.map((m) => ({ m, status: "doubtful" as RowStatus })),
-  ]
-    .filter(({ m }) => m.best)
-    .map(({ m, status }, i) => toRow(m, i, status));
-  return rows
-    .map((row, i) => ({ row, i }))
-    .sort((a, b) => ORDER[a.row.status] - ORDER[b.row.status] || a.i - b.i)
-    .map(({ row }) => row);
+export function buildReview(result: ImportResult): { rows: ReviewRow[]; setAside: SetAsideItem[] } {
+  const rows = result.players
+    .filter((m) => m.best)
+    .map((m, i) => toRow(m, i, m.confidence === "high" ? "good" : "check"));
+  const setAside: SetAsideItem[] = [
+    ...result.doubtful
+      .filter((m) => m.best)
+      .map((m, i) => ({
+        itemId: `extra-${i}`,
+        kind: "extra" as const,
+        playerId: m.best!.previousSeasonOnly ? null : m.best!.playerId,
+        previousName: m.best!.previousSeasonOnly ? m.best!.name : undefined,
+        origin: m.origin ?? null,
+        readAs: m.read.raw,
+      })),
+    ...result.unmatched.map((m, i) => ({
+      itemId: `unmatched-${i}`,
+      kind: "unmatched" as const,
+      playerId: null,
+      origin: m.origin ?? null,
+      readAs: m.read.raw,
+    })),
+  ];
+  return { rows, setAside };
 }
 
 /** No squad tiles in any screenshot or text block. */
 export const noSquadFound = (result: ImportResult) => result.sources.every((s) => !s.looksLikeSquad);
+
+export interface LineGroup {
+  line: Position;
+  title: string;
+  rows: ReviewRow[];
+  count: number;
+  /** Slots for this line, plus the flex when this line holds it. */
+  expected: number;
+  holdsFlex: boolean;
+  /** "1 too many", "2 missing", or null when the count is right. */
+  note: string | null;
+}
+
+export interface Grouping {
+  groups: LineGroup[];
+  /** The flex is free (no line has a spare player): 1 missing there. */
+  flexMissing: boolean;
+}
+
+/**
+ * Rows in team order: by line (a player's first listed position; the flex
+ * player under his own), then as read (image 1 top to bottom, left to
+ * right, then players new in image 2...; pasted order for text). Rows with
+ * no reading position follow, by price, highest first; players added by
+ * hand go last in their line.
+ */
+export function groupRows(
+  rows: readonly ReviewRow[],
+  info: (row: ReviewRow) => { positions: readonly string[]; price: number },
+): Grouping {
+  const firstLine = (row: ReviewRow): Position => {
+    const first = info(row).positions[0];
+    return (LINES.some((l) => l.line === first) ? first : "MID") as Position;
+  };
+  const rank = (row: ReviewRow) => (row.origin === null ? 2 : row.origin.order === null ? 1 : 0);
+  const sorted = [...rows].sort((a, b) => {
+    const ra = rank(a);
+    const rb = rank(b);
+    if (ra !== rb) return ra - rb;
+    if (ra === 0) return a.origin!.input - b.origin!.input || a.origin!.order! - b.origin!.order!;
+    if (ra === 1) return info(b).price - info(a).price;
+    return 0;
+  });
+
+  const groups = LINES.map(({ line, title }) => {
+    const inLine = sorted.filter((r) => firstLine(r) === line);
+    return { line, title, rows: inLine, count: inLine.length, expected: LINE_SIZE[line], holdsFlex: false, note: null as string | null };
+  });
+  // The flex player is the spare in whichever line has one (the first such).
+  const flexLine = groups.find((g) => g.count > g.expected);
+  if (flexLine) {
+    flexLine.expected += SQUAD_RULES.onFieldFlex;
+    flexLine.holdsFlex = true;
+  }
+  for (const g of groups) {
+    const diff = g.count - g.expected;
+    g.note = diff > 0 ? `${diff} too many` : diff < 0 ? `${-diff} missing` : null;
+  }
+  return { groups, flexMissing: !flexLine };
+}
 
 export interface ReviewState {
   /** Distinct players chosen. */
@@ -101,8 +202,23 @@ export const changeRow = (rows: ReviewRow[], rowId: string, playerId: number) =>
 export const removeRow = (rows: ReviewRow[], rowId: string) => rows.filter((r) => r.rowId !== rowId);
 
 let added = 0;
-/** A player the user adds by hand. */
-export const addRow = (rows: ReviewRow[], playerId: number): ReviewRow[] => [
+/**
+ * A player added to the team: by hand (a group's picker), or from Set
+ * aside (keeping where it was read). Chosen by the user, so resolved.
+ */
+export const addRow = (
+  rows: ReviewRow[],
+  playerId: number,
+  from?: { status: RowStatus; origin: TileOrigin | null; readAs: string },
+): ReviewRow[] => [
   ...rows,
-  { rowId: `added-${++added}`, status: "good", playerId, alternatives: [], resolved: true },
+  {
+    rowId: `added-${++added}`,
+    status: from?.status ?? "good",
+    playerId,
+    alternatives: [],
+    resolved: true,
+    origin: from?.origin ?? null,
+    readAs: from?.readAs ?? null,
+  },
 ];
