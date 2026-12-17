@@ -8,7 +8,7 @@ import { currentMatchup, currentMatchupValue, DIFFICULTY_AS_OF_ROUND } from "@/l
 import {
   DEFAULT_PROJECTION_METHOD,
   isPreDebutRookie,
-  PRE_DEBUT_ROOKIE_SCORE,
+  debutantProjection,
   PROJECTION_METHODS,
   projectScore,
 } from "@/lib/planner/projectScore";
@@ -52,11 +52,11 @@ describe("projection methods", () => {
     expect(currentMatchup(dual, 11)!.value).toBeCloseTo((single(dual.positions[0]) + single(dual.positions[1])) / 2);
   });
 
-  it("keeps a debutant yet to play at 50 with no adjustment", () => {
+  it("keeps a debutant yet to play on his price line with no adjustment", () => {
     const debutant = players.find((p) => isPreDebutRookie(p, 10) && currentMatchup(p, 11))!;
-    expect(projectScore(debutant, 11, 10, { method: "seasonAverageRookie50Matchup", matchup: () => 99 })).toBe(PRE_DEBUT_ROOKIE_SCORE);
-    // No history at all: 50 in every method.
-    expect(projectScore(debutant, 11, 10, { method: "seasonAverage" })).toBe(PRE_DEBUT_ROOKIE_SCORE);
+    expect(projectScore(debutant, 11, 10, { method: "seasonAverageRookie50Matchup", matchup: () => 99 })).toBe(debutantProjection(debutant.price));
+    // No history at all: the price line in every method.
+    expect(projectScore(debutant, 11, 10, { method: "seasonAverage" })).toBe(debutantProjection(debutant.price));
   });
 
   it("Projector: Projected adds it when the switch is on; Season Avg stays plain", () => {

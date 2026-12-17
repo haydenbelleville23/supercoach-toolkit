@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { PRE_DEBUT_ROOKIE_SCORE, priorSeasonProjection } from "@/lib/planner/projectScore";
+import { debutantProjection, priorSeasonProjection } from "@/lib/planner/projectScore";
 import {
   calculateScaledBreakEven,
   calculateScaledPlayerPrice,
@@ -46,7 +46,7 @@ function syntheticSeason(): Player[] {
 
 const players = syntheticSeason();
 const poolTotal = players.reduce((total, p) => total + p.price, 0);
-const projected = (p: Player) => priorSeasonProjection(p, null, 2027) ?? PRE_DEBUT_ROOKIE_SCORE;
+const projected = (p: Player) => priorSeasonProjection(p, null, 2027) ?? debutantProjection(p.price);
 
 function contexts(anchorTotal: number, list = players) {
   return estimateScaledRoundContexts({

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { anchorForFirstRound, parseSnapshotAnchor, type SnapshotAnchor } from "@/lib/newSeason/anchor";
 import { latestSnapshotAnchor } from "@/lib/newSeason/anchorFile";
 import {
-  PRE_DEBUT_ROOKIE_SCORE,
+  debutantProjection,
   priorSeasonPoolAverage,
   priorSeasonProjection,
   projectionBasis,
@@ -74,13 +74,13 @@ describe("the prior-season fallback", () => {
     expect(projectionBasis(p, -1)).toBe("lastSeason");
   });
 
-  it("keeps a player with no history at all at 50 in every method, with no matchup", () => {
+  it("puts a player with no history at all on his price line in every method, with no matchup", () => {
     const rookie = player(3, 0, 0);
     for (const method of METHODS) {
-      expect(projectScore(rookie, 1, -1, { method, poolAverage: POOL, matchup: () => 9 })).toBe(PRE_DEBUT_ROOKIE_SCORE);
+      expect(projectScore(rookie, 1, -1, { method, poolAverage: POOL, matchup: () => 9 })).toBe(debutantProjection(rookie.price));
     }
-    expect(projectionBasis(rookie, -1)).toBe("rookie50");
-    expect(usesLastSeason("rookie50")).toBe(false);
+    expect(projectionBasis(rookie, -1)).toBe("debutant");
+    expect(usesLastSeason("debutant")).toBe(false);
   });
 
   it("blends by games played, and the current season takes over completely at 3 games", () => {
