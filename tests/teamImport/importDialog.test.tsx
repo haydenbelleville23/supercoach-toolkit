@@ -230,6 +230,20 @@ describe("Import team dialog", () => {
     expect(JSON.stringify({ ...window.localStorage })).toBe(before);
   });
 
+  it("Escape doesn't throw away a review (only closes before reading, and never from a field)", async () => {
+    const onClose = await showResult(result({ players: squad.map((p) => tile(p, "high")) }));
+    fireEvent.keyDown(screen.getByRole("combobox", { name: "Add a player" }), { key: "Escape" });
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Save team" })).toBeInTheDocument();
+    cleanup();
+
+    const onClose2 = vi.fn();
+    render(<ImportTeamDialog team={null} onClose={onClose2} />);
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(onClose2).toHaveBeenCalled();
+  });
+
   it("screenshots: rejects HEIC and more than 3, shows loading, and Cancel stops the read", async () => {
     const cancel = vi.fn();
     let finish: (r: ImportResult) => void = () => {};

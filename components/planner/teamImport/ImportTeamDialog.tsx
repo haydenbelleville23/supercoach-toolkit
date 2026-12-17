@@ -163,8 +163,13 @@ export default function ImportTeamDialog({ team, onClose }: { team: MyTeam | nul
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        onKeyDown={(e) => e.key === "Escape" && close()}
-        className="flex max-h-[100dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-slate-700 bg-slate-900 text-slate-100 outline-none sm:max-h-[90vh] sm:rounded-2xl"
+        onKeyDown={(e) => {
+          // Escape closes only before there is a review to lose, and never
+          // from a field (the player search uses it to close its list).
+          const inField = (e.target as HTMLElement).closest("input, select, textarea, [role=combobox], [role=listbox]");
+          if (e.key === "Escape" && !e.defaultPrevented && !inField && phase.kind === "input") close();
+        }}
+        className="flex max-h-[100dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-slate-700 bg-slate-900 text-slate-100 outline-none sm:max-h-[90vh] sm:rounded-2xl"
       >
         <header className="flex items-center justify-between gap-3 border-b border-slate-800 px-5 py-3">
           <h2 id={titleId} className="text-lg font-semibold">
@@ -604,7 +609,7 @@ function ReviewRowItem({
               if (e.target.value === "other") setSearching(true);
               else if (e.target.value !== "") onChange(Number(e.target.value));
             }}
-            className="max-w-[14rem] rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs"
+            className="max-w-[11rem] rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs"
           >
             {row.playerId === null && <option value="">Replace with…</option>}
             {options.map((p) => (
