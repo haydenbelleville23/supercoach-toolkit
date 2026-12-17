@@ -15,6 +15,7 @@
 
 # Next.js
 /.next/
+/.next-rolltest-*/
 /out/
 
 # Production

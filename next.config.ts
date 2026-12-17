@@ -42,19 +42,31 @@ const asOfRound = parseAsOfRound(process.env.DEBUG_AS_OF_ROUND);
 
 const resolveAlias: Record<string, string> = {};
 
+// `next dev` (Next sets NODE_ENV to "development" before loading this
+// file; `next build` sets "production").
+const devServer = process.env.NODE_ENV === "development";
+
 // Debug settings that would build the wrong thing stop the build on purpose
-// (see lib/season/buildGuards.ts and docs/new-season.md).
+// (see lib/season/buildGuards.ts and docs/new-season.md). Only the dev
+// server may combine the round lock with the 2026 season.
 const guards = checkDebugSettings({
   asOfRound,
   debugSeason: DEBUG_SEASON,
   seasonYear: SEASON_YEAR,
   vercelEnv: process.env.VERCEL_ENV,
   showInternalPages: process.env.SHOW_INTERNAL_PAGES,
+  devServer,
 });
 for (const warning of guards.warnings) console.warn(`\n⚠ ${warning}\n`);
 if (guards.errors.length > 0) {
   throw new Error(`Build stopped by the debug settings:\n- ${guards.errors.join("\n- ")}`);
 }
+
+// Roll-forward test servers (scripts/dev.mjs, docs/roll-forward-testing.md)
+// run beside your usual dev server, so each gets its own output folder and
+// a tsconfig that extends the main one (Next leaves those alone). Dev only.
+const devDistDir =
+  devServer && /^\.next-rolltest-\d+$/.test(process.env.DEV_DIST_DIR ?? "") ? process.env.DEV_DIST_DIR : undefined;
 
 /**
  * Season data (see lib/season/dataSource.ts). For the committed season
@@ -124,6 +136,7 @@ const snapshotAnchor = latestSnapshotAnchor(`data/${SEASON_YEAR}/snapshots`);
 const seasonSnapshotAnchor = snapshotAnchor ? JSON.stringify(snapshotAnchor) : "";
 
 const nextConfig: NextConfig = {
+  ...(devDistDir ? { distDir: devDistDir, typescript: { tsconfigPath: "tsconfig.rolltest.json" } } : {}),
   // No "X-Powered-By: Next.js".
   poweredByHeader: false,
   // Security headers on every response (lib/securityHeaders.ts); the
