@@ -17,7 +17,9 @@
  *      a download that fails validation is rejected, the previous file kept)
  *   4. Rebuild Fixture Difficulty's sums (npm run fixture-cells), so the
  *      season's cells include the new round
- *   5. Build the results archive
+ *   5. Rebuild the earlier-season averages (npm run earlier-season), for
+ *      players who missed last season (skipped without last season's file)
+ *   6. Build the results archive
  *
  * Public data only; every download stops on HTTP 401, 403 or 429. Ids are
  * never guessed or enumerated.
@@ -95,6 +97,11 @@ const STEPS = [
     // Needs the player build and the fixtures.
     label: "Build Fixture Difficulty sums",
     args: ["--no-warnings", "scripts/fixture-cells.ts", ...S],
+  },
+  {
+    // Needs this season's and last season's player builds (local only).
+    label: "Build earlier-season averages",
+    args: ["--no-warnings", "scripts/earlier-season.ts", ...S],
   },
   {
     // Needs the player build and the fixtures, so it runs last. Adds new

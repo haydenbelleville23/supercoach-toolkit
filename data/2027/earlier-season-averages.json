@@ -1,0 +1,110 @@
+{
+ "season": 2027,
+ "fromSeason": 2025,
+ "players": {
+  "CD_I1000932": {
+   "games": 1,
+   "average": 50
+  },
+  "CD_I1002347": {
+   "games": 13,
+   "average": 65.77
+  },
+  "CD_I1006533": {
+   "games": 8,
+   "average": 61.63
+  },
+  "CD_I1009528": {
+   "games": 22,
+   "average": 110.86
+  },
+  "CD_I1012013": {
+   "games": 16,
+   "average": 97.75
+  },
+  "CD_I1013278": {
+   "games": 3,
+   "average": 36
+  },
+  "CD_I1016189": {
+   "games": 2,
+   "average": 45
+  },
+  "CD_I1017078": {
+   "games": 20,
+   "average": 49.5
+  },
+  "CD_I1017700": {
+   "games": 23,
+   "average": 51.04
+  },
+  "CD_I1017959": {
+   "games": 12,
+   "average": 30.92
+  },
+  "CD_I1018992": {
+   "games": 1,
+   "average": 59
+  },
+  "CD_I1018996": {
+   "games": 11,
+   "average": 39.09
+  },
+  "CD_I1020650": {
+   "games": 22,
+   "average": 73.64
+  },
+  "CD_I1020668": {
+   "games": 11,
+   "average": 47.55
+  },
+  "CD_I1020968": {
+   "games": 3,
+   "average": 34.67
+  },
+  "CD_I1022607": {
+   "games": 10,
+   "average": 23.3
+  },
+  "CD_I1023142": {
+   "games": 16,
+   "average": 44.38
+  },
+  "CD_I1023174": {
+   "games": 1,
+   "average": 36
+  },
+  "CD_I1023487": {
+   "games": 1,
+   "average": 64
+  },
+  "CD_I1023496": {
+   "games": 10,
+   "average": 35
+  },
+  "CD_I1027011": {
+   "games": 1,
+   "average": 13
+  },
+  "CD_I1027656": {
+   "games": 3,
+   "average": 41.33
+  },
+  "CD_I1028526": {
+   "games": 6,
+   "average": 55.83
+  },
+  "CD_I291902": {
+   "games": 18,
+   "average": 87.11
+  },
+  "CD_I296347": {
+   "games": 14,
+   "average": 88.21
+  },
+  "CD_I993979": {
+   "games": 16,
+   "average": 69.38
+  }
+ }
+}
