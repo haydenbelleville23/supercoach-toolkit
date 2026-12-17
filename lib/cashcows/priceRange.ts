@@ -1,3 +1,5 @@
+import { formatMoneyShort } from "@/lib/format";
+
 /**
  * Cash Cows' price range filter: on the player's current price (after the
  * as-of round). Null means no bound on that side.
@@ -61,10 +63,9 @@ export function priceSliderBounds(prices: readonly number[]): { low: number; hig
   };
 }
 
-/** "$350k", "$1.25m", "$299.9k". */
+/** "$350k", "$1.25m", "$299.9k" (lib/format.ts formatMoneyShort). */
 export function formatPriceShort(price: number): string {
-  if (price >= 1_000_000) return `$${Number((price / 1_000_000).toFixed(3))}m`;
-  return `$${Number((price / 1_000).toFixed(1))}k`;
+  return formatMoneyShort(price);
 }
 
 export function presetFor(range: PriceRange) {

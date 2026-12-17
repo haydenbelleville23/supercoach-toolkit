@@ -39,7 +39,7 @@ import { priorSeasonLabel } from "@/lib/planner/projectScore";
 const players = playerRepository.getAll();
 
 export const COMPARISON_INFO =
-  "Each column is his price after each round if he scores that number in every round from now on. The same score every round, with no matchup adjustment. Estimates until confirmed by actual weekly price movements.";
+  "Score and Price are your projection: your score for each round, or the projection, following the settings above (prefill and Matchup). Edit any round as in Season projection. The three columns on the right are flat scores: his price after each round if he scores that number every round from now on, whatever the settings. Estimates until confirmed by actual weekly price movements.";
 
 /**
  * Opens the player named in ?p=<feed_id> (links from Cash Cows, Live,
@@ -250,17 +250,13 @@ function ProjectorTool({
           />
         </div>
 
-        {/* Comparison uses the typed scores only: no prefill, no matchup. */}
-        {view === "season" && (
-          <>
-            <ProjectionModeControl
-              value={projectionMode}
-              onChange={handleProjectionModeChange}
-            />
+        {/* Shared by both views; in Comparison they drive Score and Price only. */}
+        <ProjectionModeControl
+          value={projectionMode}
+          onChange={handleProjectionModeChange}
+        />
 
-            <MatchupSwitch on={matchupOn} onChange={setMatchupOn} />
-          </>
-        )}
+        <MatchupSwitch on={matchupOn} onChange={setMatchupOn} />
       </div>
 
       <div className="mt-2 flex items-start gap-2">
@@ -292,6 +288,9 @@ function ProjectorTool({
           <ComparisonTable
             player={selectedPlayer}
             contexts={contexts}
+            rows={displayedRows}
+            onScoreChange={updateSeasonScore}
+            lastSeasonLabel={priorSeasonLabel(selectedPlayer)}
             texts={comparisonTexts}
             onTextChange={changeComparisonText}
             heading={viewHeading}

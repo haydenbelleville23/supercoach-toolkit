@@ -43,6 +43,8 @@ vi.mock("@/data/2026/players-normalised.json", async () => {
 
 import ComparisonTable from "@/components/projector/ComparisonTable";
 import { CURRENT_COMPLETED_ROUND } from "@/data/season";
+import { buildPlayerRows } from "@/lib/projector/buildPlayerRows";
+import { calculateScaledProjectionRows } from "@/lib/projector/calculateScaledProjectionRows";
 import { comparisonRows } from "@/lib/projector/comparison";
 import { playerRepository } from "@/lib/repository/PlayerRepository";
 import type { Player } from "@/types/player";
@@ -66,7 +68,8 @@ describe("Comparison in 2027", () => {
     expect(rows[1].played).toBe(false);
     expect(rows[1].price).toBe(rows[0].price);
 
-    render(<ComparisonTable player={gee} texts={["70", "80", "90"]} onTextChange={() => {}} heading={null} />);
+    const baseline = calculateScaledProjectionRows(buildPlayerRows(gee, "projected", {}, { matchup: false }), gee);
+    render(<ComparisonTable player={gee} rows={baseline} onScoreChange={() => {}} texts={["70", "80", "90"]} onTextChange={() => {}} heading={null} />);
     const text = screen.getAllByRole("row").map((row) => row.textContent ?? "");
     expect(text[1]).toMatch(/^Now/);
     expect(text.some((t) => t.startsWith("R0"))).toBe(false);
@@ -74,7 +77,9 @@ describe("Comparison in 2027", () => {
     const r2 = screen.getAllByRole("row").find((r) => r.textContent?.startsWith("R2"))!;
     expect(r2).toHaveTextContent("BYE");
     expect(r1).not.toHaveTextContent("BYE");
-    const prices = (row: HTMLElement) => [...row.querySelectorAll("td")].slice(1).map((td) => td.textContent);
+    // Score "-" on the bye, and every price (baseline and comparison) holds.
+    expect(r2.querySelectorAll("td")[1].textContent).toBe("-");
+    const prices = (row: HTMLElement) => [...row.querySelectorAll("td")].slice(2).map((td) => td.textContent);
     expect(prices(r2)).toEqual(prices(r1));
   });
 });

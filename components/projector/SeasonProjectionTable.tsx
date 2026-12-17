@@ -7,7 +7,9 @@ import { formatSigned } from "@/lib/fixtureDifficulty/colour";
 
 import DataTable, { type DataTableColumn } from "@/components/ui/DataTable";
 import { CURRENT_COMPLETED_ROUND } from "@/data/season";
-import { formatChange, formatMoney } from "@/lib/format";
+import { formatChange, formatMoney, formatMoneyCompact, formatMoneyShort } from "@/lib/format";
+import { MAX_COMPARISON_SCORE, parseComparisonScore } from "@/lib/projector/comparison";
+import { blurOnEnter } from "@/lib/ui/blurOnEnter";
 import type { SeasonProjectionRow } from "@/types/projection";
 
 const QUICK_SCORES = [50, 80, 100, 120];
@@ -23,7 +25,42 @@ type SeasonProjectionTableProps = {
   lastSeasonLabel?: string;
   /** Replaces the "Season projection" heading (the Projector's view toggle). */
   heading?: ReactNode;
+  /**
+   * The Comparison view: the same Rd, Score and Price columns (the
+   * baseline), then one price column per flat score instead of BE and the
+   * changes, under a "Now" row. Future rounds only.
+   */
+  comparison?: ComparisonColumns;
 };
+
+export type ComparisonColumns = {
+  /** What's typed in each column's header box. */
+  texts: readonly string[];
+  onTextChange: (index: number, text: string) => void;
+  /** Each column's price after the round, or null (no valid score, or no price). */
+  pricesFor: (round: number) => (number | null)[];
+};
+
+type TableRow = SeasonProjectionRow & { now?: true };
+
+/** Green above his current price, red below, neutral when equal. */
+export function priceTone(price: number | null, current: number): string {
+  if (price === null || price === current) return "text-slate-200";
+  return price > current ? "text-emerald-400" : "text-red-400";
+}
+
+/**
+ * Comparison prices: the short style ("$119.9k") below 420px wide, the
+ * full one ("$119,900") from there. Both are rendered; CSS shows one.
+ */
+export function ComparisonPrice({ price }: { price: number }) {
+  return (
+    <>
+      <span data-price-format="short" className="min-[420px]:hidden">{formatMoneyShort(price)}</span>
+      <span data-price-format="full" className="hidden min-[420px]:inline">{formatMoneyCompact(price)}</span>
+    </>
+  );
+}
 
 function changeColour(value: number | null): string {
   return value === null || value === 0
@@ -39,6 +76,7 @@ export default function SeasonProjectionTable({
   onScoreChange,
   lastSeasonLabel = LAST_SEASON_LABEL,
   heading,
+  comparison,
 }: SeasonProjectionTableProps) {
   const [showEarlierRounds, setShowEarlierRounds] = useState(false);
 
@@ -66,9 +104,16 @@ export default function SeasonProjectionTable({
 
   const firstVisibleRound = CURRENT_COMPLETED_ROUND;
 
-  const visibleRows = showEarlierRounds
-    ? rows
-    : rows.filter((row) => row.round >= firstVisibleRound);
+  const nowRow: TableRow = {
+    now: true, round: CURRENT_COMPLETED_ROUND, played: false, isActual: true, score: null, magicNumber: 0,
+    breakEven: null, price: startingPrice, priceChange: null, threeRoundAverage: null, opponent: null, homeAway: null,
+  };
+
+  const visibleRows: TableRow[] = comparison
+    ? [nowRow, ...rows.filter((row) => row.round > CURRENT_COMPLETED_ROUND)]
+    : showEarlierRounds
+      ? rows
+      : rows.filter((row) => row.round >= firstVisibleRound);
 
   const openingPrice =
     rows.find((row) => row.round === 0)?.price ??
@@ -88,21 +133,24 @@ export default function SeasonProjectionTable({
     (row) => row.played && row.score === null,
   );
 
-  const isFuture = (row: SeasonProjectionRow) =>
-    row.round > CURRENT_COMPLETED_ROUND;
+  const isFuture = (row: TableRow) =>
+    !row.now && row.round > CURRENT_COMPLETED_ROUND;
 
   const seasonChange = (row: SeasonProjectionRow) =>
     row.price === null ? null : row.price - openingPrice;
 
   // Phone widths fit a 375px screen with no sideways scroll; the sm widths
   // are the planned ones.
-  const columns: DataTableColumn<SeasonProjectionRow>[] = [
+  // Comparison: six columns fit a 360px screen (324px of 326px).
+  const columns: DataTableColumn<TableRow>[] = [
     {
       id: "round",
       header: "Rd",
-      width: { base: 50, sm: 64 },
+      width: comparison ? { base: 40, sm: 64 } : { base: 50, sm: 64 },
       align: "center",
-      cell: (row) => (
+      cell: (row) => row.now ? (
+        <span className="font-semibold text-slate-300">Now</span>
+      ) : (
         <>
           <div
             className={
@@ -115,7 +163,9 @@ export default function SeasonProjectionTable({
           </div>
 
           {row.opponent && row.homeAway ? (
-            <div className="mt-0.5 text-[11px] text-slate-400 sm:text-xs">
+            // Comparison: no room for the opponent below 380px wide, and it
+            // wraps ("WCE" over "(H)") where the column is still tight.
+            <div className={`mt-0.5 text-[11px] text-slate-400 sm:text-xs ${comparison ? "hidden whitespace-normal min-[380px]:block" : ""}`}>
               <span className="hidden sm:inline">vs </span>
               {row.opponent} ({row.homeAway})
               {/* The column is narrow, so the matchup adjustment sits on its own line. */}
@@ -209,6 +259,8 @@ export default function SeasonProjectionTable({
       cell: (row) => (row.price === null ? "-" : formatMoney(row.price)),
       cellClassName: () => "font-semibold",
     },
+  ];
+  const changeColumns: DataTableColumn<TableRow>[] = [
     {
       id: "breakeven",
       header: "BE",
@@ -236,6 +288,57 @@ export default function SeasonProjectionTable({
     },
   ];
 
+  if (comparison) {
+    // No room for the Score header's "i" on a phone; "About the comparison"
+    // covers it.
+    columns[1].info = undefined;
+    // Narrower baseline price, in the short style on phones.
+    const price = columns[2];
+    price.width = { base: 58, sm: 96 };
+    price.cell = (row) => (row.price === null ? "-" : <ComparisonPrice price={row.price} />);
+  }
+
+  const comparisonColumns: DataTableColumn<TableRow>[] = (comparison?.texts ?? []).map((text, index) => {
+    const invalid = parseComparisonScore(text) === null;
+    const label = `Comparison ${index + 1}: score each round`;
+    const priceOf = (row: TableRow) => (row.now ? startingPrice : comparison!.pricesFor(row.round)[index]);
+    return {
+      id: `c${index}`,
+      label,
+      header: (
+        <input
+          type="text"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          enterKeyHint="done"
+          maxLength={3}
+          aria-label={label}
+          aria-invalid={invalid}
+          title={invalid ? `A whole number from 0 to ${MAX_COMPARISON_SCORE}` : undefined}
+          value={text}
+          placeholder="-"
+          onFocus={(event) => event.currentTarget.select()}
+          onChange={(event) => comparison!.onTextChange(index, event.target.value)}
+          onKeyDown={blurOnEnter}
+          className={`h-8 w-full rounded-md border bg-slate-950 px-1 text-right text-sm font-semibold tabular-nums text-white outline-none focus:ring-1 sm:h-9 sm:px-1.5 ${
+            invalid
+              ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+              : "border-slate-700 focus:border-violet-500 focus:ring-violet-500"
+          }`}
+        />
+      ),
+      width: { base: 58, sm: 112 },
+      align: "right" as const,
+      cell: (row: TableRow) => {
+        if (invalid) return <span className="text-slate-400">-</span>;
+        const value = priceOf(row);
+        return value === null ? "-" : <ComparisonPrice price={value} />;
+      },
+      cellClassName: (row: TableRow) =>
+        `font-semibold ${row.now ? "text-slate-300" : priceTone(invalid ? null : priceOf(row), startingPrice)}`,
+    };
+  });
+
   return (
     <section>
       <div className="mb-2 flex items-center justify-between gap-3">
@@ -248,7 +351,7 @@ export default function SeasonProjectionTable({
           </h2>
         )}
 
-        {firstVisibleRound > 0 && (
+        {!comparison && firstVisibleRound > 0 && (
           <button
             type="button"
             aria-pressed={showEarlierRounds}
@@ -265,12 +368,12 @@ export default function SeasonProjectionTable({
       </div>
 
       <DataTable
-        caption="Season projection by round"
+        caption={comparison ? "Comparison: your projection, then the same score every round" : "Season projection by round"}
         rows={visibleRows}
-        columns={columns}
-        rowKey={(row) => row.round}
+        columns={comparison ? [...columns, ...comparisonColumns] : [...columns, ...changeColumns]}
+        rowKey={(row) => (row.now ? "now" : row.round)}
         compact
-        mutedRow={(row) => !isFuture(row)}
+        mutedRow={(row) => !isFuture(row) && !row.now}
         renderExpanded={(row) =>
           isFuture(row) && quickScoreRound === row.round ? (
             <div
@@ -318,8 +421,8 @@ export default function SeasonProjectionTable({
           {hasPriceLockedRounds && (
             <li>
               Prices only start changing after a
-              player&apos;s third game, so BE shows
-              &ldquo;-&rdquo; until then.
+              player&apos;s third game
+              {comparison ? "." : <>, so BE shows &ldquo;-&rdquo; until then.</>}
             </li>
           )}
 

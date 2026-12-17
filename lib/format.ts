@@ -7,6 +7,12 @@ export function formatMoney(value: number): string {
   return `$${MONEY_FORMAT.format(value)}`;
 }
 
+/** The app's short price style: "$430k", "$119.9k", "$1.25m". */
+export function formatMoneyShort(value: number): string {
+  if (Math.abs(value) >= 1_000_000) return `$${Number((value / 1_000_000).toFixed(3))}m`;
+  return `$${Number((value / 1_000).toFixed(1))}k`;
+}
+
 /**
  * Price change as "+$12,300" or "−$12,300" (true minus sign).
  * Zero and null show as "-".
