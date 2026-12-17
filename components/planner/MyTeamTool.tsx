@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -51,6 +52,10 @@ import {
   teamPlayersById,
 } from "./plannerData";
 
+// Import from screenshot or text: its code (and the OCR reader it loads
+// later) is fetched only when the dialog is opened.
+const ImportTeamDialog = dynamic(() => import("./teamImport/ImportTeamDialog"), { ssr: false });
+
 const SLOT_ORDER: SlotPosition[] = ["DEF", "MID", "RUC", "FWD", "FLEX"];
 
 function pinValue(pin: SquadEntry["pin"]): string {
@@ -70,6 +75,18 @@ export default function MyTeamTool() {
   const team = useMyTeam();
   const [rookiePosition, setRookiePosition] = useState<Position>("MID");
   const [rookieTeam, setRookieTeam] = useState("");
+  const [importing, setImporting] = useState(false);
+
+  const importButton = (
+    <button
+      type="button"
+      onClick={() => setImporting(true)}
+      className="rounded-lg border border-violet-500/50 px-3 py-2 text-sm font-semibold text-violet-200 hover:border-violet-400 hover:text-white"
+    >
+      Import from screenshot
+    </button>
+  );
+  const importDialog = importing && <ImportTeamDialog team={team} onClose={() => setImporting(false)} />;
 
   // Real players plus this team's "Rookie (TBC)" placeholders.
   const playersById = useMemo(() => teamPlayersById(team), [team]);
@@ -128,7 +145,11 @@ export default function MyTeamTool() {
           Start a new team
         </button>
 
-        <TeamFileControls team={null} />
+        <div className="flex flex-wrap items-center gap-2">
+          {importButton}
+          <TeamFileControls team={null} />
+        </div>
+        {importDialog}
       </section>
     );
   }
@@ -402,7 +423,11 @@ export default function MyTeamTool() {
       </section>
 
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
-        <TeamFileControls team={team} />
+        <div className="flex flex-wrap items-center gap-2">
+          {importButton}
+          <TeamFileControls team={team} />
+        </div>
+        {importDialog}
 
         {startingMissing ? (
           // Blocked until cash, trades and boosts are set: no link, and the reason beside it.
