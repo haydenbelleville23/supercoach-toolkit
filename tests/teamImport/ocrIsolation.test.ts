@@ -82,9 +82,9 @@ describe("Import team: OCR is never in a page's bundle", () => {
     expect([...packages].filter((p) => p.startsWith("tesseract.js") || p.startsWith("@tesseract.js-data"))).toEqual([]);
   });
 
-  it("My Team opens the dialog through next/dynamic, and the dialog loads the reader with import()", () => {
+  it("My Team opens the dialog with React's lazy, and the dialog loads the reader with import()", () => {
     expect(read(path.join(ROOT, "components/planner/MyTeamTool.tsx"))).toMatch(
-      /dynamic\(\(\) => import\("\.\/teamImport\/ImportTeamDialog"\)/,
+      /lazy\(\(\) => import\("\.\/teamImport\/ImportTeamDialog"\)\)/,
     );
     const runImport = read(path.join(ROOT, "lib/teamImport/runImport.ts"));
     expect(runImport).toMatch(/import\("\.\/screenshotReader"\)/);

@@ -1,8 +1,7 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 
 import AvailabilityBadge from "@/components/ui/AvailabilityBadge";
 import AvailabilitySampleNotice from "@/components/ui/AvailabilitySampleNotice";
@@ -53,8 +52,9 @@ import {
 } from "./plannerData";
 
 // Import from screenshot or text: its code (and the OCR reader it loads
-// later) is fetched only when the dialog is opened.
-const ImportTeamDialog = dynamic(() => import("./teamImport/ImportTeamDialog"), { ssr: false });
+// later) is fetched only when the dialog is opened. React's lazy, not
+// next/dynamic, so no loader is added to the chunks every page shares.
+const ImportTeamDialog = lazy(() => import("./teamImport/ImportTeamDialog"));
 
 const SLOT_ORDER: SlotPosition[] = ["DEF", "MID", "RUC", "FWD", "FLEX"];
 
@@ -86,7 +86,11 @@ export default function MyTeamTool() {
       Import from screenshot
     </button>
   );
-  const importDialog = importing && <ImportTeamDialog team={team} onClose={() => setImporting(false)} />;
+  const importDialog = importing && (
+    <Suspense fallback={null}>
+      <ImportTeamDialog team={team} onClose={() => setImporting(false)} />
+    </Suspense>
+  );
 
   // Real players plus this team's "Rookie (TBC)" placeholders.
   const playersById = useMemo(() => teamPlayersById(team), [team]);
