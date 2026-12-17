@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import InfoPopover from "@/components/ui/InfoPopover";
 import { LAST_SEASON_LABEL } from "@/lib/planner/projectScore";
 import { formatSigned } from "@/lib/fixtureDifficulty/colour";
@@ -12,12 +12,17 @@ import type { SeasonProjectionRow } from "@/types/projection";
 
 const QUICK_SCORES = [50, 80, 100, 120];
 
+export const FUTURE_PRICES_INFO =
+  "Future prices are estimates from the scores above until confirmed by actual weekly price movements.";
+
 type SeasonProjectionTableProps = {
   rows: SeasonProjectionRow[];
   startingPrice: number;
   onScoreChange: (round: number, score: number | null) => void;
   /** The tag for scores based on a past season (priorSeasonLabel); default "based on last season". */
   lastSeasonLabel?: string;
+  /** Replaces the "Season projection" heading (the Projector's view toggle). */
+  heading?: ReactNode;
 };
 
 function changeColour(value: number | null): string {
@@ -33,6 +38,7 @@ export default function SeasonProjectionTable({
   startingPrice,
   onScoreChange,
   lastSeasonLabel = LAST_SEASON_LABEL,
+  heading,
 }: SeasonProjectionTableProps) {
   const [showEarlierRounds, setShowEarlierRounds] = useState(false);
 
@@ -233,12 +239,14 @@ export default function SeasonProjectionTable({
   return (
     <section>
       <div className="mb-2 flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-1 text-sm font-semibold text-slate-200">
-          Season projection
-          <InfoPopover label="About future prices" widthRem={16}>
-            Future prices are estimates from the scores above until confirmed by actual weekly price movements.
-          </InfoPopover>
-        </h2>
+        {heading ?? (
+          <h2 className="flex items-center gap-1 text-sm font-semibold text-slate-200">
+            Season projection
+            <InfoPopover label="About future prices" widthRem={16}>
+              {FUTURE_PRICES_INFO}
+            </InfoPopover>
+          </h2>
+        )}
 
         {firstVisibleRound > 0 && (
           <button

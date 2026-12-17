@@ -9,7 +9,19 @@ import PlayerStatChips from "@/components/projector/PlayerStatChips";
 import WatchlistStar from "@/components/ui/WatchlistStar";
 import { useWatchlist } from "@/lib/watchlist/useWatchlist";
 import ProjectionModeControl from "@/components/projector/ProjectionModeControl";
-import SeasonProjectionTable from "@/components/projector/SeasonProjectionTable";
+import ComparisonTable from "@/components/projector/ComparisonTable";
+import ProjectorViewToggle from "@/components/projector/ProjectorViewToggle";
+import SeasonProjectionTable, { FUTURE_PRICES_INFO } from "@/components/projector/SeasonProjectionTable";
+import InfoPopover from "@/components/ui/InfoPopover";
+import {
+  comparisonStorageKey,
+  DEFAULT_COMPARISON_SCORES,
+  formatComparisonParam,
+  parseComparisonParam,
+  parseProjectorView,
+  projectorViewQuery,
+  type ProjectorView,
+} from "@/lib/projector/comparison";
 import MatchupSwitch from "@/components/ui/MatchupSwitch";
 import { useIncludeLastSeason } from "@/lib/fixtureDifficulty/useIncludeLastSeason";
 import { useMatchupSetting } from "@/lib/fixtureDifficulty/useMatchupSetting";
@@ -26,6 +38,9 @@ import { priorSeasonLabel } from "@/lib/planner/projectScore";
 
 const players = playerRepository.getAll();
 
+export const COMPARISON_INFO =
+  "Each column is his price after each round if he scores that number in every round from now on. The same score every round, with no matchup adjustment. Estimates until confirmed by actual weekly price movements.";
+
 /**
  * Opens the player named in ?p=<feed_id> (links from Cash Cows, Live,
  * Results and the Watchlist; stable across seasons), or a legacy
@@ -34,7 +49,8 @@ const players = playerRepository.getAll();
  * the id so following a link to another player starts fresh.
  */
 export default function ProjectorToolFromUrl() {
-  const requested = resolvePlayerParam(useSearchParams(), players, SEASON_YEAR);
+  const params = useSearchParams();
+  const requested = resolvePlayerParam(params, players, SEASON_YEAR);
 
   const initialPlayerId = requested?.id ?? players[0].id;
 
@@ -42,15 +58,60 @@ export default function ProjectorToolFromUrl() {
     <ProjectorTool
       key={initialPlayerId}
       initialPlayerId={initialPlayerId}
+      initialView={parseProjectorView(params.get("view"))}
+      initialScores={parseComparisonParam(params.get("c"))}
     />
   );
 }
 
+/** The last comparison scores used in this browser, or the defaults. */
+function storedComparisonScores(): string[] {
+  try {
+    const stored = parseComparisonParam(window.localStorage.getItem(comparisonStorageKey(SEASON_YEAR)));
+    if (stored) return stored;
+  } catch {
+    // Storage blocked: the defaults.
+  }
+  return [...DEFAULT_COMPARISON_SCORES];
+}
+
 function ProjectorTool({
   initialPlayerId,
+  initialView,
+  initialScores,
 }: {
   initialPlayerId: number;
+  initialView: ProjectorView;
+  /** From ?c= (a shared link wins over this browser's last scores). */
+  initialScores: string[] | null;
 }) {
+  // Season projection or Comparison, kept in the URL with the scores.
+  const [view, setView] = useState<ProjectorView>(initialView);
+  const [comparisonTexts, setComparisonTexts] = useState<string[]>(
+    () => initialScores ?? storedComparisonScores(),
+  );
+
+  function syncUrl(nextView: ProjectorView, texts: readonly string[]) {
+    const query = projectorViewQuery(new URLSearchParams(window.location.search), nextView, texts);
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${query}${window.location.hash}`);
+  }
+
+  function changeView(nextView: ProjectorView) {
+    setView(nextView);
+    syncUrl(nextView, comparisonTexts);
+  }
+
+  function changeComparisonText(index: number, text: string) {
+    const next = comparisonTexts.map((t, i) => (i === index ? text : t));
+    setComparisonTexts(next);
+    syncUrl("comparison", next);
+    try {
+      window.localStorage.setItem(comparisonStorageKey(SEASON_YEAR), formatComparisonParam(next));
+    } catch {
+      // Storage blocked: the scores still work for this page view.
+    }
+  }
+
   const watchlist = useWatchlist();
   const [selectedPlayerId, setSelectedPlayerId] =
     useState(initialPlayerId);
@@ -157,6 +218,22 @@ function ProjectorTool({
     );
   }
 
+  const viewHeading = (
+    <div className="flex items-center gap-1">
+      <h2 className="sr-only">{view === "season" ? "Season projection" : "Comparison"}</h2>
+      <ProjectorViewToggle value={view} onChange={changeView} />
+      {view === "season" ? (
+        <InfoPopover label="About future prices" widthRem={16}>
+          {FUTURE_PRICES_INFO}
+        </InfoPopover>
+      ) : (
+        <InfoPopover label="About the comparison" widthRem={16}>
+          {COMPARISON_INFO}
+        </InfoPopover>
+      )}
+    </div>
+  );
+
   return (
     <>
       {/*
@@ -173,12 +250,17 @@ function ProjectorTool({
           />
         </div>
 
-        <ProjectionModeControl
-          value={projectionMode}
-          onChange={handleProjectionModeChange}
-        />
+        {/* Comparison uses the typed scores only: no prefill, no matchup. */}
+        {view === "season" && (
+          <>
+            <ProjectionModeControl
+              value={projectionMode}
+              onChange={handleProjectionModeChange}
+            />
 
-        <MatchupSwitch on={matchupOn} onChange={setMatchupOn} />
+            <MatchupSwitch on={matchupOn} onChange={setMatchupOn} />
+          </>
+        )}
       </div>
 
       <div className="mt-2 flex items-start gap-2">
@@ -198,12 +280,23 @@ function ProjectorTool({
           <LiveIndicator className="mb-2" />
         )}
 
-        <SeasonProjectionTable
-          rows={displayedRows}
-          startingPrice={selectedPlayer.price}
-          onScoreChange={updateSeasonScore}
-          lastSeasonLabel={priorSeasonLabel(selectedPlayer)}
-        />
+        {view === "season" ? (
+          <SeasonProjectionTable
+            rows={displayedRows}
+            startingPrice={selectedPlayer.price}
+            onScoreChange={updateSeasonScore}
+            lastSeasonLabel={priorSeasonLabel(selectedPlayer)}
+            heading={viewHeading}
+          />
+        ) : (
+          <ComparisonTable
+            player={selectedPlayer}
+            contexts={contexts}
+            texts={comparisonTexts}
+            onTextChange={changeComparisonText}
+            heading={viewHeading}
+          />
+        )}
       </div>
     </>
   );
