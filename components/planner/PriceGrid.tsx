@@ -6,7 +6,7 @@ import PlayerCell from "@/components/ui/PlayerCell";
 import { formatSigned } from "@/lib/fixtureDifficulty/colour";
 import { currentMatchup } from "@/lib/fixtureDifficulty/current";
 import { formatMoney } from "@/lib/format";
-import { isPreDebutRookie, LAST_SEASON_LABEL, projectionBasis, usesLastSeason } from "@/lib/planner/projectScore";
+import { isPreDebutRookie, priorSeasonLabel, projectionBasis, usesLastSeason } from "@/lib/planner/projectScore";
 import type { PriceProjector } from "@/lib/planner/pricePaths";
 
 import type { Player } from "@/types/player";
@@ -92,7 +92,7 @@ export default function PriceGrid({
                   type="text"
                   inputMode="numeric"
                   aria-label={`${player.name} round ${round} score${
-                    !overridden && usesLastSeason(projectionBasis(player, completedRound)) ? ` (${LAST_SEASON_LABEL})` : ""
+                    !overridden && usesLastSeason(projectionBasis(player, completedRound)) ? ` (${priorSeasonLabel(player)})` : ""
                   }`}
                   value={
                     overridden

@@ -22,6 +22,7 @@ import type { ProjectionMode } from "@/lib/projector/projectionModes";
 import type { SeasonProjectionRow } from "@/types/projection";
 import { resolvePlayerParam } from "@/lib/players/playerLink";
 import { SEASON_YEAR } from "@/data/season";
+import { priorSeasonLabel } from "@/lib/planner/projectScore";
 
 const players = playerRepository.getAll();
 
@@ -201,6 +202,7 @@ function ProjectorTool({
           rows={displayedRows}
           startingPrice={selectedPlayer.price}
           onScoreChange={updateSeasonScore}
+          lastSeasonLabel={priorSeasonLabel(selectedPlayer)}
         />
       </div>
     </>

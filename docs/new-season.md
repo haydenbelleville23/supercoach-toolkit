@@ -333,12 +333,16 @@ You run these by hand. Check each step's output before the next.
    sums; see [fixture-difficulty.md](fixture-difficulty.md)). For a season
    that isn't in it yet, add its file to
    `lib/fixtureDifficulty/seasonCellsFiles.ts` (a test checks).
+   Then `npm run earlier-season -- --season 2027`: the season-before-last
+   average for players who missed last season (they project it, plain,
+   until they play; `lib/planner/earlierSeason.ts`). For a season that
+   isn't in it yet, add its file to `lib/planner/earlierSeasonFiles.ts`.
 8. Review: `npm run new-season -- status --season 2027`, then
    `npm run dev:2027` (the real players and fixtures now win over the
    samples). Run the tests.
 9. Commit `data/2027/players-list.json`, `additions/`, `snapshots/`,
-   `base-mn.json`, `fixtures-raw.json`, `players-normalised.json` and
-   `fixture-difficulty-cells.json` (not
+   `base-mn.json`, `fixtures-raw.json`, `players-normalised.json`,
+   `fixture-difficulty-cells.json` and `earlier-season-averages.json` (not
    `player-details/` or `players-complete.json`, which are gitignored).
 10. Do the switch, in this order (the checklist below).
 
@@ -379,9 +383,10 @@ from the table above is still set: remove it and redeploy.
 
 After each round: `npm run update:weekly -- --season 2027` (refreshes the
 list, re-downloads every listed player, rebuilds both files, the fixtures,
-Fixture Difficulty's sums (`npm run fixture-cells`) and the results
-archive; stops on 401, 403 or 429). Commit
-`data/2027/fixture-difficulty-cells.json` with the rest.
+Fixture Difficulty's sums (`npm run fixture-cells`), the earlier-season
+averages (`npm run earlier-season`) and the results archive; stops on 401,
+403 or 429). Commit `data/2027/fixture-difficulty-cells.json` and
+`data/2027/earlier-season-averages.json` with the rest.
 
 ## March additions and the mid-season draft
 

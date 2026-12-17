@@ -16,6 +16,8 @@ type SeasonProjectionTableProps = {
   rows: SeasonProjectionRow[];
   startingPrice: number;
   onScoreChange: (round: number, score: number | null) => void;
+  /** The tag for scores based on a past season (priorSeasonLabel); default "based on last season". */
+  lastSeasonLabel?: string;
 };
 
 function changeColour(value: number | null): string {
@@ -30,6 +32,7 @@ export default function SeasonProjectionTable({
   rows,
   startingPrice,
   onScoreChange,
+  lastSeasonLabel = LAST_SEASON_LABEL,
 }: SeasonProjectionTableProps) {
   const [showEarlierRounds, setShowEarlierRounds] = useState(false);
 
@@ -151,7 +154,7 @@ export default function SeasonProjectionTable({
             type="text"
             inputMode="numeric"
             aria-label={`Round ${row.round} score${
-              row.edited ? " (edited)" : row.lastSeason ? ` (${LAST_SEASON_LABEL})` : ""
+              row.edited ? " (edited)" : row.lastSeason ? ` (${lastSeasonLabel})` : ""
             }`}
             value={row.score ?? ""}
             placeholder="-"
