@@ -11,6 +11,7 @@ import { useIncludeLastSeason } from "@/lib/fixtureDifficulty/useIncludeLastSeas
 import { useMatchupSetting } from "@/lib/fixtureDifficulty/useMatchupSetting";
 import { handleTabListKeyDown } from "@/lib/ui/tabKeys";
 import { evaluatePlan } from "@/lib/planner/evaluatePlan";
+import { nextPendingRound } from "@/lib/planner/rollForward";
 import { startingValues } from "@/lib/planner/startingValues";
 import { addPlaceholder, isPlaceholderId } from "@/lib/planner/placeholders";
 import { createPlan, duplicatePlan } from "@/lib/planner/teamFile";
@@ -23,6 +24,7 @@ import type { Player } from "@/types/player";
 
 import PlanComparison from "./PlanComparison";
 import PriceGrid from "./PriceGrid";
+import RollForwardBanner from "./RollForwardBanner";
 import RoundCard from "./RoundCard";
 import {
   createPlanProjector,
@@ -73,6 +75,12 @@ export default function TradePlannerTool() {
   // zeros. Planner (and evaluatePlan) only run once all three are set.
   if (startingValues(team) === null) {
     return (
+      <>
+        {nextPendingRound(team, PLANNER_COMPLETED_ROUND) !== null && (
+          <div className="mt-8">
+            <RollForwardBanner team={team} page="trade-planner" />
+          </div>
+        )}
       <section role="status" className="mt-8 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-100">
         Set your cash, trades and boosts on{" "}
         <Link href="/my-team" className="font-semibold underline">
@@ -80,6 +88,7 @@ export default function TradePlannerTool() {
         </Link>{" "}
         to plan trades.
       </section>
+      </>
     );
   }
 
@@ -218,7 +227,9 @@ function Planner({ team }: { team: MyTeam }) {
 
   return (
     <div className="mt-8 space-y-5">
-      {team.asOfRound !== PLANNER_COMPLETED_ROUND && (
+      <RollForwardBanner team={team} page="trade-planner" />
+
+      {team.asOfRound !== PLANNER_COMPLETED_ROUND && nextPendingRound(team, PLANNER_COMPLETED_ROUND) === null && (
         <p role="status" className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-100">
           Your team was saved as of Round {team.asOfRound}; plans start from Round {FIRST_ROUND}.
           Check cash, trades and boosts on My Team.

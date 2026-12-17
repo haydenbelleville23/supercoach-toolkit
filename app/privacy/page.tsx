@@ -41,7 +41,7 @@ export default function PrivacyPage() {
           </p>
           <p>
             Each season is saved separately: a new season starts with an empty team and watchlist,
-            and last season&apos;s team stays in this browser, where My Team offers it as a download.
+            and last season&apos;s team stays saved in this browser.
           </p>
         </section>
 

@@ -352,12 +352,27 @@ function RoundBody({
             onSelect: () => onNewRookie(index, option.position),
           }));
           const name = `Round ${round} trade ${index + 1}`;
+          // No longer fits the squad going into this round (for example
+          // after My Team moved on): flagged, never removed.
+          const outEarlier = new Set(planRound.trades.slice(0, index).map((t) => t.outId));
+          const doesNotFit =
+            (trade.outId !== null && !squadBefore.includes(trade.outId)) ||
+            (trade.inId !== null && squadBefore.includes(trade.inId) && !outEarlier.has(trade.inId));
 
           return (
             <div
               key={index}
-              className="grid grid-cols-1 gap-2 rounded-xl border border-slate-800 bg-slate-950/50 p-2 sm:grid-cols-[1fr_1fr_auto] sm:items-start"
+              className={`grid grid-cols-1 gap-2 rounded-xl border bg-slate-950/50 p-2 sm:grid-cols-[1fr_1fr_auto] sm:items-start ${
+                doesNotFit ? "border-red-400/60" : "border-slate-800"
+              }`}
             >
+              {doesNotFit && (
+                <p className="sm:col-span-3">
+                  <span className="rounded border border-red-400/60 bg-red-500/20 px-1.5 py-0.5 text-xs font-semibold text-red-100">
+                    Check this trade
+                  </span>
+                </p>
+              )}
               <TradeSide
                 side="out"
                 label={`${name}: player out`}
@@ -488,7 +503,7 @@ function RoundBody({
  * 350,000, $350k); Done applies it, Reset returns to the default.
  * Overrides change this trade's cash, never the engine's prices.
  */
-function TradeSide({
+export function TradeSide({
   side,
   label,
   priceLabel,

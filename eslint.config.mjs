@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Roll-forward test dev servers' output (scripts/dev.mjs).
+    ".next-rolltest-*/**",
   ]),
 ]);
 
