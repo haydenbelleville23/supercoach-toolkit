@@ -135,8 +135,17 @@ export interface Grouping {
 export function groupRows(
   rows: readonly ReviewRow[],
   info: (row: ReviewRow) => { positions: readonly string[]; price: number },
+  /**
+   * Where the squad check placed each row (row id -> slot position).
+   * A dual-position player counts in the line he fills; a player it
+   * couldn't place, or one in the flex slot, counts by his first position.
+   */
+  placement?: ReadonlyMap<string, Position | "FLEX">,
 ): Grouping {
+  const placed = (row: ReviewRow) => placement?.get(row.rowId);
   const firstLine = (row: ReviewRow): Position => {
+    const slot = placed(row);
+    if (slot && slot !== "FLEX") return slot;
     const first = info(row).positions[0];
     return (LINES.some((l) => l.line === first) ? first : "MID") as Position;
   };
@@ -154,8 +163,12 @@ export function groupRows(
     const inLine = sorted.filter((r) => firstLine(r) === line);
     return { line, title, rows: inLine, count: inLine.length, expected: LINE_SIZE[line], holdsFlex: false, note: null as string | null };
   });
-  // The flex player is the spare in whichever line has one (the first such).
-  const flexLine = groups.find((g) => g.count > g.expected);
+  // The flex player's line: where the squad check put him, else the
+  // first line with a spare.
+  const flexRow = rows.find((r) => placed(r) === "FLEX");
+  const flexLine = flexRow
+    ? groups.find((g) => g.line === firstLine(flexRow) && g.count > g.expected)
+    : groups.find((g) => g.count > g.expected);
   if (flexLine) {
     flexLine.expected += SQUAD_RULES.onFieldFlex;
     flexLine.holdsFlex = true;

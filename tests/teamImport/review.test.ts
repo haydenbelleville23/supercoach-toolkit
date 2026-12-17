@@ -121,11 +121,37 @@ describe("team order: groups and counts per line", () => {
     expect(summary(rowsFor(thirty))).toEqual(["Defenders 8 of 8", "Midfielders 11 of 11", "Rucks 3 of 3", "Forwards 8 of 8"]);
   });
 
-  it("a dual-position player sits under his first listed position", () => {
+  it("without a placement, a dual-position player sits under his first listed position", () => {
     const dpp = realPlayers().find((p) => p.positions.length === 2 && p.positions[0] === "FWD" && p.positions[1] === "MID")!;
     const { groups } = groupsOf(rowsFor([dpp]));
     expect(groups.find((g) => g.line === "FWD")!.rows.map((r) => r.playerId)).toEqual([dpp.id]);
     expect(groups.find((g) => g.line === "MID")!.rows).toEqual([]);
+  });
+
+  it("with the squad check's placement: a dual-position player counts in the line he fills; the flex is where it put him", () => {
+    const midFwd = realPlayers().filter((p) => p.positions.join("/") === "MID/FWD").slice(0, 3);
+    const players = [...ofLine("DEF"), ...ofLine("MID").slice(0, 12), ...ofLine("RUC"), ...ofLine("FWD").slice(0, 5), ...midFwd];
+    const rows = rowsFor(players);
+    // Without a placement: first listed position.
+    expect(summary(rows)).toEqual([
+      "Defenders 8 of 8",
+      "Midfielders 15 of 12 (3 too many)",
+      "Rucks 3 of 3",
+      "Forwards 5 of 8 (3 missing)",
+    ]);
+    const slotFor = (p: Player) => (midFwd.includes(p) ? "FWD" : p === ofLine("MID")[11] ? "FLEX" : (p.positions[0] as "MID"));
+    const placement = new Map(rows.map((r) => [r.rowId, slotFor(byId.get(r.playerId!)!)] as const));
+    const grouping = groupRows(rows, info, placement);
+    expect(grouping.groups.map((g) => `${g.title} ${g.count} of ${g.expected}${g.note ? ` (${g.note})` : ""}`)).toEqual([
+      "Defenders 8 of 8",
+      "Midfielders 12 of 12",
+      "Rucks 3 of 3",
+      "Forwards 8 of 8",
+    ]);
+    expect(grouping.groups.find((g) => g.line === "MID")!.holdsFlex).toBe(true);
+    expect(grouping.groups.find((g) => g.line === "FWD")!.rows.map((r) => r.playerId)).toEqual(
+      expect.arrayContaining(midFwd.map((p) => p.id)),
+    );
   });
 
   it("within a line: image 1 in reading order, then players new in image 2; no position by price; added by hand last", () => {

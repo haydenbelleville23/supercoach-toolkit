@@ -137,12 +137,38 @@ describe("Import team dialog: team order", () => {
     expect(screen.getByRole("heading", { name: /^Defenders 8 of 8/ })).not.toHaveClass("text-amber-300");
   });
 
-  it("a dual-position player sits under his first position with a MID/FWD-style tag", async () => {
+  it("a dual-position player carries a MID/FWD-style tag", async () => {
     const dpp = realPlayers().find((p) => p.positions.length === 2 && p.positions[0] === "FWD" && p.positions[1] === "MID")!;
     await showResult(result({ players: [...squad.slice(0, 30).map((p) => tile(p, "high")), tile(dpp, "high")] }));
     const row = group("Forwards").getByText(dpp.name).closest("li")!;
     expect(within(row).getByText("FWD/MID")).toBeInTheDocument();
     expect(namesIn("Midfielders")).not.toContain(dpp.name);
+  });
+
+  it("dual-position players count where the squad fits them: three MID/FWD fill the forward line", async () => {
+    const midFwd = realPlayers().filter((p) => p.positions.join("/") === "MID/FWD").slice(0, 3);
+    const players = [...ofLine("DEF"), ...ofLine("MID").slice(0, 12), ...ofLine("RUC"), ...ofLine("FWD").slice(0, 5), ...midFwd];
+    await showResult(result({ players: players.map((p) => tile(p, "high")) }));
+    expect(screen.getByRole("heading", { name: /^Midfielders 12 of 12/ })).not.toHaveClass("text-amber-300");
+    const forwards = screen.getByRole("heading", { name: /^Forwards 8 of 8/ });
+    expect(forwards).not.toHaveClass("text-amber-300");
+    for (const p of midFwd) {
+      const row = group("Forwards").getByText(p.name).closest("li")!;
+      expect(within(row).getByText("MID/FWD")).toBeInTheDocument();
+    }
+  });
+
+  it("a row not in this season's list still holds its spot when placing dual-position players", async () => {
+    const midFwd = realPlayers().filter((p) => p.positions.join("/") === "MID/FWD").slice(0, 3);
+    const [lastSeasonFwd, ...fwds] = ofLine("FWD").slice(0, 5);
+    const tiles = [
+      ...[...ofLine("DEF"), ...ofLine("MID").slice(0, 12), ...ofLine("RUC"), ...fwds, ...midFwd].map((p) => tile(p, "high")),
+      tile(lastSeasonFwd, "high", [], true),
+    ];
+    await showResult(result({ players: tiles }));
+    expect(screen.getByRole("heading", { name: /^Midfielders 12 of 12/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^Forwards 8 of 8/ })).not.toHaveClass("text-amber-300");
+    expect(group("Forwards").getByText(lastSeasonFwd.name).closest("li")).toHaveAttribute("data-status", "notInList");
   });
 
   it("'Read as' shows on rows that aren't Good, and only there", async () => {
@@ -170,7 +196,7 @@ describe("Import team dialog: team order", () => {
   });
 
   it("'Set aside' holds extras beyond 31 and unmatched lines, each with Add to team / Ignore", async () => {
-    const extra = realPlayers().find((p) => p.positions[0] === "RUC" && !squad.includes(p))!;
+    const extra = realPlayers().find((p) => p.positions.join("/") === "RUC" && !squad.includes(p))!;
     await showResult(
       result({
         players: squad.slice(0, 30).map((p) => tile(p, "high")),

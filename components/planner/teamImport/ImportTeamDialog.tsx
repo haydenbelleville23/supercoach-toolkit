@@ -6,7 +6,7 @@ import PlayerSelect from "@/components/ui/PlayerSelect";
 import TeamChip from "@/components/ui/TeamChip";
 import { formatMoney } from "@/lib/format";
 import { toMatchPlayer } from "@/lib/planner/evaluatePlan";
-import { checkSquadPositions } from "@/lib/planner/positionMatching";
+import { checkSquadPositions, type MatchPlayer } from "@/lib/planner/positionMatching";
 import { sortSquadEntries } from "@/lib/planner/squadOrder";
 import { isValidStartingValue, parseBoosts, parseCash, parseWhole } from "@/lib/planner/startingValues";
 import { createEmptyTeam } from "@/lib/planner/teamFile";
@@ -32,6 +32,7 @@ import { createImageImport, importFromText, type ImageImport } from "@/lib/teamI
 import type { ReaderStage } from "@/lib/teamImport/screenshotReader";
 import type { ImportResult } from "@/lib/teamImport/types";
 
+import type { Position } from "@/lib/rules/squadRules";
 import type { Player } from "@/types/player";
 
 import StartingValueField from "../StartingValueField";
@@ -463,7 +464,32 @@ function ReviewStep({
     [rows],
   );
   const chosenIds = useMemo(() => new Set(chosen.map((p) => p.id)), [chosen]);
-  const { groups, flexMissing } = useMemo(() => groupRows(rows, rowInfo), [rows]);
+  // Count dual-position players where the squad fits them, not by their
+  // first position. Rows not in this season's list take part with last
+  // season's positions, so the check sees every listed spot.
+  const placement = useMemo(() => {
+    const matchIdOf = new Map<string, number>();
+    const matchers = new Map<number, MatchPlayer>();
+    rows.forEach((row, i) => {
+      const player = row.playerId === null ? undefined : plannerPlayersById.get(row.playerId);
+      if (player) {
+        matchIdOf.set(row.rowId, player.id);
+        matchers.set(player.id, toMatchPlayer(player));
+      } else if (row.previous) {
+        const id = -(i + 1);
+        matchIdOf.set(row.rowId, id);
+        matchers.set(id, { id, name: row.previous.name, eligible: row.previous.positions as Position[], price: 0 });
+      }
+    });
+    const { assignment } = checkSquadPositions([...matchers.values()]);
+    const byRow = new Map<string, Position | "FLEX">();
+    for (const [rowId, id] of matchIdOf) {
+      const slot = assignment.get(id);
+      if (slot) byRow.set(rowId, slot.position);
+    }
+    return byRow;
+  }, [rows]);
+  const { groups, flexMissing } = useMemo(() => groupRows(rows, rowInfo, placement), [rows, placement]);
   const squadProblems = useMemo(
     () =>
       state.count >= SQUAD_SIZE
