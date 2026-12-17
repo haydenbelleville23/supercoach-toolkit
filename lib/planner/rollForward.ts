@@ -2,7 +2,7 @@ import { getRoundTradeLimit, ROOKIE_PLACEHOLDER, type RuleFixture } from "@/lib/
 import type { Player } from "@/types/player";
 
 import { isPlaceholderId } from "./placeholders";
-import type { MyTeam, PlanRound, TradePlan } from "./types";
+import type { MyTeam, PlannedTrade, PlanRound, TradePlan } from "./types";
 
 /**
  * Rolling My Team forward once a planned round has been played.
@@ -11,7 +11,8 @@ import type { MyTeam, PlanRound, TradePlan } from "./types";
  * or below the last completed round, and N is above team.asOfRound (the
  * round the squad and starting numbers belong to). Pending rounds are
  * handled oldest first, one at a time: apply a plan's trades, say you made
- * different ones, or discard. Every choice removes round N from all plans.
+ * different ones (typed in, then applied the same way), or discard. Every
+ * choice removes round N from all plans.
  *
  * Only the completed round is used: no kickoff times or clock. Nothing
  * here changes the pricing engine; trade prices come from the price data
@@ -299,14 +300,6 @@ export function clearRound(team: MyTeam, round: number): MyTeam {
   return { ...team, plans: team.plans.map((plan) => withoutRound(plan, round)) };
 }
 
-/**
- * "I made different trades": round N leaves every plan and the team (as
- * edited on My Team) now belongs to round N.
- */
-export function markRoundDone(team: MyTeam, round: number): MyTeam {
-  return { ...clearRound(team, round), asOfRound: round };
-}
-
 /** Puts the real player in place of a placeholder in a plan's later rounds. */
 function replaceInPlan(plan: TradePlan, from: number, to: number): TradePlan {
   const rounds = Object.fromEntries(
@@ -347,8 +340,9 @@ const referencedIn = (plans: TradePlan[], id: number) =>
 
 /**
  * Apply: the squad swaps each player out for the player in (in his place;
- * unchanged players keep their pins), placeholders become the real player
- * where you said who he is (later rounds and score overrides follow), the
+ * unchanged players keep their pins), every placeholder brought in becomes
+ * the real player you named (required: a played round can't bring in a
+ * placeholder; later rounds and score overrides follow), the
  * numbers are the confirmed ones, round N leaves every plan, and the team
  * now belongs to round N.
  */
@@ -360,6 +354,14 @@ export function applyRoll(
   playersById: Map<number, Player>,
 ): MyTeam {
   const replacements = choices.replacements ?? {};
+  // A played round can't bring in a placeholder: every one needs its real player.
+  const unnamed = preview.applied.filter((l) => l.inId !== null && isPlaceholderId(l.inId) && replacements[l.inId] === undefined);
+  if (unnamed.length > 0) {
+    throw new Error(`Round ${preview.round} is complete: pick the real player for every Rookie (TBC).`);
+  }
+  if (Object.values(replacements).some((id) => !playersById.has(id))) {
+    throw new Error("A Rookie (TBC) can only become a real player from the data.");
+  }
   const players = [...team.players];
   let placeholders = [...(team.placeholders ?? [])];
   const tradedOutPlaceholders: number[] = [];
@@ -371,14 +373,6 @@ export function applyRoll(
     const at = players.findIndex((p) => p.id === outId);
     if (at >= 0) players[at] = { id: finalIn, pin: null };
     if (isPlaceholderId(outId)) tradedOutPlaceholders.push(outId);
-
-    // A placeholder kept in the squad is valued at the price paid.
-    if (isPlaceholderId(inId) && replacements[inId] === undefined) {
-      const price = linePrices(line, choices, playersById, preview.round).in;
-      placeholders = placeholders.map((p) =>
-        p.id === inId && price !== null ? { ...p, price } : p,
-      );
-    }
   }
 
   let plans = clearRound(team, preview.round).plans;
@@ -419,4 +413,98 @@ export function stillPending(
   if (planId === null) return true;
   const plan = team.plans.find((p) => p.id === planId);
   return !!plan && JSON.stringify(plan.rounds[round] ?? null) === snapshot;
+}
+
+/** The squad after applying (placeholders replaced by the real players named). */
+export function squadAfterRoll(team: MyTeam, preview: RollPreview, choices: RollChoices): number[] {
+  const replacements = choices.replacements ?? {};
+  const squad = team.players.map((p) => p.id);
+  for (const line of preview.applied) {
+    const at = squad.indexOf(line.outId as number);
+    const inId = line.inId as number;
+    if (at >= 0) squad[at] = replacements[inId] ?? inId;
+  }
+  return squad;
+}
+
+/**
+ * Problems with the real players named for placeholders, by trade row: each
+ * placeholder brought in in a played round needs a real player in the data,
+ * not already in the squad, not named on another row, and able to play the
+ * placeholder's position (a dual-position player counts). Empty: all fine.
+ */
+export function placeholderProblems(
+  team: MyTeam,
+  preview: RollPreview,
+  choices: RollChoices,
+  playersById: Map<number, Player>,
+): Map<number, string> {
+  const problems = new Map<number, string>();
+  const replacements = choices.replacements ?? {};
+  const outs = new Set(preview.applied.map((l) => l.outId));
+  const staying = new Set(team.players.map((p) => p.id).filter((id) => !outs.has(id)));
+  const realIns = preview.applied.map((l) => l.inId).filter((id): id is number => id !== null && !isPlaceholderId(id));
+
+  for (const line of preview.applied) {
+    const inId = line.inId as number;
+    if (!isPlaceholderId(inId)) continue;
+
+    const position = team.placeholders?.find((p) => p.id === inId)?.position;
+    const chosen = replacements[inId];
+    const player = chosen === undefined ? undefined : playersById.get(chosen);
+    const elsewhere = Object.entries(replacements).some(([from, id]) => Number(from) !== inId && id === chosen);
+
+    if (chosen === undefined) {
+      problems.set(line.index, `Round ${preview.round} is complete. Pick the real player.`);
+    } else if (!player) {
+      problems.set(line.index, "Not a player in the data. Pick another.");
+    } else if (staying.has(chosen)) {
+      problems.set(line.index, `${player.name} is already in your team.`);
+    } else if (elsewhere || realIns.includes(chosen)) {
+      problems.set(line.index, `${player.name} is picked on another row.`);
+    } else if (position !== undefined && !player.positions.includes(position)) {
+      problems.set(line.index, `${player.name} isn't a ${position}. Pick a ${position}.`);
+    }
+  }
+
+  return problems;
+}
+
+/** Trades typed in with "Enter Different Trades", as a one-round plan. */
+export function enteredTradesPlan(round: number, trades: PlannedTrade[], boost: boolean): TradePlan {
+  return { id: "entered-trades", name: "Trades you entered", rounds: { [round]: { trades, boost } }, scoreOverrides: {} };
+}
+
+/**
+ * Problems with typed-in trades, by row: a row needs an out and an in; the
+ * out must be in the squad and the in must not; nobody twice; real players
+ * only (a played round can't bring in a placeholder).
+ */
+export function enteredTradeProblems(
+  team: MyTeam,
+  trades: PlannedTrade[],
+  playersById: Map<number, Player>,
+): Map<number, string> {
+  const problems = new Map<number, string>();
+  const squad = new Set(team.players.map((p) => p.id));
+  const name = (id: number) => playersById.get(id)?.name ?? `Player ${id}`;
+
+  trades.forEach((t, index) => {
+    const earlier = trades.slice(0, index);
+    if (t.outId === null || t.inId === null) {
+      problems.set(index, "Needs an out and an in.");
+    } else if (!squad.has(t.outId)) {
+      problems.set(index, `${name(t.outId)} isn't in your team.`);
+    } else if (earlier.some((e) => e.outId === t.outId)) {
+      problems.set(index, `${name(t.outId)} is traded out on another row.`);
+    } else if (isPlaceholderId(t.inId) || !playersById.has(t.inId)) {
+      problems.set(index, "Pick a real player in.");
+    } else if (squad.has(t.inId)) {
+      problems.set(index, `${name(t.inId)} is already in your team.`);
+    } else if (earlier.some((e) => e.inId === t.inId)) {
+      problems.set(index, `${name(t.inId)} is picked on another row.`);
+    }
+  });
+
+  return problems;
 }

@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   applyRoll,
   clearRound,
-  markRoundDone,
+  enteredTradeProblems,
+  enteredTradesPlan,
   nextPendingRound,
   pendingRounds,
+  placeholderProblems,
   plansForRound,
   previewRoll,
   realPriceBefore,
@@ -15,7 +17,7 @@ import {
 } from "@/lib/planner/rollForward";
 import { parseTeamFile } from "@/lib/planner/teamFile";
 import type { MyTeam, PlanRound, TradePlan } from "@/lib/planner/types";
-import { ROOKIE_PLACEHOLDER, type RuleFixture } from "@/lib/rules/squadRules";
+import type { RuleFixture } from "@/lib/rules/squadRules";
 import type { Player } from "@/types/player";
 
 /**
@@ -320,17 +322,46 @@ describe("placeholders", () => {
   const withRookie = (plans: TradePlan[]) =>
     team(plans, { placeholders: [{ id: -1, position: "MID", team: null }] });
 
-  it("kept: stays in the squad at the price paid ($99,100, or the typed price)", () => {
+  it("a played round can't keep a placeholder: Apply refuses until the real player is named", () => {
     const t = withRookie([plan("a", { 10: round([[1, -1]], false, [{ in: 120_000 }]) })]);
     const p = preview(t, "a", 10);
-    expect(p.applied[0]).toMatchObject({ inReal: ROOKIE_PLACEHOLDER.price, inTyped: 120_000 });
+    expect(() => applyRoll(t, p, {}, rollNumbers(t, p, {}, playersById), playersById)).toThrow(/pick the real player/);
+    expect(placeholderProblems(t, p, {}, playersById).get(0)).toBe("Round 10 is complete. Pick the real player.");
+  });
 
-    const kept = applyRoll(t, p, {}, rollNumbers(t, p, {}, playersById), playersById);
-    expect(kept.players[0]).toEqual({ id: -1, pin: null });
-    expect(kept.placeholders).toEqual([{ id: -1, position: "MID", team: null, price: ROOKIE_PLACEHOLDER.price }]);
+  it("the real player's pre-round price is used, never $99,100 or the placeholder's typed price", () => {
+    const t = withRookie([plan("a", { 10: round([[1, -1]], false, [{ in: 120_000 }]) })]);
+    const p = preview(t, "a", 10);
+    // Even with "use typed" set, the named player is priced at his real price.
+    const choices: RollChoices = { replacements: { [-1]: 4 }, useTyped: { 0: { in: true } } };
+    // 100,000 + 500,000 (player 1) - 450,000 (player 4 before round 10)
+    expect(rollNumbers(t, p, choices, playersById).cashInBank).toBe(150_000);
+  });
 
-    const typed: RollChoices = { useTyped: { 0: { in: true } } };
-    expect(applyRoll(t, p, typed, rollNumbers(t, p, typed, playersById), playersById).placeholders?.[0].price).toBe(120_000);
+  it("the named player must be real, not in the squad, not on another row, and fit the position", () => {
+    const t = withRookie([plan("a", { 10: round([[1, -1], [2, -2]]) })]);
+    const twoRookies = { ...t, placeholders: [...t.placeholders!, { id: -2, position: "MID" as const, team: null }] };
+    const p = preview(twoRookies, "a", 10);
+    const problems = (replacements: Record<number, number>) =>
+      placeholderProblems(twoRookies, p, { replacements }, playersById);
+
+    // Two placeholders: both need a player.
+    expect([...problems({ [-1]: 4 }).keys()]).toEqual([1]);
+    expect(problems({ [-1]: 4, [-2]: 7 }).size).toBe(0);
+    expect(problems({ [-1]: 999, [-2]: 7 }).get(0)).toBe("Not a player in the data. Pick another.");
+    expect(problems({ [-1]: 3, [-2]: 7 }).get(0)).toBe("Player 3 is already in your team.");
+    expect(problems({ [-1]: 7, [-2]: 7 }).get(1)).toBe("Player 7 is picked on another row.");
+    expect(problems({ [-1]: 5, [-2]: 7 }).get(0)).toBe("Player 5 isn't a MID. Pick a MID.");
+    // Player 1 leaves on row 1, so naming him again is allowed.
+    expect(problems({ [-1]: 1, [-2]: 7 }).size).toBe(0);
+  });
+
+  it("a dual-position player fits the placeholder's position", () => {
+    const dual = player(9, ["DEF", "MID"], { 9: 200_000 });
+    const byId = new Map([...playersById, [9, dual]]);
+    const t = withRookie([plan("a", { 10: round([[1, -1]]) })]);
+    const p = previewRoll({ team: t, plan: t.plans[0], round: 10, playersById: byId, fixtures });
+    expect(placeholderProblems(t, p, { replacements: { [-1]: 9 } }, byId).size).toBe(0);
   });
 
   it("replaced: the real player at his pre-round price; later rounds and score overrides follow", () => {
@@ -356,19 +387,12 @@ describe("placeholders", () => {
     expect(next.plans[1].rounds[12].trades[0]).toEqual({ outId: 7, inId: 5 });
   });
 
-  it("traded in, then out in a later round of the same plan (kept): the later trade still fits", () => {
-    const t = withRookie([plan("a", { 10: round([[1, -1]]), 11: round([[-1, 4]]) })]);
+  it("later rounds that still use a placeholder are untouched by another round's roll", () => {
+    const t = withRookie([plan("a", { 10: round([[1, 4]]), 12: round([[2, -1]]) })]);
     const p = preview(t, "a", 10);
     const next = applyRoll(t, p, {}, rollNumbers(t, p, {}, playersById), playersById);
-    expect(next.players.map((e) => e.id)).toContain(-1);
-    expect(next.plans[0].rounds[11].trades[0].outId).toBe(-1);
-    expect(pendingRounds(next, 11)).toEqual([11]);
-
-    const p11 = preview(next, "a", 11);
-    expect(p11.applied[0]).toMatchObject({ outId: -1, outReal: ROOKIE_PLACEHOLDER.price });
-    const after = applyRoll(next, p11, {}, rollNumbers(next, p11, {}, playersById), playersById);
-    // Out of the squad and in no plan: gone.
-    expect(after.placeholders).toEqual([]);
+    expect(next.plans[0].rounds[12]).toEqual(t.plans[0].rounds[12]);
+    expect(next.placeholders).toEqual(t.placeholders);
   });
 });
 
@@ -395,11 +419,33 @@ describe("discard and different trades", () => {
     expect({ ...next, plans: [] }).toEqual({ ...t, plans: [] });
   });
 
-  it("different trades also clears round N and moves the team to it", () => {
-    const next = markRoundDone(t, 10);
-    expect(next.plans.map((p) => Object.keys(p.rounds))).toEqual([["11"], []]);
+  it("entered trades apply exactly like the same trade in a plan", () => {
+    const fromPlan = preview(t, "a", 10);
+    const entered = enteredTradesPlan(10, t.plans[0].rounds[10].trades, t.plans[0].rounds[10].boost);
+    const fromEntered = previewRoll({ team: t, plan: entered, round: 10, playersById, fixtures });
+    const a = applyRoll(t, fromPlan, {}, rollNumbers(t, fromPlan, {}, playersById), playersById);
+    const b = applyRoll(t, fromEntered, {}, rollNumbers(t, fromEntered, {}, playersById), playersById);
+    expect({ ...b, updatedAt: "" }).toEqual({ ...a, updatedAt: "" });
+  });
+
+  it("no trades made: marks the round done, no trades or boosts used", () => {
+    const p = previewRoll({ team: t, plan: enteredTradesPlan(10, [], false), round: 10, playersById, fixtures });
+    const next = applyRoll(t, p, {}, rollNumbers(t, p, {}, playersById), playersById);
     expect(next.asOfRound).toBe(10);
     expect(next.players).toEqual(t.players);
+    expect([next.tradesRemaining, next.boostsRemaining, next.cashInBank]).toEqual([t.tradesRemaining, t.boostsRemaining, t.cashInBank]);
+    expect(next.plans.map((p) => Object.keys(p.rounds))).toEqual([["11"], []]);
+  });
+
+  it("typed-in trades: each problem shown plainly", () => {
+    const problems = (trades: { outId: number | null; inId: number | null }[]) => [...enteredTradeProblems(t, trades, playersById).values()];
+    expect(problems([{ outId: 1, inId: null }])).toEqual(["Needs an out and an in."]);
+    expect(problems([{ outId: 4, inId: 5 }])).toEqual(["Player 4 isn't in your team."]);
+    expect(problems([{ outId: 1, inId: 2 }])).toEqual(["Player 2 is already in your team."]);
+    expect(problems([{ outId: 1, inId: -1 }])).toEqual(["Pick a real player in."]);
+    expect(problems([{ outId: 1, inId: 4 }, { outId: 1, inId: 5 }])).toEqual(["Player 1 is traded out on another row."]);
+    expect(problems([{ outId: 1, inId: 4 }, { outId: 2, inId: 4 }])).toEqual(["Player 4 is picked on another row."]);
+    expect(problems([{ outId: 1, inId: 4 }, { outId: 2, inId: 5 }])).toEqual([]);
   });
 
   it("apply clears round N from every plan too, later rounds stay", () => {
@@ -429,10 +475,5 @@ describe("safe mid-flow", () => {
     expect(typeof loaded).not.toBe("string");
     expect((loaded as MyTeam).plans).toEqual(old.plans);
     expect(pendingRounds(loaded as MyTeam, 10)).toEqual([10]);
-  });
-
-  it("a kept placeholder's price survives saving and loading", () => {
-    const loaded = parseTeamFile(JSON.parse(JSON.stringify(team([], { placeholders: [{ id: -1, position: "MID", team: null, price: 120_000 }] }))));
-    expect((loaded as MyTeam).placeholders?.[0].price).toBe(120_000);
   });
 });

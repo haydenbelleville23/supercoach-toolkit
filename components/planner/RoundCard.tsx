@@ -503,7 +503,7 @@ function RoundBody({
  * 350,000, $350k); Done applies it, Reset returns to the default.
  * Overrides change this trade's cash, never the engine's prices.
  */
-function TradeSide({
+export function TradeSide({
   side,
   label,
   priceLabel,
