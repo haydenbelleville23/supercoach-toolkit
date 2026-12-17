@@ -156,8 +156,8 @@ describe("Comparison table", () => {
     const cells = within(lastRow).getAllByRole("cell");
     expect(cells[3].className).toContain("text-red-400");
     expect(cells[5].className).toContain("text-emerald-400");
-    // The baseline Price isn't coloured (as in Season projection).
-    expect(cells[2].className).not.toMatch(/text-(red|emerald)-400/);
+    // The baseline Price is coloured the same way against his current price.
+    expect(cells[2].className).toMatch(/text-(red|emerald|slate)-(400|200)/);
   });
 
   it("Enter closes the keyboard (blurs the box)", async () => {

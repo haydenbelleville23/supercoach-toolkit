@@ -43,10 +43,22 @@ export type ComparisonColumns = {
 
 type TableRow = SeasonProjectionRow & { now?: true };
 
-/** Green above his current price, red below, neutral when equal. */
+/**
+ * The one green and red for prices going up and down: the Δ Rd and
+ * Δ Season columns and all four Comparison price columns use these.
+ */
+export const UP_TONE = "text-emerald-400";
+export const DOWN_TONE = "text-red-400";
+/** A Comparison price equal to his current price (and the Now row). */
+export const NEUTRAL_PRICE_TONE = "text-slate-200";
+
+/**
+ * Comparison's price colour (the baseline Price and the three flat
+ * columns): green above his current price, red below, neutral when equal.
+ */
 export function priceTone(price: number | null, current: number): string {
-  if (price === null || price === current) return "text-slate-200";
-  return price > current ? "text-emerald-400" : "text-red-400";
+  if (price === null || price === current) return NEUTRAL_PRICE_TONE;
+  return price > current ? UP_TONE : DOWN_TONE;
 }
 
 /**
@@ -66,8 +78,8 @@ function changeColour(value: number | null): string {
   return value === null || value === 0
     ? "text-slate-400"
     : value > 0
-      ? "text-emerald-400"
-      : "text-red-400";
+      ? UP_TONE
+      : DOWN_TONE;
 }
 
 export default function SeasonProjectionTable({
@@ -296,6 +308,8 @@ export default function SeasonProjectionTable({
     const price = columns[2];
     price.width = { base: 58, sm: 96 };
     price.cell = (row) => (row.price === null ? "-" : <ComparisonPrice price={row.price} />);
+    // Coloured like the three flat columns (Season projection's isn't).
+    price.cellClassName = (row) => `font-semibold ${row.now ? NEUTRAL_PRICE_TONE : priceTone(row.price, startingPrice)}`;
   }
 
   const comparisonColumns: DataTableColumn<TableRow>[] = (comparison?.texts ?? []).map((text, index) => {
@@ -335,7 +349,7 @@ export default function SeasonProjectionTable({
         return value === null ? "-" : <ComparisonPrice price={value} />;
       },
       cellClassName: (row: TableRow) =>
-        `font-semibold ${row.now ? "text-slate-300" : priceTone(invalid ? null : priceOf(row), startingPrice)}`,
+        `font-semibold ${row.now ? NEUTRAL_PRICE_TONE : priceTone(invalid ? null : priceOf(row), startingPrice)}`,
     };
   });
 
