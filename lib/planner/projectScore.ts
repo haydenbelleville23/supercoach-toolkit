@@ -6,29 +6,28 @@ import { SEASON_YEAR } from "@/lib/season/seasonYear";
 
 import {
   CURRENT_SEASON_FULL_GAMES,
-  PRE_DEBUT_ROOKIE_SCORE,
+  debutantProjection,
   PRIOR_SEASON_SHRINK_GAMES,
   priorShrinkTarget,
 } from "./projectionConfig";
 
 /**
  * Projected score for a debutant who hasn't played yet (no games last
- * season and none this season). The projection backtest
- * (scripts/backtest-projections.ts) found a fixed 50 cut these players'
- * +3-round price error from about $34k to $15k; 55 and 60 were worse.
+ * season and none this season): from his starting price on the debutant
+ * line (projectionConfig.ts). It replaced a flat 50.
  */
-export { PRE_DEBUT_ROOKIE_SCORE };
+export { debutantProjection };
 
 /**
  * How future scores are projected. All three use the same fallback for a
  * player with fewer than CURRENT_SEASON_FULL_GAMES games this season (see
  * projectionBasis):
  * - "seasonAverage": the season average.
- * - "seasonAverageRookie50": the same (kept as a name for the plain method;
- *   a debutant yet to play gets PRE_DEBUT_ROOKIE_SCORE in every method).
+ * - "seasonAverageRookie50": the same (the name is historical; a debutant
+ *   yet to play gets debutantProjection(price) in every method).
  * - "seasonAverageRookie50Matchup": the same plus the opponent's position
  *   difficulty that round (see lib/fixtureDifficulty). A debutant yet to
- *   play stays at 50 with no adjustment.
+ *   play gets no adjustment.
  */
 export type ProjectionMethod = "seasonAverage" | "seasonAverageRookie50" | "seasonAverageRookie50Matchup";
 
@@ -57,10 +56,10 @@ export interface ProjectionOptions {
  * - "current": this season's average (CURRENT_SEASON_FULL_GAMES or more games);
  * - "blend": fewer games this season, blended with last season's projection;
  * - "lastSeason": no games this season, last season's projection;
- * - "rookie50": no games this season or last (PRE_DEBUT_ROOKIE_SCORE);
- * - "none": a Rookie (TBC) placeholder.
+ * - "debutant": no games this season or last (debutantProjection of his
+ *   price), including a Rookie (TBC) placeholder (at his bought price).
  */
-export type ProjectionBasis = "current" | "blend" | "lastSeason" | "rookie50" | "none";
+export type ProjectionBasis = "current" | "blend" | "lastSeason" | "debutant";
 
 /** Shown with a score that leans on last season ("based on last season"). */
 export const LAST_SEASON_LABEL = "based on last season";
@@ -124,11 +123,11 @@ export function isPreDebutRookie(player: Player, completedRound: number): boolea
 
 /** Where the player's projection comes from (see ProjectionBasis). */
 export function projectionBasis(player: Player, completedRound: number): ProjectionBasis {
-  if (isPlaceholderId(player.id)) return "none";
+  if (isPlaceholderId(player.id)) return "debutant";
   const n = currentScores(player, completedRound).length;
   const hasLastSeason = player.previousGames > 0 && player.previousAverage > 0;
   if (n >= CURRENT_SEASON_FULL_GAMES) return "current";
-  if (n === 0) return hasLastSeason ? "lastSeason" : "rookie50";
+  if (n === 0) return hasLastSeason ? "lastSeason" : "debutant";
   return hasLastSeason ? "blend" : "current";
 }
 
@@ -146,14 +145,18 @@ function loadedPoolAverage(): number | null {
  *
  * - CURRENT_SEASON_FULL_GAMES or more games this season (Round 0 to
  *   completedRound): the season average.
- * - None this season: last season's average shrunk toward the pool
- *   average (priorSeasonProjection), or PRE_DEBUT_ROOKIE_SCORE for a
- *   player with no history at all.
- * - In between: the two blended by games played (n/3 current).
- * - The Matchup method adds the opponent's difficulty (never to the 50).
+ * - None this season: last season's average shrunk toward the season's
+ *   target (priorSeasonProjection), or, for a player with no history at
+ *   all, debutantProjection(his price).
+ * - In between: the two blended by games played (n/3 current). A
+ *   debutant's first game makes his own average take over completely.
+ * - The Matchup method adds the opponent's difficulty (never to a
+ *   debutant yet to play).
  *
- * Rookie (TBC) placeholders keep their fixed price and get no projection
- * (null). Overrides are applied by the callers and always win.
+ * Rookie (TBC) placeholders project as debutants at their price (the
+ * bought price, or the typed one; see createPlanProjector). Their value in
+ * a plan stays the price they were bought at. Overrides are applied by
+ * the callers and always win.
  */
 export function projectScore(
   player: Player,
@@ -161,7 +164,7 @@ export function projectScore(
   completedRound: number,
   { method = "seasonAverageRookie50", matchup, poolAverage, season = SEASON_YEAR }: ProjectionOptions = {},
 ): number | null {
-  if (isPlaceholderId(player.id)) return null;
+  if (isPlaceholderId(player.id)) return debutantProjection(player.price);
 
   const scores = currentScores(player, completedRound);
   const pool = poolAverage === undefined ? loadedPoolAverage() : poolAverage;
@@ -169,7 +172,7 @@ export function projectScore(
   const adjust = () => (method === "seasonAverageRookie50Matchup" ? (matchup?.(player, round) ?? 0) : 0);
 
   if (scores.length === 0) {
-    if (prior === null) return PRE_DEBUT_ROOKIE_SCORE; // no history: never adjusted
+    if (prior === null) return debutantProjection(player.price); // no history: never adjusted
     return prior + adjust();
   }
 

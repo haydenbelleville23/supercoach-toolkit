@@ -10,7 +10,7 @@ vi.hoisted(() => {
 import { CURRENT_COMPLETED_ROUND, FINAL_ROUND } from "@/data/season";
 import { getFixtures } from "@/lib/fixtures";
 import { createPriceProjector } from "@/lib/planner/pricePaths";
-import { PRE_DEBUT_ROOKIE_SCORE, priorSeasonProjection, projectScore } from "@/lib/planner/projectScore";
+import { debutantProjection, priorSeasonProjection, projectScore } from "@/lib/planner/projectScore";
 
 const POOL = 72;
 import { getScaledRoundContexts } from "@/lib/projector/getScaledRoundContexts";
@@ -45,13 +45,13 @@ describe("Trade Planner under DEBUG_AS_OF_ROUND=10", () => {
       );
 
       // Projected scores use Rounds 0-10 only. (Fewer than 3 games: blended
-      // with last season's shrunk average; no history at all: 50.)
+      // with last season's shrunk average; no history at all: his price line.)
       const n = realToRound10.length;
       const average = n === 0 ? 0 : realToRound10.reduce((t, h) => t + (h.score as number), 0) / n;
       const prior = priorSeasonProjection(player, POOL);
       const expected =
         n === 0
-          ? (prior ?? PRE_DEBUT_ROOKIE_SCORE)
+          ? (prior ?? debutantProjection(player.price))
           : n >= 3 || prior === null
             ? average
             : (n / 3) * average + (1 - n / 3) * prior;
