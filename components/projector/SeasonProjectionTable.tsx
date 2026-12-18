@@ -49,16 +49,21 @@ type TableRow = SeasonProjectionRow & { now?: true };
  */
 export const UP_TONE = "text-emerald-400";
 export const DOWN_TONE = "text-red-400";
-/** A Comparison price equal to his current price (and the Now row). */
+/** A Comparison price that didn't move (and the Now row). */
 export const NEUTRAL_PRICE_TONE = "text-slate-200";
 
 /**
  * Comparison's price colour (the baseline Price and the three flat
- * columns): green above his current price, red below, neutral when equal.
+ * columns): the change from the row above in the same column. Green if
+ * it rose, red if it fell, neutral if the price shown (to the nearest
+ * $100) is the same, or there's nothing to compare.
  */
-export function priceTone(price: number | null, current: number): string {
-  if (price === null || price === current) return NEUTRAL_PRICE_TONE;
-  return price > current ? UP_TONE : DOWN_TONE;
+export function priceTone(price: number | null, previous: number | null): string {
+  if (price === null || previous === null) return NEUTRAL_PRICE_TONE;
+  const shown = Math.round(price / 100);
+  const before = Math.round(previous / 100);
+  if (shown === before) return NEUTRAL_PRICE_TONE;
+  return shown > before ? UP_TONE : DOWN_TONE;
 }
 
 /**
@@ -300,6 +305,9 @@ export default function SeasonProjectionTable({
     },
   ];
 
+  // Comparison colours each price by the row above (R1: the Now row).
+  const rowAbove = (row: TableRow): TableRow | null => visibleRows[visibleRows.indexOf(row) - 1] ?? null;
+
   if (comparison) {
     // No room for the Score header's "i" on a phone; "About the comparison"
     // covers it.
@@ -309,7 +317,8 @@ export default function SeasonProjectionTable({
     price.width = { base: 58, sm: 96 };
     price.cell = (row) => (row.price === null ? "-" : <ComparisonPrice price={row.price} />);
     // Coloured like the three flat columns (Season projection's isn't).
-    price.cellClassName = (row) => `font-semibold ${row.now ? NEUTRAL_PRICE_TONE : priceTone(row.price, startingPrice)}`;
+    price.cellClassName = (row) =>
+      `font-semibold ${row.now ? NEUTRAL_PRICE_TONE : priceTone(row.price, rowAbove(row)?.price ?? null)}`;
   }
 
   const comparisonColumns: DataTableColumn<TableRow>[] = (comparison?.texts ?? []).map((text, index) => {
@@ -349,7 +358,7 @@ export default function SeasonProjectionTable({
         return value === null ? "-" : <ComparisonPrice price={value} />;
       },
       cellClassName: (row: TableRow) =>
-        `font-semibold ${row.now ? NEUTRAL_PRICE_TONE : priceTone(invalid ? null : priceOf(row), startingPrice)}`,
+        `font-semibold ${row.now || invalid ? NEUTRAL_PRICE_TONE : priceTone(priceOf(row), priceOf(rowAbove(row)!))}`,
     };
   });
 

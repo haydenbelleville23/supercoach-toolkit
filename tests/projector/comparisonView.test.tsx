@@ -149,15 +149,24 @@ describe("Comparison table", () => {
     expect(box(2)).toHaveAttribute("aria-invalid", "false");
   });
 
-  it("price text: green above his current price, red below", () => {
+  it("price text: each price against the row above in its column (R1 against Now)", () => {
     url.search = "view=comparison&c=0,80,200";
     render(<ProjectorToolFromUrl />);
-    const lastRow = within(table()).getAllByRole("row").at(-1)!;
-    const cells = within(lastRow).getAllByRole("cell");
-    expect(cells[3].className).toContain("text-red-400");
-    expect(cells[5].className).toContain("text-emerald-400");
-    // The baseline Price is coloured the same way against his current price.
-    expect(cells[2].className).toMatch(/text-(red|emerald|slate)-(400|200)/);
+    const rows = bodyRows(table());
+    const price = (tr: HTMLElement, i: number) => Number(priceText(within(tr).getAllByRole("cell")[i])!.replace(/[$,]/g, ""));
+    for (let r = 1; r < rows.length; r++) {
+      for (const i of [2, 3, 4, 5]) {
+        const [now, before] = [price(rows[r], i), price(rows[r - 1], i)];
+        const tone = now > before ? "text-emerald-400" : now < before ? "text-red-400" : "text-slate-200";
+        expect(within(rows[r]).getAllByRole("cell")[i].className.split(" "), `row ${r}, column ${i}`).toContain(tone);
+      }
+    }
+    // Scoring 0 every round his price falls; 200, it rises.
+    const classes = (i: number) => rows.map((tr) => within(tr).getAllByRole("cell")[i].className).join(" ");
+    expect(classes(3)).toContain("text-red-400");
+    expect(classes(3)).not.toContain("text-emerald-400");
+    expect(classes(5)).toContain("text-emerald-400");
+    expect(classes(5)).not.toContain("text-red-400");
   });
 
   it("Enter closes the keyboard (blurs the box)", async () => {
